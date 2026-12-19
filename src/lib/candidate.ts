@@ -26,6 +26,7 @@ export function toCandidateFacts(p: CandidateProfileFull, locale: string): Candi
     provableFundsUsd: p.studyPreference?.provableFundsUsd ?? null,
     workCountries: p.jobPreference?.workCountries ?? [],
     studyLevels: p.studyPreference?.levels ?? [],
+    currentVisa: p.jobPreference?.currentVisa ?? null,
   };
 }
 

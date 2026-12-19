@@ -14,9 +14,13 @@
     "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:seed:demo": "tsx prisma/seed-demo.ts"
+    "db:seed:demo": "tsx prisma/seed-demo.ts",
+    "db:seed:samples": "tsx prisma/seed-samples.ts",
+    "db:seed:knowledge": "tsx prisma/seed-knowledge.ts",
+    "eval:matching": "tsx scripts/eval-matching.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@formatjs/intl-localematcher": "^0.10.4",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",

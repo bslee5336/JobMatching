@@ -40,6 +40,8 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
   return (
     <HeaderShell lang={lang}>
       {(!user || user.role === "CANDIDATE") && <NavLink href={`/${lang}/opportunities`}>{n.opportunities}</NavLink>}
+      {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/matches`}>{n.matches}</NavLink>}
+      {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/chat`}>{n.chat}</NavLink>}
       {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/my/applications`}>{n.myApplications}</NavLink>}
       {user?.role === "ORG_MEMBER" && (
         <>

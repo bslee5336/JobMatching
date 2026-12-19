@@ -198,7 +198,9 @@
     "profile": "Hồ sơ của tôi",
     "myApplications": "Đơn đã nộp",
     "orgOpportunities": "Quản lý tin đăng",
-    "orgApplications": "Quản lý ứng viên"
+    "orgApplications": "Quản lý ứng viên",
+    "matches": "Gợi ý AI",
+    "chat": "Tư vấn AI"
   },
   "enums": {
     "jobCategory": {
@@ -433,6 +435,7 @@
     "fixProfile": "Bổ sung hồ sơ",
     "rules": {
       "VISA_ALLOWED": "Kênh visa hợp lệ",
+      "VISA_STATUS": "Cần đang có tư cách lưu trú: {required}",
       "WORK_COUNTRY": "Quốc gia làm việc mong muốn: {required}",
       "MIN_EDU": "Học vấn tối thiểu: {required}",
       "MIN_EXPERIENCE": "Kinh nghiệm từ {required} tháng (hiện tại {current} tháng)",
@@ -579,5 +582,106 @@
     "orgApplicantCount": "Ứng viên mới",
     "goOrgOpp": "Quản lý tin đăng",
     "goOrgApps": "Quản lý ứng viên"
+  },
+  "match": {
+    "title": "Gợi ý AI",
+    "subtitle": "AI chỉ xếp hạng và giải thích những cơ hội đã đạt các điều kiện bắt buộc.",
+    "refresh": "Làm mới gợi ý",
+    "refreshing": "Đang tính gợi ý… (tối đa 1 phút)",
+    "empty": "Chưa có gợi ý. Hãy hoàn thiện hồ sơ rồi nhận gợi ý.",
+    "lastRun": "Tính lần cuối {date}",
+    "sourceAI": "AI",
+    "sourceRules": "Theo quy tắc",
+    "rulesOnlyNote": "Bạn chưa đồng ý xử lý bằng AI hoặc AI chưa sẵn sàng, nên điểm được tính theo quy tắc.",
+    "aiFailed": "Không nhận được phản hồi từ AI, nên điểm được tính theo quy tắc.",
+    "score": "Độ phù hợp",
+    "why": "Vì sao gợi ý này?",
+    "reasons": "Lý do",
+    "gaps": "Nên bổ sung",
+    "action": "Bước tiếp theo",
+    "view": "Xem chi tiết",
+    "helpful": "Hữu ích",
+    "notHelpful": "Không phù hợp",
+    "undo": "Bỏ đánh giá",
+    "aiNotice": "Gợi ý AI chỉ để tham khảo. Việc nộp hồ sơ và trúng tuyển do con người quyết định.",
+    "orgTitle": "Ứng viên được gợi ý",
+    "orgSubtitle": "AI xếp hạng các ứng viên đã đạt điều kiện bắt buộc. Tên và liên hệ chỉ hiện sau khi ứng viên nộp hồ sơ.",
+    "orgEmpty": "Chưa có ứng viên được gợi ý. Hãy bấm ‘Làm mới gợi ý’.",
+    "candidateAlias": "Ứng viên {n}",
+    "orgFind": "Ứng viên gợi ý",
+    "expMonths": "{n} tháng kinh nghiệm",
+    "orgConsentNote": "Ứng viên chưa đồng ý xử lý bằng AI được hiển thị theo điểm quy tắc.",
+    "back": "Quản lý tin đăng",
+    "goMatches": "Xem gợi ý AI"
+  },
+  "ai": {
+    "consentTitle": "Đồng ý xử lý bằng AI",
+    "consentBody": "Nếu đồng ý, học vấn, kinh nghiệm, kỹ năng, ngoại ngữ, nguyện vọng và phần giới thiệu trong hồ sơ sẽ được gửi tới Claude AI của Anthropic để xếp hạng, giải thích gợi ý và tư vấn. Tên, ngày sinh, liên hệ và nơi ở không được gửi. Bạn có thể rút lại bất cứ lúc nào.",
+    "consentGranted": "Bạn đã đồng ý xử lý bằng AI",
+    "grant": "Đồng ý",
+    "revoke": "Rút lại đồng ý",
+    "unavailable": "Tính năng AI chưa được cấu hình. Hiện chỉ có gợi ý theo quy tắc.",
+    "extractTitle": "Điền hồ sơ từ phần giới thiệu",
+    "extractBody": "AI đọc phần giới thiệu và sắp xếp ngành nghề, kỹ năng, kinh nghiệm. Chỉ những mục bạn đánh dấu mới được lưu vào hồ sơ.",
+    "extractRun": "Sắp xếp bằng AI",
+    "extracting": "Đang xử lý…",
+    "extractApply": "Lưu các mục đã chọn",
+    "badge": "Giá trị do AI trích xuất",
+    "evidence": "Căn cứ",
+    "none": "(không có)",
+    "fields": {
+      "jobCategories": "Ngành nghề mong muốn",
+      "skills": "Kỹ năng",
+      "experienceMonths": "Kinh nghiệm (tháng)",
+      "highestEdu": "Học vấn cao nhất",
+      "goals": "Mục tiêu",
+      "studyLevels": "Chương trình mong muốn",
+      "majors": "Ngành học mong muốn"
+    },
+    "errors": {
+      "aiConsent": "Vui lòng đồng ý xử lý bằng AI trước.",
+      "aiUnavailable": "Tính năng AI chưa được cấu hình.",
+      "tooShort": "Vui lòng viết phần giới thiệu ít nhất 20 ký tự.",
+      "aiRefused": "AI không xử lý nội dung này. Vui lòng nhập trực tiếp.",
+      "aiError": "Không nhận được phản hồi từ AI. Vui lòng thử lại sau.",
+      "forbidden": "Bạn không có quyền.",
+      "noProfile": "Chưa có hồ sơ."
+    }
+  },
+  "chat": {
+    "title": "Tư vấn AI",
+    "subtitle": "Hỏi về visa, học phí, TOPIK hay cách nộp hồ sơ. Thông tin về thủ tục dựa trên tài liệu chính thức đã đăng ký.",
+    "placeholder": "Nhập câu hỏi",
+    "send": "Gửi",
+    "newChat": "Cuộc trò chuyện mới",
+    "thinking": "Đang chuẩn bị câu trả lời…",
+    "toolRunning": "Đang kiểm tra {tool}…",
+    "tools": {
+      "get_my_profile": "hồ sơ",
+      "search_opportunities": "cơ hội",
+      "check_eligibility": "điều kiện",
+      "explain_match": "lý do gợi ý",
+      "get_application_status": "tình trạng hồ sơ",
+      "search_knowledge": "tài liệu hướng dẫn",
+      "draft_application": "thư ứng tuyển nháp",
+      "escalate_to_human": "kết nối nhân viên"
+    },
+    "disclaimer": "Câu trả lời của AI có thể sai. Hãy luôn kiểm tra thông tin visa và pháp lý với cơ quan chính thức.",
+    "escalated": "Đã gửi yêu cầu kết nối nhân viên. Đội vận hành sẽ xem cuộc trò chuyện.",
+    "error": "Không nhận được câu trả lời. Vui lòng thử lại sau.",
+    "refused": "Không thể trả lời câu hỏi này. Vui lòng dùng kết nối nhân viên.",
+    "needConsent": "Để dùng tư vấn AI, hãy đồng ý xử lý bằng AI trong hồ sơ.",
+    "unavailable": "Tư vấn AI chưa được cấu hình.",
+    "history": "Cuộc trò chuyện trước",
+    "retention": "Lịch sử trò chuyện được lưu 180 ngày rồi xóa.",
+    "empty": "Bạn muốn hỏi gì?",
+    "you": "Bạn",
+    "bot": "K-Bridge AI",
+    "suggestions": [
+      "Tìm việc ở Hàn Quốc phù hợp với tôi",
+      "Visa du học tiếng D-4 cần những giấy tờ gì?",
+      "Muốn ứng tuyển tin yêu cầu TOPIK 3 thì cần chuẩn bị gì?"
+    ],
+    "goProfile": "Đến hồ sơ"
   }
 }

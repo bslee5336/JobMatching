@@ -1,10 +1,12 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { currentCandidate } from "@/lib/auth/org";
 import { refreshCompleteness } from "@/lib/candidate";
+import { runCandidateMatching } from "@/lib/matching/engine";
 import { CURRENCIES, EDU_LEVELS, GOALS, JOB_CATEGORIES, LANGUAGE_TESTS, STUDY_LEVELS, COUNTRIES, isOneOf } from "@/lib/domain/catalog";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
@@ -105,6 +107,9 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
     db.studyPreference.upsert({ where: { candidateId: id }, create: { candidateId: id, ...study }, update: study }),
   ]);
   await refreshCompleteness(id);
+  // 프로필이 바뀌면 응답을 보낸 뒤 추천을 다시 계산한다 (docs/04 §7). 실패해도 저장에는 영향 없음.
+  const userId = me.user.id;
+  after(() => runCandidateMatching(userId).catch((e) => console.error("[matching] after profile save", e)));
   refresh();
   return { ok: true };
 }

@@ -198,7 +198,9 @@
     "profile": "My profile",
     "myApplications": "My applications",
     "orgOpportunities": "Manage listings",
-    "orgApplications": "Manage applicants"
+    "orgApplications": "Manage applicants",
+    "matches": "AI matches",
+    "chat": "AI advisor"
   },
   "enums": {
     "jobCategory": {
@@ -433,6 +435,7 @@
     "fixProfile": "Update profile",
     "rules": {
       "VISA_ALLOWED": "Allowed visa route",
+      "VISA_STATUS": "Requires current Korean status: {required}",
       "WORK_COUNTRY": "Preferred work country: {required}",
       "MIN_EDU": "Minimum education: {required}",
       "MIN_EXPERIENCE": "{required}+ months experience (you: {current})",
@@ -579,5 +582,106 @@
     "orgApplicantCount": "New applicants",
     "goOrgOpp": "Manage listings",
     "goOrgApps": "Manage applicants"
+  },
+  "match": {
+    "title": "AI matches",
+    "subtitle": "AI ranks and explains only the options that already meet the required rules.",
+    "refresh": "Refresh matches",
+    "refreshing": "Calculating matches… (up to 1 minute)",
+    "empty": "No matches yet. Complete your profile, then get matches.",
+    "lastRun": "Last calculated {date}",
+    "sourceAI": "AI",
+    "sourceRules": "Rule-based",
+    "rulesOnlyNote": "You haven't agreed to AI processing or AI is unavailable, so scores are rule-based.",
+    "aiFailed": "No response from AI, so scores are rule-based.",
+    "score": "Fit",
+    "why": "Why this match?",
+    "reasons": "Reasons",
+    "gaps": "Worth improving",
+    "action": "Next step",
+    "view": "View details",
+    "helpful": "Helpful",
+    "notHelpful": "Not a fit",
+    "undo": "Clear rating",
+    "aiNotice": "AI matches are for reference only. People decide on applications and offers.",
+    "orgTitle": "Suggested candidates",
+    "orgSubtitle": "AI ranks candidates who meet the required rules. Names and contact details appear only after a candidate applies.",
+    "orgEmpty": "No suggested candidates yet. Click ‘Refresh matches’.",
+    "candidateAlias": "Candidate {n}",
+    "orgFind": "Suggested candidates",
+    "expMonths": "{n} months of experience",
+    "orgConsentNote": "Candidates who haven't agreed to AI processing are shown with rule-based scores.",
+    "back": "Listings",
+    "goMatches": "See AI matches"
+  },
+  "ai": {
+    "consentTitle": "AI processing consent",
+    "consentBody": "If you agree, the education, experience, skills, languages, preferences and self-introduction in your profile are sent to Anthropic's Claude AI to rank and explain matches and to answer your questions. Your name, date of birth, contact details and residence are not sent. You can withdraw at any time.",
+    "consentGranted": "You have agreed to AI processing",
+    "grant": "Agree",
+    "revoke": "Withdraw consent",
+    "unavailable": "AI features are not set up yet. Only rule-based matches are available.",
+    "extractTitle": "Fill your profile from your introduction",
+    "extractBody": "AI reads your introduction and organizes job categories, skills and experience. Only the items you tick are saved to your profile.",
+    "extractRun": "Organize with AI",
+    "extracting": "Working…",
+    "extractApply": "Save selected items",
+    "badge": "AI-extracted",
+    "evidence": "Evidence",
+    "none": "(none)",
+    "fields": {
+      "jobCategories": "Preferred jobs",
+      "skills": "Skills",
+      "experienceMonths": "Experience (months)",
+      "highestEdu": "Highest education",
+      "goals": "Goals",
+      "studyLevels": "Preferred programs",
+      "majors": "Preferred majors"
+    },
+    "errors": {
+      "aiConsent": "Please agree to AI processing first.",
+      "aiUnavailable": "AI features are not set up yet.",
+      "tooShort": "Please write at least 20 characters.",
+      "aiRefused": "AI did not process this text. Please fill in the fields yourself.",
+      "aiError": "No response from AI. Please try again later.",
+      "forbidden": "You don't have permission.",
+      "noProfile": "No profile found."
+    }
+  },
+  "chat": {
+    "title": "AI advisor",
+    "subtitle": "Ask about visas, tuition, TOPIK or how to apply. Answers about procedures are based on registered official sources.",
+    "placeholder": "Type your question",
+    "send": "Send",
+    "newChat": "New chat",
+    "thinking": "Preparing an answer…",
+    "toolRunning": "Checking {tool}…",
+    "tools": {
+      "get_my_profile": "your profile",
+      "search_opportunities": "opportunities",
+      "check_eligibility": "eligibility",
+      "explain_match": "match reasons",
+      "get_application_status": "applications",
+      "search_knowledge": "guides",
+      "draft_application": "application draft",
+      "escalate_to_human": "staff handoff"
+    },
+    "disclaimer": "AI answers can be wrong. Always confirm visa and legal matters with official authorities.",
+    "escalated": "Your request for a staff member was sent. The operations team will review this chat.",
+    "error": "Couldn't get an answer. Please try again later.",
+    "refused": "This question can't be answered here. Please ask for a staff member.",
+    "needConsent": "To use the AI advisor, agree to AI processing in your profile.",
+    "unavailable": "The AI advisor is not set up yet.",
+    "history": "Previous chats",
+    "retention": "Chat history is kept for 180 days, then deleted.",
+    "empty": "Ask anything",
+    "you": "You",
+    "bot": "K-Bridge AI",
+    "suggestions": [
+      "Find jobs in Korea that fit me",
+      "What documents do I need for a D-4 language course visa?",
+      "What should I prepare to apply for a job that needs TOPIK 3?"
+    ],
+    "goProfile": "Go to profile"
   }
 }

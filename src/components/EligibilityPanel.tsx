@@ -7,7 +7,7 @@ import { Pill, statusTone } from "./Pill";
 import { Icon, btn } from "./ui";
 
 /** 규칙 결과의 코드 값을 사람이 읽는 문구로 바꾼다 */
-function describe(r: RuleResult, dict: Dictionary) {
+export function describeRule(r: Pick<RuleResult, "code" | "params">, dict: Dictionary) {
   const e = dict.enums;
   const map = (v: string | number, table: Record<string, string>) =>
     String(v)
@@ -51,7 +51,7 @@ export function EligibilityPanel({ verdict, dict, lang, compact = false }: { ver
                 <Icon name={icon} className="size-3.5" />
               </span>
               <span className="flex-1 leading-relaxed text-slate-700">
-                {describe(r, dict)}
+                {describeRule(r, dict)}
                 {r.passed === null && <span className="block text-xs text-slate-500">{t.unknown}</span>}
               </span>
               <span className={`text-[11px] font-medium ${r.severity === "HARD" ? "text-slate-700" : "text-slate-400"}`}>

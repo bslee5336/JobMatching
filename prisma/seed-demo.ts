@@ -115,9 +115,9 @@ async function main() {
         {
           orgId: krCompany,
           workCountry: "KR",
-          title: "CNC 가공 기술자 (E-7-4 숙련기능인력)",
+          title: "CNC 가공 기술자 (E-7-3 일반기능인력)",
           category: "MANUFACTURING",
-          visaTypes: ["E-7-4"],
+          visaTypes: ["E-7-3"],
           minTopik: 3,
           minExperienceMonths: 24,
           minEdu: "HIGH_SCHOOL",

@@ -24,6 +24,31 @@ export const KR_VISA_TYPES = ["E-7-1", "E-7-2", "E-7-3", "E-7-4", "D-10", "F-2",
 export type KrVisaType = (typeof KR_VISA_TYPES)[number];
 export const FORBIDDEN_VISA_TYPES = ["E-9"] as const;
 
+/**
+ * 이미 해당 체류 자격이 있어야 받을 수 있는 비자 → 인정되는 현재 자격.
+ * F-2·F-4·F-5·F-6·H-2·D-10은 본인 자격으로 취업하는 경우이고,
+ * E-7-4(숙련기능인력)는 주로 한국에서 E-9·E-10·H-2로 일하던 사람이 전환한다.
+ * 공고의 비자가 모두 이 목록이면 베트남에서 새로 지원할 수 있는 경로가 없다.
+ */
+export const STATUS_ONLY_VISAS: Record<string, readonly string[]> = {
+  "F-2": ["F-2"],
+  "F-4": ["F-4"],
+  "F-5": ["F-5"],
+  "F-6": ["F-6"],
+  "H-2": ["H-2"],
+  "D-10": ["D-10"],
+  "E-7-4": ["E-7-4", "E-9", "E-10", "H-2"],
+};
+/** 사용자가 입력한 비자 표기 정규화: "f4", "F 4", "F-4" → "F-4" */
+export function normalizeVisa(v: string | null | undefined) {
+  const s = (v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const m = s.match(/^([A-Z])(\d+)$/);
+  if (!m) return s;
+  // E74 → E-7-4, E10 → E-10, D10 → D-10, F4 → F-4
+  if (m[1] === "E" && m[2].length === 2 && m[2][0] === "7") return `E-7-${m[2][1]}`;
+  return `${m[1]}-${m[2]}`;
+}
+
 /** E-7 계열은 학력·경력 요건이 엄격하다 (MIN_EDU를 HARD로 판정) */
 export const isE7 = (visa: string) => visa.startsWith("E-7");
 

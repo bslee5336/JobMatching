@@ -11,6 +11,11 @@ import { PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { Pill } from "@/components/Pill";
 import { LanguageScoreForm, ProfileForm } from "@/components/ProfileForm";
 import { Card } from "@/components/ui";
+import { db } from "@/lib/db";
+import { aiConfigured } from "@/lib/ai/claude";
+import { hasAiConsent } from "@/lib/matching/engine";
+import { AiConsentCard } from "@/components/MatchParts";
+import { ExtractPanel } from "@/components/ExtractPanel";
 
 export default async function ProfilePage({ params }: PageProps<"/[lang]/profile">) {
   const { lang } = await params;
@@ -32,11 +37,20 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   if (!p) notFound();
   const t = dict.profile;
   const { score, missing } = completenessOf(p);
+  const [consent, lastApplied] = await Promise.all([
+    hasAiConsent(user.id),
+    db.profileExtraction.findFirst({ where: { candidateId: p.id, status: "APPLIED" }, orderBy: { createdAt: "desc" }, select: { id: true } }),
+  ]);
+  const configured = aiConfigured();
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-5">
+        <AiConsentCard granted={consent} configured={configured} dict={dict} />
+        {consent && configured && <ExtractPanel summary={p.summary ?? ""} dict={dict} />}
         <ProfileForm
+          // AI 추출값을 반영하면 폼 기본값을 새로 읽도록 다시 마운트한다
+          key={lastApplied?.id ?? "base"}
           dict={dict}
           values={{
             name: user.name,

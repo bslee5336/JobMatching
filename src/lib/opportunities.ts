@@ -108,12 +108,14 @@ export function opportunityTitle(opp: AnyOpportunity) {
 /** 지원 목록에 붙일 기회 정보를 한 번에 읽는다 (공개 여부와 무관) */
 export async function loadOpportunityMap(items: { oppType: OppTypeCode; oppId: string }[]) {
   const ids = (t: OppTypeCode) => [...new Set(items.filter((i) => i.oppType === t).map((i) => i.oppId))];
-  const [jobs, programs] = await Promise.all([
+  const [jobs, services, programs] = await Promise.all([
     db.jobPosting.findMany({ where: { id: { in: ids("JOB") } }, include: { org: orgSelect } }),
+    db.agencyService.findMany({ where: { id: { in: ids("AGENCY_SERVICE") } }, include: { org: orgSelect } }),
     db.universityProgram.findMany({ where: { id: { in: ids("UNIV_PROGRAM") } }, include: { org: orgSelect } }),
   ]);
   const map = new Map<string, AnyOpportunity>();
   for (const data of jobs) map.set(data.id, { type: "JOB", data });
+  for (const data of services) map.set(data.id, { type: "AGENCY_SERVICE", data });
   for (const data of programs) map.set(data.id, { type: "UNIV_PROGRAM", data });
   return map;
 }

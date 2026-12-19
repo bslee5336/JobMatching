@@ -3,13 +3,14 @@
 // HARD 미충족 → INELIGIBLE (지원 불가), SOFT 미충족·정보 없음 → NEEDS_ACTION (보완 필요, 지원 가능)
 // AI 매칭(Phase 2)은 이 결과를 뒤집을 수 없다.
 
-import { DEFAULT_MIN_EDU, eduRank, isE7, FORBIDDEN_VISA_TYPES, type StudyLevel } from "./catalog";
+import { DEFAULT_MIN_EDU, eduRank, isE7, FORBIDDEN_VISA_TYPES, normalizeVisa, STATUS_ONLY_VISAS, type StudyLevel } from "./catalog";
 
 export type Severity = "HARD" | "SOFT";
 export type Eligibility = "ELIGIBLE" | "NEEDS_ACTION" | "INELIGIBLE";
 
 export type RuleCode =
   | "VISA_ALLOWED"
+  | "VISA_STATUS"
   | "WORK_COUNTRY"
   | "MIN_EDU"
   | "MIN_EXPERIENCE"
@@ -44,6 +45,8 @@ export type CandidateFacts = {
   provableFundsUsd?: number | null;
   workCountries?: string[];
   studyLevels?: string[];
+  /** 현재 보유한 한국 체류 자격 (없으면 비움) */
+  currentVisa?: string | null;
 };
 
 export type JobFacts = {
@@ -110,6 +113,12 @@ export function evaluateJob(c: CandidateFacts, job: JobFacts): Verdict {
   if (job.workCountry === "KR") {
     const forbidden = job.visaTypes.filter((v) => (FORBIDDEN_VISA_TYPES as readonly string[]).includes(v));
     results.push(check("VISA_ALLOWED", "HARD", forbidden.length === 0 && job.visaTypes.length > 0, { visa: forbidden.join(", ") }));
+    // 모든 비자가 '기존 체류 자격 필요' 유형이면 해당 자격을 가진 사람만 지원할 수 있다
+    if (job.visaTypes.length > 0 && job.visaTypes.every((v) => v in STATUS_ONLY_VISAS)) {
+      const accepted = [...new Set(job.visaTypes.flatMap((v) => STATUS_ONLY_VISAS[v]))];
+      const current = normalizeVisa(c.currentVisa);
+      results.push(check("VISA_STATUS", "HARD", accepted.includes(current), { required: job.visaTypes.join(", "), current }));
+    }
   }
 
   if (c.workCountries && c.workCountries.length > 0) {

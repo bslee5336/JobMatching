@@ -88,6 +88,10 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
                 {t.applicants} <strong className="text-slate-900">{r.applicants}</strong>
               </Link>
               <div className="flex flex-wrap gap-2">
+                <Link href={`/${lang}/org/opportunities/${r.id}/matches`} className={`${btn.base} ${btn.secondary} h-8 px-3 text-xs`}>
+                  <Icon name="sparkles" className="size-3.5 text-violet-600" />
+                  {dict.match.orgFind}
+                </Link>
                 <Link href={`/${lang}/org/opportunities/${r.id}/edit`} className={`${btn.base} ${btn.ghost} h-8 px-3 text-xs`}>
                   {t.edit}
                 </Link>

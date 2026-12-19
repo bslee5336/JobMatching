@@ -22,14 +22,33 @@ npm run db:start            # 터미널 1: 개발 DB (Ctrl+C로 종료)
 npm run db:migrate          # 터미널 2: 마이그레이션
 npm run db:seed             # 관리자 계정 생성 (.env의 ADMIN_EMAIL / ADMIN_PASSWORD)
 npm run db:seed:demo        # (선택) 인증된 데모 기관 4곳 + 공고·과정 + 데모 후보자 (.env의 DEMO_PASSWORD)
+npm run db:seed:samples     # (선택) 샘플: 채용 공고·유학원 서비스·대학 과정·후보자 각 30개 (가상 데이터)
+npm run db:seed:knowledge   # 상담 챗봇 안내 문서 (비자·TOPIK·사기 주의 등, 공식 출처 링크)
 npm run dev                 # http://localhost:3000 → /vi, /ko, /en
 ```
 
-검사: `npm run typecheck`, `npm run lint`, `npm test` (규칙 엔진·상태 머신 단위 테스트), `npm run build`
+검사: `npm run typecheck`, `npm run lint`, `npm test` (규칙 엔진·상태 머신·Guard 단위 테스트), `npm run build`, `npm run eval:matching` (평가셋 v1, 규칙 모드·무료)
+
+AI 기능(추천 재순위·자기소개 구조화·상담 챗봇)은 `.env`에 `ANTHROPIC_API_KEY`를 넣으면 켜집니다. 키는 Claude Console에서 발급하고 직접 `.env`에 넣으세요(저장소·채팅에 올리지 않음). 키가 없으면 규칙 기반 추천만 동작합니다. `npm run eval:matching -- --ai`는 실제 Claude를 호출하므로 요금이 발생합니다.
+
+운영 배포(dev-svr-1 Docker): [deploy/README.md](deploy/README.md)
 
 데모 계정 (db:seed:demo): `demo.candidate`, `demo.company.kr`, `demo.company.vn`, `demo.agency`, `demo.university` — 모두 `@example.com`
 
 ## 구현 범위
+
+### Phase 2 — AI 매칭 봇 (설계: docs/04)
+- 파이프라인(`src/lib/matching/`): 규칙 엔진 → 사전 점수(직무 40·어학 30·조건 20·성장 10)로 상위 15건 → Claude Opus 5.5 재순위·이유·보완 행동(3개 언어, 구조화 출력) → Guard → 저장
+- Guard(`guard.ts`): 입력에 없는 기회·필드 제거, 이유의 숫자는 그 필드 값·관련 요건 값만 허용, 나이·성별·출신 등 차별 표현 제거, 보완 행동은 규칙이 지적한 항목에만. 통과율이 낮으면 1회 재요청
+- AI 처리 동의(Consent `AI_PROCESSING`): 동의한 사람만 AI에 전달, 이름·생년월일·연락처·거주지는 보내지 않음. 미동의·키 없음·오류 시 규칙 기반으로 대체
+- 후보자 추천 피드 `/[lang]/matches` (이유 펼침, 👍👎), 프로필 저장 시 백그라운드 재계산
+- 기관 역추천 `/[lang]/org/opportunities/[id]/matches` (블라인드: 이름·연락처 없음)
+- 자기소개 → 구조화 추출(사용자가 체크한 항목만 반영)
+- 후보자 상담 챗봇 `/[lang]/chat`: 직접 호스팅(Messages API 스트리밍 + 서버 도구 8개), 사용자 권한으로만 조회, 쓰기 없음(지원서는 초안만), 비자·제도 질문은 안내 문서 근거·출처 표시, 거절 시 이관 안내, 대화 180일 보관
+- 모든 AI 호출: 서버측 fallback(`fallbacks: "default"`), 거절 처리, 호출 기록(`AiRun`: 토큰·Guard 통계)
+- 규칙 추가: `VISA_STATUS` — F-2·F-4·F-5·F-6·H-2·D-10·E-7-4만 받는 공고는 해당 체류 자격(E-7-4는 E-9·E-10·H-2 포함) 보유자만 지원 가능
+- 평가셋 v1 (`eval/matching-v1.ts`, 6개 사례: 제외 규칙·상위 적중·프롬프트 주입·차별 표현)
+- 아직 없음: 실제 Claude로 측정한 평가 결과(키 필요), 임베딩 검색(pgvector, 데이터가 늘면 추가), 기관·유학원 챗봇(Phase 3)
 
 ### Phase 1 — 공급/수요 MVP
 - 후보자 프로필: 기본 정보·학력·경력·목표·취업/유학 희망 조건·어학 성적, 완성도 계산

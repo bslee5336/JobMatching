@@ -52,7 +52,12 @@ type IconName =
   | "clipboard"
   | "clock"
   | "x"
-  | "logout";
+  | "logout"
+  | "chat"
+  | "thumbUp"
+  | "thumbDown"
+  | "refresh"
+  | "send";
 
 const paths: Record<IconName, ReactNode> = {
   briefcase: (
@@ -121,6 +126,11 @@ const paths: Record<IconName, ReactNode> = {
   ),
   x: <path d="M6 6l12 12M18 6 6 18" />,
   logout: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10" />,
+  chat: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5v-9ZM8 9h8M8 12h5" />,
+  thumbUp: <path d="M7 11v9H4v-9h3Zm0 0 4-7a2 2 0 0 1 2.5 2.2L13 10h5.5a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 17.2 20H7" />,
+  thumbDown: <path d="M7 13V4H4v9h3Zm0 0 4 7a2 2 0 0 0 2.5-2.2L13 14h5.5a2 2 0 0 0 2-2.4l-1.3-6A2 2 0 0 0 17.2 4H7" />,
+  refresh: <path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4m-4 5a8 8 0 0 0 14.6 4.5M20 20v-4h-4" />,
+  send: <path d="M4 12 20 4l-6 16-3-7-7-1Z" />,
 };
 
 export function Icon({ name, className = "size-5", ...rest }: { name: IconName } & SVGProps<SVGSVGElement>) {

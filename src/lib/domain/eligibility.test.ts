@@ -4,7 +4,7 @@ import { evaluateAgencyService, evaluateJob, evaluateProgram, type CandidateFact
 const base: CandidateFacts = { locale: "vi" };
 
 describe("evaluateJob", () => {
-  const krE7 = { workCountry: "KR", visaTypes: ["E-7-4"], minTopik: 3, minExperienceMonths: 24, minEdu: "HIGH_SCHOOL" };
+  const krE7 = { workCountry: "KR", visaTypes: ["E-7-3"], minTopik: 3, minExperienceMonths: 24, minEdu: "HIGH_SCHOOL" };
 
   it("모든 조건을 충족하면 ELIGIBLE", () => {
     const v = evaluateJob(
@@ -39,7 +39,7 @@ describe("evaluateJob", () => {
   it("E-7 외 비자가 섞이면 학력 미달은 SOFT", () => {
     const v = evaluateJob(
       { ...base, highestEdu: "MIDDLE_SCHOOL", experienceMonths: 30, topikLevel: 4 },
-      { ...krE7, visaTypes: ["E-7-4", "F-4"] },
+      { ...krE7, visaTypes: ["E-7-3", "F-4"] },
     );
     expect(v.status).toBe("NEEDS_ACTION");
   });
@@ -58,7 +58,7 @@ describe("evaluateJob", () => {
   });
 
   it("희망 근무국가와 다르면 SOFT", () => {
-    const v = evaluateJob({ ...base, workCountries: ["VN"] }, { workCountry: "KR", visaTypes: ["F-4"] });
+    const v = evaluateJob({ ...base, workCountries: ["VN"] }, { workCountry: "KR", visaTypes: ["E-7-1"] });
     expect(v.status).toBe("NEEDS_ACTION");
   });
 });
@@ -112,5 +112,29 @@ describe("evaluateAgencyService", () => {
 
   it("상담 언어 불일치는 SOFT", () => {
     expect(evaluateAgencyService({ locale: "en", studyLevels: ["LANG"], residence: "Hanoi" }, svc).status).toBe("NEEDS_ACTION");
+  });
+});
+
+describe("VISA_STATUS (existing Korean status required)", () => {
+  const base = { locale: "vi", workCountries: ["KR"] };
+  const job = { workCountry: "KR", visaTypes: ["F-4", "H-2"], minTopik: null, minExperienceMonths: null, minEdu: null };
+  it("blocks a candidate without the status", () => {
+    const v = evaluateJob({ ...base, currentVisa: null }, job);
+    expect(v.status).toBe("INELIGIBLE");
+    expect(v.results.find((r) => r.code === "VISA_STATUS")?.passed).toBe(false);
+  });
+  it("accepts a holder, whatever the spelling", () => {
+    expect(evaluateJob({ ...base, currentVisa: "h2" }, job).status).toBe("ELIGIBLE");
+    expect(evaluateJob({ ...base, currentVisa: "F 4" }, job).status).toBe("ELIGIBLE");
+  });
+  it("lets E-9 workers in Korea apply to E-7-4 only postings", () => {
+    const e74 = { ...job, visaTypes: ["E-7-4"] };
+    expect(evaluateJob({ ...base, currentVisa: "E-9" }, e74).status).toBe("ELIGIBLE");
+    expect(evaluateJob({ ...base, currentVisa: "E74" }, e74).status).toBe("ELIGIBLE");
+    expect(evaluateJob({ ...base, currentVisa: null }, e74).status).toBe("INELIGIBLE");
+  });
+  it("does not apply when a sponsorship visa is also offered", () => {
+    const mixed = { ...job, visaTypes: ["E-7-1", "F-2"] };
+    expect(evaluateJob({ ...base, currentVisa: null }, mixed).results.some((r) => r.code === "VISA_STATUS")).toBe(false);
   });
 });
