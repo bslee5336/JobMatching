@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { requireOrg } from "@/lib/auth/org";
+import { listOrgOpportunities, oppKindOf } from "@/lib/org-opportunities";
+import { setOpportunityStatus } from "@/app/actions/opportunities";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { date } from "@/lib/format";
+import { OPP_SLUG } from "@/lib/domain/catalog";
+import { Alert } from "@/components/form";
+import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
+import { Pill, statusTone } from "@/components/Pill";
+import { Card, Icon, btn } from "@/components/ui";
+
+export default async function OrgOpportunitiesPage({ params }: PageProps<"/[lang]/org/opportunities">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const dict = await getDictionary(lang);
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <Suspense fallback={<PageSkeleton />}>
+        <OrgOpportunities lang={lang} dict={dict} />
+      </Suspense>
+    </div>
+  );
+}
+
+function StatusButton({ id, status, label, primary }: { id: string; status: string; label: string; primary?: boolean }) {
+  return (
+    <form action={setOpportunityStatus}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="status" value={status} />
+      <button className={`${btn.base} ${primary ? btn.primary : btn.secondary} h-8 px-3 text-xs`}>{label}</button>
+    </form>
+  );
+}
+
+async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const { org } = await requireOrg(lang);
+  const t = dict.orgOpp;
+  const kind = oppKindOf(org.type);
+  if (!kind) return <EmptyState>{t.unsupported}</EmptyState>;
+
+  const rows = await listOrgOpportunities(org.id, kind);
+  const verified = org.verifyStatus === "VERIFIED";
+
+  return (
+    <>
+      <PageHeader
+        title={t.title}
+        subtitle={t.subtitle}
+        actions={
+          <Link href={`/${lang}/org/opportunities/new`} className={`${btn.base} ${btn.primary} ${btn.md}`}>
+            <span className="text-lg leading-none">+</span> {t.new}
+          </Link>
+        }
+      />
+      {!verified && (
+        <div className="mb-5">
+          <Alert tone="info">{t.notVerified}</Alert>
+        </div>
+      )}
+      {rows.length === 0 ? (
+        <EmptyState>{t.empty}</EmptyState>
+      ) : (
+        <Card className="divide-y overflow-hidden">
+          {rows.map((r) => (
+            <div key={r.id} className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Pill tone={statusTone(r.status)}>{dict.enums.oppStatus[r.status as keyof typeof dict.enums.oppStatus] ?? r.status}</Pill>
+                  <span className="text-xs text-slate-400">{date(r.createdAt, lang)}</span>
+                </div>
+                {r.status === "OPEN" ? (
+                  <Link href={`/${lang}/opportunities/${OPP_SLUG[kind]}/${r.id}`} className="mt-1.5 block truncate font-semibold hover:text-brand-700">
+                    {r.title}
+                  </Link>
+                ) : (
+                  <p className="mt-1.5 truncate font-semibold">{r.title}</p>
+                )}
+              </div>
+              <Link
+                href={`/${lang}/org/applications?opp=${r.id}`}
+                className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-slate-600 hover:bg-slate-50"
+              >
+                <Icon name="users" className="size-4" />
+                {t.applicants} <strong className="text-slate-900">{r.applicants}</strong>
+              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/${lang}/org/opportunities/${r.id}/edit`} className={`${btn.base} ${btn.ghost} h-8 px-3 text-xs`}>
+                  {t.edit}
+                </Link>
+                {r.status === "DRAFT" && verified && <StatusButton id={r.id} status="OPEN" label={t.publish} primary />}
+                {r.status === "OPEN" && <StatusButton id={r.id} status="CLOSED" label={t.close} />}
+                {r.status === "CLOSED" && verified && <StatusButton id={r.id} status="OPEN" label={t.reopen} />}
+                {r.status === "CLOSED" && <StatusButton id={r.id} status="DRAFT" label={t.toDraft} />}
+              </div>
+            </div>
+          ))}
+        </Card>
+      )}
+    </>
+  );
+}

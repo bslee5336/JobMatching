@@ -7,6 +7,8 @@ import type { CurrentUser } from "@/lib/auth/session";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { StatusBadge } from "@/components/StatusBadge";
+import { completenessOf, getCandidateProfile } from "@/lib/candidate";
+import { oppKindOf } from "@/lib/org-opportunities";
 import { Card, Icon, btn, type IconName } from "@/components/ui";
 
 export default async function DashboardPage({ params }: PageProps<"/[lang]/dashboard">) {
@@ -54,18 +56,30 @@ async function Dashboard({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </div>
       </div>
 
-      {user.role === "CANDIDATE" && <CandidateHome dict={dict} />}
-      {user.role === "ORG_MEMBER" && <OrgHome user={user} dict={dict} />}
+      {user.role === "CANDIDATE" && <CandidateHome user={user} lang={lang} dict={dict} />}
+      {user.role === "ORG_MEMBER" && <OrgHome user={user} lang={lang} dict={dict} />}
       {user.role === "ADMIN" && <AdminHome lang={lang} dict={dict} />}
     </div>
   );
 }
 
-function CandidateHome({ dict }: { dict: Dictionary }) {
+async function CandidateHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; dict: Dictionary }) {
   const t = dict.dashboard;
   const x = dict.dashboardExtra;
-  const icons: IconName[] = ["user", "clipboard", "sparkles"];
-  const completeness = 0;
+  const d = dict.dash;
+  const profile = await getCandidateProfile(user.id);
+  const { score, missing } = profile ? completenessOf(profile) : { score: 0, missing: [] };
+  const [apps, engs] = profile
+    ? await Promise.all([
+        db.application.count({ where: { candidateId: profile.id } }),
+        db.agencyEngagement.count({ where: { candidateId: profile.id } }),
+      ])
+    : [0, 0];
+  const steps: { icon: IconName; label: string; href: string; done: boolean }[] = [
+    { icon: "user", label: d.goProfile, href: `/${lang}/profile`, done: score >= 80 },
+    { icon: "sparkles", label: d.goBrowse, href: `/${lang}/opportunities`, done: apps + engs > 0 },
+    { icon: "clipboard", label: d.goApps, href: `/${lang}/my/applications`, done: false },
+  ];
 
   return (
     <div className="grid gap-5 md:grid-cols-[1fr_1.4fr]">
@@ -73,24 +87,30 @@ function CandidateHome({ dict }: { dict: Dictionary }) {
         <h2 className="font-semibold">{t.candidateTitle}</h2>
         <p className="mt-4 text-sm text-slate-500">{x.completeness}</p>
         <div className="mt-2 flex items-end gap-2">
-          <span className="text-4xl font-extrabold text-brand-700">{completeness}%</span>
+          <span className="text-4xl font-extrabold text-brand-700">{score}%</span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.max(completeness, 3)}%` }} />
+          <div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.max(score, 3)}%` }} />
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-slate-600">{t.candidateNext}</p>
+        {missing.length > 0 && (
+          <p className="mt-4 text-sm leading-relaxed text-slate-600">
+            {dict.profile.missingTitle}: {missing.map((m) => dict.profile.missing[m]).join(", ")}
+          </p>
+        )}
       </Card>
 
       <Card className="p-6">
-        <h2 className="font-semibold">{x.stepsTitle}</h2>
+        <h2 className="font-semibold">{d.candidateSteps}</h2>
         <ol className="mt-4 space-y-3">
-          {x.steps.map((label, i) => (
-            <li key={label} className="flex items-center gap-4 rounded-xl border p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
-                <Icon name={icons[i]} />
-              </span>
-              <span className="flex-1 font-medium">{label}</span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">{x.soon}</span>
+          {steps.map((s) => (
+            <li key={s.href}>
+              <Link href={s.href} className="flex items-center gap-4 rounded-xl border p-4 transition-colors hover:border-brand-200 hover:bg-brand-50/40">
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${s.done ? "bg-emerald-50 text-emerald-600" : "bg-brand-50 text-brand-700"}`}>
+                  <Icon name={s.done ? "check" : s.icon} />
+                </span>
+                <span className="flex-1 font-medium">{s.label}</span>
+                <Icon name="arrow" className="size-4 text-slate-400" />
+              </Link>
             </li>
           ))}
         </ol>
@@ -99,7 +119,7 @@ function CandidateHome({ dict }: { dict: Dictionary }) {
   );
 }
 
-async function OrgHome({ user, dict }: { user: CurrentUser; dict: Dictionary }) {
+async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; dict: Dictionary }) {
   const t = dict.dashboard;
   const x = dict.dashboardExtra;
   const memberships = await db.orgMember.findMany({ where: { userId: user.id }, include: { org: true } });
@@ -154,6 +174,7 @@ async function OrgHome({ user, dict }: { user: CurrentUser; dict: Dictionary }) 
               {org.verifyStatus === "VERIFIED" && t.verifiedNote}
               {rejected && `${t.rejectedNote}: ${org.reviewNote ?? "-"}`}
             </p>
+            <OrgQuickLinks orgId={org.id} orgType={org.type} lang={lang} dict={dict} />
           </Card>
         );
       })}
@@ -179,5 +200,43 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         <Icon name="arrow" className="size-4" />
       </Link>
     </Card>
+  );
+}
+
+async function OrgQuickLinks({ orgId, orgType, lang, dict }: { orgId: string; orgType: string; lang: Locale; dict: Dictionary }) {
+  const kind = oppKindOf(orgType);
+  if (!kind) return <p className="mt-4 text-sm text-slate-500">{dict.orgOpp.unsupported}</p>;
+  const d = dict.dash;
+  const [open, fresh] =
+    kind === "AGENCY_SERVICE"
+      ? await Promise.all([
+          db.agencyService.count({ where: { orgId, status: "OPEN" } }),
+          db.agencyEngagement.count({ where: { agencyOrgId: orgId, status: "REQUESTED" } }),
+        ])
+      : await Promise.all([
+          kind === "JOB" ? db.jobPosting.count({ where: { orgId, status: "OPEN" } }) : db.universityProgram.count({ where: { orgId, status: "OPEN" } }),
+          db.application.count({ where: { orgId, status: "SUBMITTED" } }),
+        ]);
+  const links = [
+    { href: `/${lang}/org/opportunities`, label: d.goOrgOpp, stat: d.orgOpenCount, value: open, icon: "clipboard" as const },
+    { href: `/${lang}/org/applications`, label: d.goOrgApps, stat: d.orgApplicantCount, value: fresh, icon: "users" as const },
+  ];
+  return (
+    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      {links.map((l) => (
+        <Link key={l.href} href={l.href} className="flex items-center gap-4 rounded-xl border p-4 transition-colors hover:border-brand-200 hover:bg-brand-50/40">
+          <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700">
+            <Icon name={l.icon} />
+          </span>
+          <span className="flex-1">
+            <span className="block font-medium">{l.label}</span>
+            <span className="text-xs text-slate-500">
+              {l.stat} <strong className="text-slate-900">{l.value}</strong>
+            </span>
+          </span>
+          <Icon name="arrow" className="size-4 text-slate-400" />
+        </Link>
+      ))}
+    </div>
   );
 }

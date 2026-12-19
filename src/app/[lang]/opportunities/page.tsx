@@ -1,0 +1,125 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
+import {
+  evaluate,
+  listPublicAgencyServices,
+  listPublicJobs,
+  listPublicPrograms,
+  type AnyOpportunity,
+} from "@/lib/opportunities";
+import { JOB_CATEGORIES, STUDY_LEVELS, isOneOf } from "@/lib/domain/catalog";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { Select, optionsOf } from "@/components/form";
+import { EmptyState, PageHeader } from "@/components/PageHeader";
+import { OpportunityCard } from "@/components/OpportunityCards";
+import { btn, inputCls } from "@/components/ui";
+
+const TABS = ["jobs", "agencies", "programs"] as const;
+type Tab = (typeof TABS)[number];
+type SP = Record<string, string | string[] | undefined>;
+const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim().slice(0, 100) : "");
+
+export default async function OpportunitiesPage({ params, searchParams }: PageProps<"/[lang]/opportunities">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const dict = await getDictionary(lang);
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <PageHeader title={dict.opp.title} subtitle={dict.opp.subtitle} />
+      <Suspense fallback={<ListSkeleton />}>
+        <Browse lang={lang} dict={dict} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+function ListSkeleton() {
+  return (
+    <div className="grid animate-pulse gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className="h-48 rounded-2xl bg-slate-200/70" />
+      ))}
+    </div>
+  );
+}
+
+async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: Promise<SP> }) {
+  const sp = await searchParams;
+  const tab: Tab = isOneOf(TABS, sp.tab) ? sp.tab : "jobs";
+  const q = one(sp.q);
+  const country = isOneOf(["KR", "VN"] as const, sp.country) ? sp.country : "";
+  const category = isOneOf(JOB_CATEGORIES, sp.category) ? sp.category : "";
+  const level = isOneOf(STUDY_LEVELS, sp.level) ? sp.level : "";
+  const t = dict.opp;
+
+  let items: AnyOpportunity[];
+  if (tab === "jobs") items = (await listPublicJobs({ country, category, q })).map((data) => ({ type: "JOB", data }));
+  else if (tab === "agencies") items = (await listPublicAgencyServices(q)).map((data) => ({ type: "AGENCY_SERVICE", data }));
+  else items = (await listPublicPrograms({ level, q })).map((data) => ({ type: "UNIV_PROGRAM", data }));
+
+  // 후보자로 로그인했으면 항목마다 규칙 엔진 결과를 붙인다
+  const user = await getCurrentUser();
+  const profile = user?.role === "CANDIDATE" ? await getCandidateProfile(user.id) : null;
+  const facts = profile && user ? toCandidateFacts(profile, user.locale) : null;
+
+  return (
+    <div className="space-y-6">
+      <nav className="flex gap-1 overflow-x-auto rounded-2xl border bg-white p-1 shadow-card">
+        {TABS.map((k) => (
+          <Link
+            key={k}
+            href={`/${lang}/opportunities?tab=${k}`}
+            className={`flex-1 rounded-xl px-4 py-2.5 text-center text-sm font-semibold whitespace-nowrap transition-colors ${
+              tab === k ? "bg-brand-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            {t.tabs[k]}
+          </Link>
+        ))}
+      </nav>
+
+      <form className="grid gap-3 rounded-2xl border bg-white p-4 shadow-card sm:grid-cols-[1fr_1fr_1.4fr_auto] sm:items-end">
+        <input type="hidden" name="tab" value={tab} />
+        {tab === "jobs" && (
+          <>
+            <label className="space-y-1.5 text-sm">
+              <span className="font-medium text-slate-700">{t.filters.country}</span>
+              <Select name="country" options={[{ value: "KR", label: t.workIn.KR }, { value: "VN", label: t.workIn.VN }]} defaultValue={country} placeholder={t.filters.all} />
+            </label>
+            <label className="space-y-1.5 text-sm">
+              <span className="font-medium text-slate-700">{t.filters.category}</span>
+              <Select name="category" options={optionsOf(JOB_CATEGORIES, dict.enums.jobCategory)} defaultValue={category} placeholder={t.filters.all} />
+            </label>
+          </>
+        )}
+        {tab === "programs" && (
+          <label className="space-y-1.5 text-sm sm:col-span-2">
+            <span className="font-medium text-slate-700">{t.filters.level}</span>
+            <Select name="level" options={optionsOf(STUDY_LEVELS, dict.enums.studyLevel)} defaultValue={level} placeholder={t.filters.all} />
+          </label>
+        )}
+        <label className={`space-y-1.5 text-sm ${tab === "agencies" ? "sm:col-span-3" : ""}`}>
+          <span className="font-medium text-slate-700">{t.filters.search}</span>
+          <input name="q" defaultValue={q} placeholder={t.filters.searchPh} className={inputCls} />
+        </label>
+        <button className={`${btn.base} ${btn.primary} h-11 px-5 text-sm`}>{t.filters.apply}</button>
+      </form>
+
+      {!user && <p className="text-sm text-slate-500">{t.loginToCheck}</p>}
+
+      {items.length === 0 ? (
+        <EmptyState>{t.empty}</EmptyState>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((opp) => (
+            <OpportunityCard key={opp.data.id} opp={opp} dict={dict} lang={lang} verdict={facts ? evaluate(facts, opp) : undefined} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

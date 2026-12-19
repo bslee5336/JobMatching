@@ -109,6 +109,7 @@ model Organization {
   partnershipsAsAgency AgencyPartnership[] @relation("PartnerAgency")
   partnershipsAsUniv   AgencyPartnership[] @relation("PartnerUniversity")
   engagements          AgencyEngagement[]
+  applications         Application[]
 
   @@index([type, verifyStatus])
 }
@@ -128,17 +129,21 @@ model OrgMember {
 // ───────────── 후보자 ─────────────
 
 model CandidateProfile {
-  id           String    @id @default(cuid())
-  userId       String    @unique
-  birthDate    DateTime?
-  gender       String? // 선택, AI 입력에서 제외
-  residence    String?
-  goals        String[] // JOB_KR | JOB_VN | STUDY_LANG | STUDY_DEGREE
-  summary      String?
-  summaryLang  Locale?
-  completeness Int       @default(0)
-  updatedAt    DateTime  @updatedAt
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  birthDate        DateTime?
+  gender           String? // 선택, AI 입력에서 제외
+  residence        String?
+  phone            String?
+  highestEdu       String? // EDU_LEVELS (catalog.ts)
+  experienceMonths Int?
+  skills           String[]
+  goals            String[] // JOB_KR | JOB_VN | STUDY_LANG | STUDY_DEGREE
+  summary          String?
+  summaryLang      Locale?
+  completeness     Int       @default(0)
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   jobPreference   JobPreference?
   studyPreference StudyPreference?
@@ -166,7 +171,6 @@ model StudyPreference {
   intake           String?
   budgetKrwPerYear Int?
   provableFundsUsd Int?
-  highestEdu       String?
   gpa              Float?
   candidate        CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
 }
@@ -176,7 +180,7 @@ model LanguageScore {
   candidateId String
   test        String // TOPIK_I | TOPIK_II | IELTS | TOEFL | INTERNAL
   level       Int?
-  score       Int?
+  score       Float? // IELTS 6.5, TOEFL 80 등
   takenAt     DateTime
   verified    VerifyStatus     @default(PENDING)
   candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
@@ -193,6 +197,7 @@ model JobPosting {
   visaTypes           String[] // E-9 금지 (애플리케이션에서 검증)
   minTopik            Int?
   minExperienceMonths Int?
+  minEdu              String?
   salaryMin           Int
   salaryMax           Int?
   currency            String
@@ -202,11 +207,12 @@ model JobPosting {
   descLang            Locale
   status              String       @default("DRAFT") // DRAFT | REVIEW | OPEN | CLOSED
   createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
   org                 Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 }
 
 model AgencyService {
-  id           String       @id @default(cuid())
+  id           String             @id @default(cuid())
   orgId        String
   title        String
   levels       String[]
@@ -215,17 +221,20 @@ model AgencyService {
   feeCurrency  String
   consultLangs String[]
   branches     String[]
-  online       Boolean      @default(true)
+  online       Boolean            @default(true)
   description  String
   descLang     Locale
-  status       String       @default("DRAFT")
-  createdAt    DateTime     @default(now())
-  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  status       String             @default("DRAFT")
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  org          Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  engagements  AgencyEngagement[]
 }
 
 model UniversityProgram {
   id                        String       @id @default(cuid())
   orgId                     String
+  title                     String
   level                     String // LANG | BACHELOR | MASTER | PHD
   major                     String?
   intake                    String
@@ -239,8 +248,11 @@ model UniversityProgram {
   scholarships              Json         @default("[]")
   minFundsUsd               Int?
   acceptsAgencyApplications Boolean      @default(true)
+  description               String       @default("")
+  descLang                  Locale       @default(ko)
   status                    String       @default("DRAFT")
   createdAt                 DateTime     @default(now())
+  updatedAt                 DateTime     @updatedAt
   org                       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 }
 
@@ -260,13 +272,19 @@ model AgencyEngagement {
   id          String           @id @default(cuid())
   candidateId String
   agencyOrgId String
-  serviceId   String?
+  serviceId   String
   counselorId String?
   status      String           @default("REQUESTED")
+  message     String?
   consentId   String?
   createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
   candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   agency      Organization     @relation(fields: [agencyOrgId], references: [id], onDelete: Cascade)
+  service     AgencyService    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([candidateId, serviceId])
+  @@index([agencyOrgId, status])
 }
 
 // ───────────── 지원 ─────────────
@@ -276,16 +294,21 @@ model Application {
   candidateId         String
   oppType             OppType
   oppId               String
-  status              String             @default("DRAFT")
+  orgId               String // 기회를 소유한 기관 (권한 확인·조회용)
+  status              String             @default("SUBMITTED")
+  message             String?
   draftedByAi         Boolean            @default(false)
   submittedByAgencyId String?
   studentConfirmedAt  DateTime?
   submittedAt         DateTime?
   createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
   candidate           CandidateProfile   @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  org                 Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
   events              ApplicationEvent[]
 
-  @@index([oppType, oppId])
+  @@unique([candidateId, oppType, oppId])
+  @@index([orgId, status])
 }
 
 model ApplicationEvent {

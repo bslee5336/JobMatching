@@ -51,7 +51,8 @@ type IconName =
   | "filter"
   | "clipboard"
   | "clock"
-  | "x";
+  | "x"
+  | "logout";
 
 const paths: Record<IconName, ReactNode> = {
   briefcase: (
@@ -119,6 +120,7 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   x: <path d="M6 6l12 12M18 6 6 18" />,
+  logout: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10" />,
 };
 
 export function Icon({ name, className = "size-5", ...rest }: { name: IconName } & SVGProps<SVGSVGElement>) {

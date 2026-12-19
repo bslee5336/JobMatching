@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { canTransitionApplication, canTransitionEngagement, nextApplicationStatuses } from "./workflow";
+import { profileCompleteness } from "./completeness";
+
+describe("지원 상태 전이", () => {
+  it("기관은 접수 → 서류 → 면접 → 합격 순으로 진행", () => {
+    expect(canTransitionApplication("SUBMITTED", "SCREENING", "ORG", true)).toBe(true);
+    expect(canTransitionApplication("SCREENING", "INTERVIEW", "ORG", true)).toBe(true);
+    expect(canTransitionApplication("INTERVIEW", "OFFERED", "ORG", true)).toBe(true);
+  });
+
+  it("합격 수락은 후보자만 할 수 있다", () => {
+    expect(canTransitionApplication("OFFERED", "ACCEPTED", "ORG", true)).toBe(false);
+    expect(canTransitionApplication("OFFERED", "ACCEPTED", "CANDIDATE", true)).toBe(true);
+  });
+
+  it("비자가 필요한 경우 ACCEPTED 다음은 VISA_PROCESSING", () => {
+    expect(nextApplicationStatuses("ACCEPTED", "ORG", true)).toEqual(["VISA_PROCESSING"]);
+    expect(nextApplicationStatuses("ACCEPTED", "ORG", false)).toEqual(["COMPLETED"]);
+  });
+
+  it("후보자는 진행 중일 때만 취소 가능", () => {
+    expect(canTransitionApplication("INTERVIEW", "WITHDRAWN", "CANDIDATE", true)).toBe(true);
+    expect(canTransitionApplication("ACCEPTED", "WITHDRAWN", "CANDIDATE", true)).toBe(false);
+    expect(canTransitionApplication("REJECTED", "SCREENING", "ORG", true)).toBe(false);
+  });
+
+  it("후보자는 기관 단계를 진행시킬 수 없다", () => {
+    expect(canTransitionApplication("SUBMITTED", "SCREENING", "CANDIDATE", true)).toBe(false);
+  });
+});
+
+describe("유학원 상담 상태 전이", () => {
+  it("유학원이 수락 → 상담 → 계약 → 진행 → 완료", () => {
+    const steps = ["REQUESTED", "ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS", "COMPLETED"];
+    for (let i = 0; i < steps.length - 1; i++) expect(canTransitionEngagement(steps[i], steps[i + 1], "ORG")).toBe(true);
+  });
+  it("학생은 계약 전까지 취소 가능", () => {
+    expect(canTransitionEngagement("CONTRACTED", "CANCELLED", "CANDIDATE")).toBe(true);
+    expect(canTransitionEngagement("IN_PROGRESS", "CANCELLED", "CANDIDATE")).toBe(false);
+  });
+});
+
+describe("프로필 완성도", () => {
+  const empty = { goals: [], hasJobPreference: false, hasStudyPreference: false, languageScoreCount: 0 };
+  it("빈 프로필은 0", () => expect(profileCompleteness(empty).score).toBe(0));
+  it("모두 채우면 100", () => {
+    expect(
+      profileCompleteness({
+        birthDate: new Date("2000-01-01"),
+        residence: "Hanoi",
+        phone: "0900000000",
+        summary: "저는 용접 경력 3년의 기술자입니다. 한국에서 일하고 싶습니다.",
+        goals: ["JOB_KR", "STUDY_LANG"],
+        highestEdu: "HIGH_SCHOOL",
+        experienceMonths: 36,
+        hasJobPreference: true,
+        hasStudyPreference: true,
+        languageScoreCount: 1,
+      }).score,
+    ).toBe(100);
+  });
+  it("유학 목표인데 유학 희망 조건이 없으면 preference 누락", () => {
+    const r = profileCompleteness({ ...empty, goals: ["STUDY_DEGREE"], hasJobPreference: true });
+    expect(r.missing).toContain("preference");
+  });
+});

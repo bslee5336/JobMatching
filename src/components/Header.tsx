@@ -5,7 +5,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { logout } from "@/app/actions/auth";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { Logo, btn } from "./ui";
+import { Icon, Logo, btn } from "./ui";
 
 /** 세션 확인 전에도 그대로 보이는 정적 헤더 틀 */
 export function HeaderShell({ lang, children }: { lang: Locale; children?: ReactNode }) {
@@ -24,12 +24,29 @@ export function HeaderShell({ lang, children }: { lang: Locale; children?: React
   );
 }
 
+function NavLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={`${btn.base} ${btn.ghost} ${btn.md} max-lg:hidden`}>
+      {children}
+    </Link>
+  );
+}
+
 export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
   const t = dict.common;
+  const n = dict.nav;
 
   return (
     <HeaderShell lang={lang}>
+      {(!user || user.role === "CANDIDATE") && <NavLink href={`/${lang}/opportunities`}>{n.opportunities}</NavLink>}
+      {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/my/applications`}>{n.myApplications}</NavLink>}
+      {user?.role === "ORG_MEMBER" && (
+        <>
+          <NavLink href={`/${lang}/org/opportunities`}>{n.orgOpportunities}</NavLink>
+          <NavLink href={`/${lang}/org/applications`}>{n.orgApplications}</NavLink>
+        </>
+      )}
       <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
       {user ? (
         <>
@@ -46,7 +63,10 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
           </Link>
           <form action={logout}>
             <input type="hidden" name="lang" value={lang} />
-            <button className={`${btn.base} ${btn.secondary} h-9 px-3 text-sm sm:h-10 sm:px-4`}>{t.logout}</button>
+            <button aria-label={t.logout} title={t.logout} className={`${btn.base} ${btn.secondary} size-9 p-0 text-sm sm:h-10 sm:w-auto sm:px-4`}>
+              <Icon name="logout" className="size-4 sm:hidden" />
+              <span className="max-sm:hidden">{t.logout}</span>
+            </button>
           </form>
         </>
       ) : (

@@ -1,0 +1,212 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
+import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
+import { evaluate, getOpportunity, orgName, type AnyOpportunity } from "@/lib/opportunities";
+import { DEFAULT_MIN_EDU, SLUG_OPP, type StudyLevel } from "@/lib/domain/catalog";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { money } from "@/lib/format";
+import { ApplyForm } from "@/components/ApplyForm";
+import { EligibilityPanel } from "@/components/EligibilityPanel";
+import { OppFacts } from "@/components/OpportunityCards";
+import { PageSkeleton } from "@/components/PageHeader";
+import { Pill, statusTone } from "@/components/Pill";
+import { Card, Icon, btn } from "@/components/ui";
+
+export default function OpportunityDetailPage({ params }: PageProps<"/[lang]/opportunities/[type]/[id]">) {
+  // [type]/[id]는 요청 시점에만 알 수 있으므로 params는 Suspense 안에서 읽는다
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <Suspense fallback={<PageSkeleton />}>
+        <Detail params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
+      <dt className="text-slate-500">{label}</dt>
+      <dd className="text-right font-medium text-slate-800">{children}</dd>
+    </div>
+  );
+}
+
+/** 유형별 요건·조건 표 */
+function Requirements({ opp, dict, lang }: { opp: AnyOpportunity; dict: Dictionary; lang: Locale }) {
+  const t = dict.opp;
+  const e = dict.enums;
+  const none = dict.orgOpp.fields.none;
+  if (opp.type === "JOB") {
+    const j = opp.data;
+    return (
+      <dl className="divide-y">
+        {j.workCountry === "KR" && <Row label={t.visas}>{j.visaTypes.join(", ")}</Row>}
+        <Row label={t.minEdu}>{j.minEdu ? e.edu[j.minEdu as keyof typeof e.edu] : none}</Row>
+        <Row label={t.minExp}>{j.minExperienceMonths ? `${j.minExperienceMonths} ${t.months}` : none}</Row>
+        <Row label={t.minTopik}>{j.minTopik ? `${j.minTopik}${t.level}` : none}</Row>
+        <Row label={t.housing}>{j.housing ? "✓" : "—"}</Row>
+      </dl>
+    );
+  }
+  if (opp.type === "AGENCY_SERVICE") {
+    const s = opp.data;
+    return (
+      <dl className="divide-y">
+        <Row label={t.fee}>{money(s.feeAmount, s.feeCurrency, lang)}</Row>
+        <Row label={t.scope}>{s.scope.map((x) => e.agencyScope[x as keyof typeof e.agencyScope] ?? x).join(", ")}</Row>
+        <Row label={t.langs}>{s.consultLangs.map((x) => e.locale[x as keyof typeof e.locale] ?? x).join(", ")}</Row>
+        <Row label={t.branches}>{s.branches.join(", ") || "—"}</Row>
+        <Row label={t.online}>{s.online ? "✓" : "—"}</Row>
+      </dl>
+    );
+  }
+  const p = opp.data;
+  const scholarships = Array.isArray(p.scholarships) ? (p.scholarships as { name?: string }[]).map((x) => x?.name).filter(Boolean) : [];
+  return (
+    <dl className="divide-y">
+      <Row label={t.minEdu}>{e.edu[(p.minEdu || DEFAULT_MIN_EDU[p.level as StudyLevel]) as keyof typeof e.edu]}</Row>
+      {!!(p.minTopik || p.minIelts) && (
+        <Row label={`${t.minTopik} / ${t.minIelts}`}>{[p.minTopik ? `TOPIK ${p.minTopik}` : "", p.minIelts ? `IELTS ${p.minIelts}` : ""].filter(Boolean).join(" / ")}</Row>
+      )}
+      {p.minGpa ? <Row label={t.minGpa}>{p.minGpa}</Row> : null}
+      {p.minFundsUsd ? <Row label={t.minFunds}>{money(p.minFundsUsd, "USD", lang)}</Row> : null}
+      <Row label={t.tuition}>
+        {money(p.tuitionKrwPerSem, "KRW", lang)}
+        {t.perSem}
+      </Row>
+      {p.dormKrwPerSem ? (
+        <Row label={t.dorm}>
+          {money(p.dormKrwPerSem, "KRW", lang)}
+          {t.perSem}
+        </Row>
+      ) : null}
+      {p.durationWeeks ? <Row label={t.duration}>{`${p.durationWeeks} ${t.weeks}`}</Row> : null}
+      {scholarships.length > 0 && <Row label={t.scholarships}>{scholarships.join(", ")}</Row>}
+    </dl>
+  );
+}
+
+async function Detail({ params }: { params: Promise<{ lang: string; type: string; id: string }> }) {
+  const { lang, type: slug, id } = await params;
+  if (!isLocale(lang)) notFound();
+  const dict = await getDictionary(lang);
+  const type = SLUG_OPP[slug];
+  if (!type) notFound();
+  const opp = await getOpportunity(type, id, true);
+  if (!opp) notFound();
+
+  const t = dict.opp;
+  const org = opp.data.org;
+  const name = orgName(org, lang);
+  const user = await getCurrentUser();
+  const profile = user?.role === "CANDIDATE" ? await getCandidateProfile(user.id) : null;
+  const verdict = profile && user ? evaluate(toCandidateFacts(profile, user.locale), opp) : null;
+
+  // 이미 신청했는지
+  let existing: { status: string; kind: "app" | "eng" } | null = null;
+  if (profile) {
+    if (type === "AGENCY_SERVICE") {
+      const e = await db.agencyEngagement.findUnique({ where: { candidateId_serviceId: { candidateId: profile.id, serviceId: id } } });
+      if (e) existing = { status: e.status, kind: "eng" };
+    } else {
+      const a = await db.application.findUnique({ where: { candidateId_oppType_oppId: { candidateId: profile.id, oppType: type, oppId: id } } });
+      if (a) existing = { status: a.status, kind: "app" };
+    }
+  }
+
+  const descLang = opp.data.descLang;
+
+  return (
+    <div className="space-y-6">
+      <Link href={`/${lang}/opportunities?tab=${slug}`} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800">
+        <Icon name="arrow" className="size-4 rotate-180" />
+        {t.back}
+      </Link>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-6">
+          <Card className="p-6 sm:p-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <Pill tone="brand">{dict.enums.oppType[type]}</Pill>
+              <Pill tone="emerald">
+                <Icon name="shield" className="size-3.5" />
+                {t.verified}
+              </Pill>
+            </div>
+            <h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight text-slate-900 sm:text-3xl">{opp.data.title}</h1>
+            <p className="mt-2 text-sm text-slate-600">
+              {name} · {dict.countries[org.country as "KR" | "VN"] ?? org.country} {org.region}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+              <OppFacts opp={opp} dict={dict} lang={lang} />
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="font-semibold">{t.requirements}</h2>
+            <div className="mt-3">
+              <Requirements opp={opp} dict={dict} lang={lang} />
+            </div>
+          </Card>
+
+          {opp.data.description && (
+            <Card className="p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold">{t.details}</h2>
+                <span className="text-xs text-slate-500">
+                  {t.origLang}: {dict.enums.locale[descLang]}
+                  {descLang !== lang && ` · ${t.aiTranslateSoon}`}
+                </span>
+              </div>
+              <p className="mt-4 text-sm leading-7 whitespace-pre-line text-slate-700" lang={descLang}>
+                {opp.data.description}
+              </p>
+            </Card>
+          )}
+        </div>
+
+        <aside className="space-y-5 lg:sticky lg:top-24">
+          {verdict && (
+            <Card className="p-5">
+              <EligibilityPanel verdict={verdict} dict={dict} lang={lang} />
+            </Card>
+          )}
+          <Card className="p-5">
+            <h2 className="mb-4 font-semibold">{type === "AGENCY_SERVICE" ? dict.apply.requestTitle : dict.apply.applyTitle}</h2>
+            {!user && (
+              <div className="space-y-3">
+                <p className="text-sm text-slate-600">{dict.apply.needCandidate}</p>
+                <Link href={`/${lang}/login`} className={`${btn.base} ${btn.primary} ${btn.md} w-full`}>
+                  {dict.common.login}
+                </Link>
+              </div>
+            )}
+            {user && user.role !== "CANDIDATE" && <p className="text-sm text-slate-600">{dict.apply.needCandidate}</p>}
+            {profile && existing && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-sm">
+                  <span className="text-slate-600">{dict.apply.already}</span>
+                  <Pill tone={statusTone(existing.status)}>
+                    {existing.kind === "eng"
+                      ? dict.enums.engStatus[existing.status as keyof typeof dict.enums.engStatus]
+                      : dict.enums.appStatus[existing.status as keyof typeof dict.enums.appStatus]}
+                  </Pill>
+                </div>
+                <Link href={`/${lang}/my/applications`} className={`${btn.base} ${btn.secondary} ${btn.md} w-full`}>
+                  {dict.apply.viewMine}
+                </Link>
+              </div>
+            )}
+            {profile && !existing && verdict?.status === "INELIGIBLE" && <p className="text-sm text-red-700">{dict.apply.ineligible}</p>}
+            {profile && !existing && verdict && verdict.status !== "INELIGIBLE" && <ApplyForm type={type} id={id} orgName={name} lang={lang} dict={dict} />}
+          </Card>
+        </aside>
+      </div>
+    </div>
+  );
+}

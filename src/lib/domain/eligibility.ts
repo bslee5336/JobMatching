@@ -1,0 +1,200 @@
+// 적격성 규칙 엔진 — 순수 함수 (DB·프레임워크 의존 없음).
+// 설계: docs/04-matching-engine.md §3-②
+// HARD 미충족 → INELIGIBLE (지원 불가), SOFT 미충족·정보 없음 → NEEDS_ACTION (보완 필요, 지원 가능)
+// AI 매칭(Phase 2)은 이 결과를 뒤집을 수 없다.
+
+import { DEFAULT_MIN_EDU, eduRank, isE7, FORBIDDEN_VISA_TYPES, type StudyLevel } from "./catalog";
+
+export type Severity = "HARD" | "SOFT";
+export type Eligibility = "ELIGIBLE" | "NEEDS_ACTION" | "INELIGIBLE";
+
+export type RuleCode =
+  | "VISA_ALLOWED"
+  | "WORK_COUNTRY"
+  | "MIN_EDU"
+  | "MIN_EXPERIENCE"
+  | "MIN_TOPIK"
+  | "LANGUAGE_REQ"
+  | "MIN_GPA"
+  | "MIN_FUNDS"
+  | "LEVEL_MATCH"
+  | "CONSULT_LANG"
+  | "BRANCH";
+
+export type RuleResult = {
+  code: RuleCode;
+  severity: Severity;
+  /** true: 충족, false: 미충족, null: 후보자 정보가 없어 판단 불가 */
+  passed: boolean | null;
+  /** 메시지 치환용 값 ({required}, {current}) */
+  params: Record<string, string | number>;
+};
+
+export type Verdict = { status: Eligibility; results: RuleResult[] };
+
+/** 규칙 판정에 쓰는 후보자 정보 (민감정보 제외) */
+export type CandidateFacts = {
+  locale: string;
+  residence?: string | null;
+  highestEdu?: string | null;
+  experienceMonths?: number | null;
+  topikLevel?: number | null;
+  ieltsScore?: number | null;
+  gpa?: number | null;
+  provableFundsUsd?: number | null;
+  workCountries?: string[];
+  studyLevels?: string[];
+};
+
+export type JobFacts = {
+  workCountry: string;
+  visaTypes: string[];
+  minTopik?: number | null;
+  minExperienceMonths?: number | null;
+  minEdu?: string | null;
+};
+
+export type ProgramFacts = {
+  level: string;
+  minEdu?: string | null;
+  minTopik?: number | null;
+  minIelts?: number | null;
+  minGpa?: number | null;
+  minFundsUsd?: number | null;
+};
+
+export type AgencyServiceFacts = {
+  levels: string[];
+  consultLangs: string[];
+  branches: string[];
+  online: boolean;
+};
+
+const has = (v: unknown) => v !== null && v !== undefined && v !== "";
+
+function check(
+  code: RuleCode,
+  severity: Severity,
+  passed: boolean | null,
+  params: Record<string, string | number> = {},
+): RuleResult {
+  return { code, severity, passed, params };
+}
+
+export function summarize(results: RuleResult[]): Verdict {
+  let status: Eligibility = "ELIGIBLE";
+  for (const r of results) {
+    if (r.passed === false && r.severity === "HARD") return { status: "INELIGIBLE", results };
+    if (r.passed !== true) status = "NEEDS_ACTION";
+  }
+  return { status, results };
+}
+
+function minEduRule(required: string, current: string | null | undefined, severity: Severity) {
+  return check("MIN_EDU", severity, has(current) ? eduRank(current) >= eduRank(required) : null, {
+    required,
+    current: current ?? "",
+  });
+}
+
+function topikRule(required: number, current: number | null | undefined) {
+  return check("MIN_TOPIK", "SOFT", has(current) ? (current as number) >= required : null, {
+    required,
+    current: current ?? 0,
+  });
+}
+
+export function evaluateJob(c: CandidateFacts, job: JobFacts): Verdict {
+  const results: RuleResult[] = [];
+
+  if (job.workCountry === "KR") {
+    const forbidden = job.visaTypes.filter((v) => (FORBIDDEN_VISA_TYPES as readonly string[]).includes(v));
+    results.push(check("VISA_ALLOWED", "HARD", forbidden.length === 0 && job.visaTypes.length > 0, { visa: forbidden.join(", ") }));
+  }
+
+  if (c.workCountries && c.workCountries.length > 0) {
+    results.push(check("WORK_COUNTRY", "SOFT", c.workCountries.includes(job.workCountry), { required: job.workCountry }));
+  }
+
+  if (has(job.minEdu)) {
+    // 한국 근무 E-7 전용 공고(모든 비자가 E-7 계열)는 학력 요건을 HARD로 본다
+    const e7Only = job.workCountry === "KR" && job.visaTypes.length > 0 && job.visaTypes.every(isE7);
+    results.push(minEduRule(job.minEdu as string, c.highestEdu, e7Only ? "HARD" : "SOFT"));
+  }
+
+  if (has(job.minExperienceMonths) && (job.minExperienceMonths as number) > 0) {
+    const required = job.minExperienceMonths as number;
+    results.push(
+      check("MIN_EXPERIENCE", "SOFT", has(c.experienceMonths) ? (c.experienceMonths as number) >= required : null, {
+        required,
+        current: c.experienceMonths ?? 0,
+      }),
+    );
+  }
+
+  if (has(job.minTopik) && (job.minTopik as number) > 0) results.push(topikRule(job.minTopik as number, c.topikLevel));
+
+  return summarize(results);
+}
+
+export function evaluateProgram(c: CandidateFacts, p: ProgramFacts): Verdict {
+  const results: RuleResult[] = [];
+  const level = p.level as StudyLevel;
+
+  if (c.studyLevels && c.studyLevels.length > 0) {
+    results.push(check("LEVEL_MATCH", "SOFT", c.studyLevels.includes(level), { required: level }));
+  }
+
+  results.push(minEduRule((p.minEdu as string) || DEFAULT_MIN_EDU[level] || "HIGH_SCHOOL", c.highestEdu, "HARD"));
+
+  // 어학 요건: TOPIK 또는 IELTS 중 하나만 충족하면 된다
+  const needTopik = has(p.minTopik) && (p.minTopik as number) > 0;
+  const needIelts = has(p.minIelts) && (p.minIelts as number) > 0;
+  if (needTopik || needIelts) {
+    const topikOk = needTopik && has(c.topikLevel) ? (c.topikLevel as number) >= (p.minTopik as number) : null;
+    const ieltsOk = needIelts && has(c.ieltsScore) ? (c.ieltsScore as number) >= (p.minIelts as number) : null;
+    const passed = topikOk === true || ieltsOk === true ? true : topikOk === null && ieltsOk === null ? null : false;
+    results.push(
+      check("LANGUAGE_REQ", "SOFT", passed, {
+        required: [needTopik ? `TOPIK ${p.minTopik}` : "", needIelts ? `IELTS ${p.minIelts}` : ""].filter(Boolean).join(" / "),
+      }),
+    );
+  }
+
+  if (has(p.minGpa) && (p.minGpa as number) > 0) {
+    results.push(
+      check("MIN_GPA", "SOFT", has(c.gpa) ? (c.gpa as number) >= (p.minGpa as number) : null, {
+        required: p.minGpa as number,
+        current: c.gpa ?? 0,
+      }),
+    );
+  }
+
+  if (has(p.minFundsUsd) && (p.minFundsUsd as number) > 0) {
+    results.push(
+      check("MIN_FUNDS", "SOFT", has(c.provableFundsUsd) ? (c.provableFundsUsd as number) >= (p.minFundsUsd as number) : null, {
+        required: p.minFundsUsd as number,
+        current: c.provableFundsUsd ?? 0,
+      }),
+    );
+  }
+
+  return summarize(results);
+}
+
+export function evaluateAgencyService(c: CandidateFacts, s: AgencyServiceFacts): Verdict {
+  const results: RuleResult[] = [];
+
+  const levelPassed = c.studyLevels && c.studyLevels.length > 0 ? s.levels.some((l) => c.studyLevels!.includes(l)) : null;
+  results.push(check("LEVEL_MATCH", "HARD", levelPassed, { required: s.levels.join(", ") }));
+
+  results.push(check("CONSULT_LANG", "SOFT", s.consultLangs.includes(c.locale), { required: s.consultLangs.join(", ") }));
+
+  if (!s.online && s.branches.length > 0) {
+    const residence = (c.residence ?? "").trim().toLowerCase();
+    const passed = residence ? s.branches.some((b) => b.trim().toLowerCase() === residence) : null;
+    results.push(check("BRANCH", "SOFT", passed, { required: s.branches.join(", ") }));
+  }
+
+  return summarize(results);
+}
