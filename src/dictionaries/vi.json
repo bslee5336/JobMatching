@@ -1,0 +1,196 @@
+{
+  "common": {
+    "appName": "K-Bridge VN",
+    "tagline": "Kết nối việc làm & du học Việt Nam ↔ Hàn Quốc",
+    "login": "Đăng nhập",
+    "signup": "Đăng ký",
+    "logout": "Đăng xuất",
+    "dashboard": "Bảng điều khiển",
+    "admin": "Quản trị",
+    "submit": "Xác nhận",
+    "loading": "Đang tải…",
+    "back": "Quay lại"
+  },
+  "home": {
+    "heroTitle": "Con đường làm việc và học tập\ntại Hàn Quốc — tất cả ở một nơi",
+    "heroBody": "Chúng tôi kết nối người tìm việc và du học sinh Việt Nam với doanh nghiệp Hàn Quốc, trung tâm du học và các trường đại học Hàn Quốc. AI gợi ý cơ hội phù hợp và giải thích lý do.",
+    "cta": "Bắt đầu miễn phí",
+    "cards": {
+      "job": {
+        "title": "Việc làm tại doanh nghiệp Hàn Quốc",
+        "body": "Tin tuyển dụng của doanh nghiệp tại Hàn Quốc và doanh nghiệp Hàn Quốc tại Việt Nam"
+      },
+      "agency": {
+        "title": "Tư vấn du học",
+        "body": "Trung tâm du học đã xác minh, công khai phí dịch vụ và thành tích"
+      },
+      "university": {
+        "title": "Vào đại học Hàn Quốc",
+        "body": "Nộp hồ sơ trực tiếp từ khóa tiếng (D-4) đến cử nhân, thạc sĩ (D-2)"
+      }
+    },
+    "eyebrow": "Kết nối bằng AI · 한국어 / Tiếng Việt / English",
+    "ctaOrg": "Đăng ký cho tổ chức",
+    "trust": [
+      "Hoàn toàn miễn phí cho ứng viên",
+      "Chỉ tổ chức đã xác minh",
+      "Công khai phí trung tâm du học"
+    ],
+    "preview": {
+      "label": "Gợi ý từ AI",
+      "title": "Thợ hàn kỹ thuật (E-7-4)",
+      "org": "Changwon, Gyeongnam · Sản xuất",
+      "score": "Độ phù hợp",
+      "reasons": [
+        "3 năm kinh nghiệm hàn — đạt yêu cầu 2 năm",
+        "TOPIK cấp 3 — đạt yêu cầu",
+        "Phù hợp mong muốn có chỗ ở"
+      ],
+      "gap": "Đạt TOPIK cấp 4 để mở thêm 6 tin ưu tiên"
+    },
+    "pathsTitle": "Chọn con đường của bạn",
+    "pathsSub": "Chỉ với một hồ sơ, bạn có thể tìm hiểu cả việc làm và du học.",
+    "howTitle": "AI kết nối như thế nào?",
+    "steps": [
+      {
+        "title": "Tạo hồ sơ",
+        "body": "Trò chuyện với trợ lý AI để nhập kinh nghiệm, học vấn và trình độ ngoại ngữ bằng tiếng Việt."
+      },
+      {
+        "title": "Kiểm tra điều kiện + Gợi ý AI",
+        "body": "Điều kiện visa, tài chính, ngoại ngữ được kiểm tra trước; AI chọn cơ hội phù hợp và giải thích lý do."
+      },
+      {
+        "title": "Từ nộp hồ sơ đến xuất cảnh",
+        "body": "Theo dõi tiến trình nộp hồ sơ, phỏng vấn, trúng tuyển và visa trên một màn hình."
+      }
+    ],
+    "orgTitle": "Dành cho tổ chức tìm nhân tài và học sinh",
+    "orgBody": "AI chọn lọc trước những ứng viên đã được xác minh.",
+    "orgCta": "Đăng ký tổ chức",
+    "orgPoints": {
+      "COMPANY": "Ứng viên đã lọc theo trình độ tiếng Hàn và điều kiện visa",
+      "STUDY_AGENCY": "Kết nối học sinh đăng ký tư vấn và CRM quản lý học sinh",
+      "UNIVERSITY": "Quản lý trung tâm du học đối tác và đề nghị nhập học có điều kiện"
+    }
+  },
+  "roles": {
+    "CANDIDATE": {
+      "label": "Người tìm việc · Du học sinh",
+      "desc": "Tôi đang tìm việc làm hoặc cơ hội du học"
+    },
+    "COMPANY": {
+      "label": "Doanh nghiệp",
+      "desc": "Chúng tôi muốn tuyển nhân tài Việt Nam"
+    },
+    "STUDY_AGENCY": {
+      "label": "Trung tâm du học",
+      "desc": "Chúng tôi tư vấn và nộp hồ sơ đại học cho học sinh"
+    },
+    "UNIVERSITY": {
+      "label": "Trường đại học",
+      "desc": "Chúng tôi tuyển sinh du học sinh (bao gồm khóa tiếng)"
+    },
+    "LABOR_AGENT": {
+      "label": "Đơn vị phái cử lao động",
+      "desc": "Đơn vị được cấp phép đưa lao động ra nước ngoài"
+    }
+  },
+  "auth": {
+    "loginTitle": "Đăng nhập",
+    "signupTitle": "Đăng ký",
+    "roleQuestion": "Bạn đăng ký với vai trò nào?",
+    "name": "Họ tên (người phụ trách)",
+    "email": "Email",
+    "password": "Mật khẩu (tối thiểu 8 ký tự)",
+    "passwordLogin": "Mật khẩu",
+    "orgSection": "Thông tin tổ chức",
+    "orgNameKo": "Tên tổ chức (tiếng Hàn)",
+    "orgNameLocal": "Tên tổ chức (tiếng Việt/tiếng Anh, không bắt buộc)",
+    "country": "Quốc gia",
+    "region": "Khu vực (tỉnh/thành, 시/도)",
+    "bizRegNo": "Mã số doanh nghiệp (ERC) / Số đăng ký kinh doanh Hàn Quốc",
+    "agencyLicenseNo": "Số giấy phép / đăng ký (trung tâm du học, đơn vị phái cử)",
+    "consentPrivacy": "Tôi đồng ý thu thập và sử dụng thông tin cá nhân (bắt buộc)",
+    "consentCrossBorder": "Tôi đồng ý chuyển thông tin cá nhân giữa Việt Nam và Hàn Quốc (bắt buộc)",
+    "haveAccount": "Đã có tài khoản?",
+    "noAccount": "Chưa có tài khoản?",
+    "orgPendingInfo": "Tài khoản tổ chức sẽ được sử dụng các chức năng sau khi quản trị viên xét duyệt.",
+    "errors": {
+      "invalid": "Vui lòng kiểm tra lại thông tin.",
+      "credentials": "Email hoặc mật khẩu không đúng.",
+      "emailTaken": "Email này đã được đăng ký.",
+      "consent": "Vui lòng đồng ý các mục bắt buộc.",
+      "licenseRequired": "Trung tâm du học và đơn vị phái cử cần nhập số giấy phép / đăng ký."
+    }
+  },
+  "countries": {
+    "KR": "Hàn Quốc",
+    "VN": "Việt Nam"
+  },
+  "dashboard": {
+    "welcome": "Chào mừng, {name}",
+    "candidateTitle": "Hồ sơ của tôi",
+    "candidateNext": "Ở giai đoạn tiếp theo, bạn sẽ có thể tạo hồ sơ việc làm/du học và nhận gợi ý từ AI.",
+    "orgTitle": "Tổ chức của tôi",
+    "noOrg": "Bạn chưa thuộc tổ chức nào.",
+    "status": {
+      "PENDING": "Đang chờ duyệt",
+      "VERIFIED": "Đã duyệt",
+      "REJECTED": "Bị từ chối"
+    },
+    "pendingNote": "Quản trị viên đang xem xét thông tin tổ chức bạn đã gửi.",
+    "verifiedNote": "Tổ chức đã được xác minh. Chức năng đăng tin/chương trình sẽ mở ở giai đoạn tiếp theo.",
+    "rejectedNote": "Lý do từ chối",
+    "adminLink": "Đi đến xét duyệt tổ chức"
+  },
+  "admin": {
+    "orgReviewTitle": "Xét duyệt tổ chức",
+    "filterAll": "Tất cả",
+    "empty": "Không có tổ chức nào.",
+    "colOrg": "Tổ chức",
+    "colType": "Loại",
+    "colCountry": "Quốc gia/Khu vực",
+    "colBizNo": "Số đăng ký",
+    "colOwner": "Người đăng ký",
+    "colStatus": "Trạng thái",
+    "colAction": "Xử lý",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "notePlaceholder": "Lý do từ chối (bắt buộc khi từ chối)",
+    "noteRequired": "Vui lòng nhập lý do từ chối.",
+    "reviewedAt": "Ngày xử lý"
+  },
+  "footer": {
+    "tagline": "Nền tảng kết nối việc làm và du học Việt Nam – Hàn Quốc"
+  },
+  "authSide": {
+    "title": "Một hồ sơ cho\ncả việc làm và du học",
+    "points": [
+      "AI gợi ý cơ hội phù hợp và giải thích lý do",
+      "Kiểm tra trước điều kiện visa, ngoại ngữ, tài chính",
+      "Hỗ trợ tiếng Hàn · tiếng Việt · tiếng Anh"
+    ]
+  },
+  "dashboardExtra": {
+    "completeness": "Mức hoàn thiện hồ sơ",
+    "stepsTitle": "Bắt đầu",
+    "steps": [
+      "Nhập thông tin cơ bản",
+      "Thêm chứng chỉ ngoại ngữ",
+      "Nhận gợi ý từ AI"
+    ],
+    "soon": "Sắp ra mắt",
+    "timeline": [
+      "Đã đăng ký",
+      "Quản trị viên xét duyệt",
+      "Xác minh tổ chức"
+    ],
+    "statsPending": "Tổ chức chờ duyệt",
+    "roleLabel": {
+      "CANDIDATE": "Ứng viên",
+      "ORG_MEMBER": "Thành viên tổ chức",
+      "ADMIN": "Quản trị viên"
+    }
+  }
+}

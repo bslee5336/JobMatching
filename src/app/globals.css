@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  /* 브랜드: 신뢰의 네이비/블루 + 한국·베트남 국기의 레드, 베트남 별의 골드 */
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-200: #bfd3fe;
+  --color-brand-300: #93b4fd;
+  --color-brand-400: #608bfa;
+  --color-brand-500: #3b65f5;
+  --color-brand-600: #2546ea;
+  --color-brand-700: #1d35d7;
+  --color-brand-800: #1e2eae;
+  --color-brand-900: #1e2d89;
+  --color-brand-950: #0f1a4d;
+  --color-accent-500: #ef4444;
+  --color-accent-600: #dc2626;
+  --color-gold-400: #fbbf24;
+
+  --font-sans: var(--font-vn), var(--font-kr), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.08);
+  --shadow-float: 0 24px 48px -12px rgb(15 26 77 / 0.35);
+}
+
+@layer base {
+  /* Tailwind v4는 border 기본색이 currentColor — 은은한 회색으로 통일 */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-slate-200);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-slate-50);
+    color: var(--color-slate-900);
+    font-family: var(--font-sans);
+    word-break: keep-all; /* 한국어 단어 중간 줄바꿈 방지 */
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+}

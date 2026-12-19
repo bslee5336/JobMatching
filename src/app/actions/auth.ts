@@ -1,0 +1,128 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { createSession, deleteSession } from "@/lib/auth/session";
+import { defaultLocale, isLocale, type Locale } from "@/lib/i18n/config";
+
+export type AuthErrorKey = "invalid" | "credentials" | "emailTaken" | "consent" | "licenseRequired";
+export type AuthState = { error?: AuthErrorKey } | undefined;
+
+const CONSENT_VERSION = "2026-12";
+const ORG_TYPES = ["COMPANY", "STUDY_AGENCY", "UNIVERSITY", "LABOR_AGENT"] as const;
+
+function langOf(formData: FormData): Locale {
+  const lang = String(formData.get("lang") ?? "");
+  return isLocale(lang) ? lang : defaultLocale;
+}
+
+const baseSchema = z.object({
+  role: z.enum(["CANDIDATE", ...ORG_TYPES]),
+  name: z.string().trim().min(1).max(100),
+  email: z.string().trim().toLowerCase().email().max(200),
+  password: z.string().min(8).max(200),
+});
+
+const orgSchema = z.object({
+  orgNameKo: z.string().trim().min(1).max(200),
+  orgNameLocal: z.string().trim().max(200).optional(),
+  country: z.enum(["KR", "VN"]),
+  region: z.string().trim().min(1).max(100),
+  bizRegNo: z.string().trim().min(3).max(50),
+  agencyLicenseNo: z.string().trim().max(50).optional(),
+});
+
+export async function signup(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const lang = langOf(formData);
+  const raw = Object.fromEntries(formData);
+
+  if (raw.consentPrivacy !== "on" || raw.consentCrossBorder !== "on") return { error: "consent" };
+
+  const base = baseSchema.safeParse(raw);
+  if (!base.success) return { error: "invalid" };
+  const { role, name, email, password } = base.data;
+
+  let org: z.infer<typeof orgSchema> | null = null;
+  if (role !== "CANDIDATE") {
+    const parsed = orgSchema.safeParse({
+      ...raw,
+      orgNameLocal: raw.orgNameLocal || undefined,
+      agencyLicenseNo: raw.agencyLicenseNo || undefined,
+    });
+    if (!parsed.success) return { error: "invalid" };
+    if ((role === "STUDY_AGENCY" || role === "LABOR_AGENT") && !parsed.data.agencyLicenseNo) {
+      return { error: "licenseRequired" };
+    }
+    org = parsed.data;
+  }
+
+  if (await db.user.findUnique({ where: { email }, select: { id: true } })) return { error: "emailTaken" };
+
+  const passwordHash = await hashPassword(password);
+  const user = await db.$transaction(async (tx) => {
+    const created = await tx.user.create({
+      data: {
+        email,
+        passwordHash,
+        name,
+        role: role === "CANDIDATE" ? "CANDIDATE" : "ORG_MEMBER",
+        locale: lang,
+        consents: {
+          create: [
+            { kind: "PRIVACY", version: CONSENT_VERSION },
+            { kind: "CROSS_BORDER", version: CONSENT_VERSION },
+          ],
+        },
+      },
+    });
+
+    if (role === "CANDIDATE") {
+      await tx.candidateProfile.create({ data: { userId: created.id } });
+    } else if (org) {
+      const local = org.orgNameLocal;
+      await tx.organization.create({
+        data: {
+          type: role,
+          nameKo: org.orgNameKo,
+          nameVi: org.country === "VN" ? local : undefined,
+          nameEn: org.country === "KR" ? local : undefined,
+          country: org.country,
+          region: org.region,
+          bizRegNo: org.bizRegNo,
+          agencyLicenseNo: org.agencyLicenseNo,
+          members: { create: { userId: created.id, role: "OWNER" } },
+        },
+      });
+    }
+    return created;
+  });
+
+  await createSession(user.id);
+  redirect(`/${lang}/dashboard`);
+}
+
+const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  password: z.string().min(1),
+});
+
+export async function login(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const lang = langOf(formData);
+  const parsed = loginSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "invalid" };
+
+  const user = await db.user.findUnique({ where: { email: parsed.data.email } });
+  if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
+    return { error: "credentials" };
+  }
+
+  await createSession(user.id);
+  redirect(`/${lang}/dashboard`);
+}
+
+export async function logout(formData: FormData) {
+  await deleteSession();
+  redirect(`/${langOf(formData)}`);
+}

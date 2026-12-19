@@ -1,0 +1,196 @@
+{
+  "common": {
+    "appName": "K-Bridge VN",
+    "tagline": "Vietnam ↔ Korea jobs & study matching",
+    "login": "Log in",
+    "signup": "Sign up",
+    "logout": "Log out",
+    "dashboard": "Dashboard",
+    "admin": "Admin",
+    "submit": "Submit",
+    "loading": "Loading…",
+    "back": "Back"
+  },
+  "home": {
+    "heroTitle": "Your path to working and\nstudying in Korea, in one place",
+    "heroBody": "We connect Vietnamese job seekers and prospective students with Korean companies, study-abroad agencies and Korean universities. AI recommends opportunities that fit and explains why.",
+    "cta": "Get started for free",
+    "cards": {
+      "job": {
+        "title": "Jobs at Korean companies",
+        "body": "Openings at companies in Korea and Korean companies in Vietnam"
+      },
+      "agency": {
+        "title": "Study-abroad agencies",
+        "body": "Verified agencies with published fees and track records"
+      },
+      "university": {
+        "title": "Korean universities",
+        "body": "Apply directly, from language programs (D-4) to bachelor's and master's degrees (D-2)"
+      }
+    },
+    "eyebrow": "AI matching · 한국어 / Tiếng Việt / English",
+    "ctaOrg": "Join as an organization",
+    "trust": [
+      "Free for candidates",
+      "Verified organizations only",
+      "Agency fees published"
+    ],
+    "preview": {
+      "label": "AI pick",
+      "title": "Skilled welder (E-7-4)",
+      "org": "Changwon, Gyeongnam · Manufacturing",
+      "score": "Fit",
+      "reasons": [
+        "3 years of welding — meets the 2-year requirement",
+        "TOPIK level 3 — meets the requirement",
+        "Matches your housing preference"
+      ],
+      "gap": "Reach TOPIK 4 to unlock 6 more preferred openings"
+    },
+    "pathsTitle": "Choose your path",
+    "pathsSub": "One profile lets you explore jobs and study at the same time.",
+    "howTitle": "How AI matching works",
+    "steps": [
+      {
+        "title": "Build your profile",
+        "body": "Chat with the AI assistant to add your experience, education and language scores in Vietnamese."
+      },
+      {
+        "title": "Requirement check + AI picks",
+        "body": "Visa, financial and language requirements are checked first, then AI picks opportunities and explains why."
+      },
+      {
+        "title": "From application to departure",
+        "body": "Track applications, interviews, offers and visa progress on one screen."
+      }
+    ],
+    "orgTitle": "Looking for talent or students?",
+    "orgBody": "AI shortlists verified candidates for you.",
+    "orgCta": "Sign up your organization",
+    "orgPoints": {
+      "COMPANY": "Candidates filtered by Korean level and visa eligibility",
+      "STUDY_AGENCY": "Students requesting counseling, plus a student CRM",
+      "UNIVERSITY": "Partner agency management and conditional offers"
+    }
+  },
+  "roles": {
+    "CANDIDATE": {
+      "label": "Job seeker · Prospective student",
+      "desc": "I'm looking for a job or a study opportunity"
+    },
+    "COMPANY": {
+      "label": "Company",
+      "desc": "We want to hire Vietnamese talent"
+    },
+    "STUDY_AGENCY": {
+      "label": "Study-abroad agency",
+      "desc": "We counsel students and apply to universities for them"
+    },
+    "UNIVERSITY": {
+      "label": "University",
+      "desc": "We recruit international students (including language programs)"
+    },
+    "LABOR_AGENT": {
+      "label": "Licensed labor-sending agency",
+      "desc": "We are licensed to send workers abroad"
+    }
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "signupTitle": "Sign up",
+    "roleQuestion": "How will you use K-Bridge VN?",
+    "name": "Name (contact person)",
+    "email": "Email",
+    "password": "Password (at least 8 characters)",
+    "passwordLogin": "Password",
+    "orgSection": "Organization details",
+    "orgNameKo": "Organization name (Korean)",
+    "orgNameLocal": "Organization name (Vietnamese/English, optional)",
+    "country": "Country",
+    "region": "Region (province/city)",
+    "bizRegNo": "Business registration no. (Korea) / Enterprise registration no. (ERC, Vietnam)",
+    "agencyLicenseNo": "License / registration no. (agencies)",
+    "consentPrivacy": "I agree to the collection and use of my personal data (required)",
+    "consentCrossBorder": "I agree to transfer of my personal data between Vietnam and Korea (required)",
+    "haveAccount": "Already have an account?",
+    "noAccount": "Don't have an account?",
+    "orgPendingInfo": "Organization accounts can use organization features after an admin review.",
+    "errors": {
+      "invalid": "Please check your input.",
+      "credentials": "Incorrect email or password.",
+      "emailTaken": "This email is already registered.",
+      "consent": "Please accept the required consents.",
+      "licenseRequired": "Study-abroad and labor-sending agencies must enter a license / registration number."
+    }
+  },
+  "countries": {
+    "KR": "Korea",
+    "VN": "Vietnam"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {name}",
+    "candidateTitle": "My profile",
+    "candidateNext": "Job and study profiles and AI recommendations open in the next phase.",
+    "orgTitle": "My organization",
+    "noOrg": "You don't belong to an organization.",
+    "status": {
+      "PENDING": "Pending review",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected"
+    },
+    "pendingNote": "An admin is reviewing the organization details you submitted.",
+    "verifiedNote": "Your organization is verified. Posting jobs and programs opens in the next phase.",
+    "rejectedNote": "Reason for rejection",
+    "adminLink": "Go to organization review"
+  },
+  "admin": {
+    "orgReviewTitle": "Organization review",
+    "filterAll": "All",
+    "empty": "No organizations found.",
+    "colOrg": "Organization",
+    "colType": "Type",
+    "colCountry": "Country/Region",
+    "colBizNo": "Registration no.",
+    "colOwner": "Applicant",
+    "colStatus": "Status",
+    "colAction": "Action",
+    "approve": "Approve",
+    "reject": "Reject",
+    "notePlaceholder": "Reason for rejection (required to reject)",
+    "noteRequired": "Please enter a reason for rejection.",
+    "reviewedAt": "Reviewed"
+  },
+  "footer": {
+    "tagline": "The jobs & study matching platform between Vietnam and Korea"
+  },
+  "authSide": {
+    "title": "One profile for\njobs and study",
+    "points": [
+      "AI recommends opportunities and explains why",
+      "Visa, language and financial requirements checked up front",
+      "Korean · Vietnamese · English"
+    ]
+  },
+  "dashboardExtra": {
+    "completeness": "Profile completeness",
+    "stepsTitle": "Get started",
+    "steps": [
+      "Add basic info",
+      "Add language scores",
+      "Get AI recommendations"
+    ],
+    "soon": "Coming soon",
+    "timeline": [
+      "Signed up",
+      "Admin review",
+      "Verified"
+    ],
+    "statsPending": "Organizations awaiting review",
+    "roleLabel": {
+      "CANDIDATE": "Candidate",
+      "ORG_MEMBER": "Organization member",
+      "ADMIN": "Admin"
+    }
+  }
+}

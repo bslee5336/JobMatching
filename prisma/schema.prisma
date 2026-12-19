@@ -1,0 +1,339 @@
+// K-Bridge VN — Phase 0 스키마
+// 설계 기준: docs/03-data-model.md
+// 임베딩(pgvector) 컬럼은 Phase 2(AI 매칭)에서 추가한다.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── 공통 enum ─────────────
+
+enum Role {
+  CANDIDATE
+  ORG_MEMBER
+  ADMIN
+}
+
+enum OrgType {
+  COMPANY
+  STUDY_AGENCY
+  UNIVERSITY
+  LABOR_AGENT
+}
+
+enum Locale {
+  ko
+  vi
+  en
+}
+
+enum VerifyStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum OrgMemberRole {
+  OWNER
+  MEMBER
+}
+
+enum OppType {
+  JOB
+  AGENCY_SERVICE
+  UNIV_PROGRAM
+}
+
+// ───────────── 사용자·인증 ─────────────
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role
+  locale       Locale   @default(vi)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions     Session[]
+  candidate    CandidateProfile?
+  memberships  OrgMember[]
+  consents     Consent[]
+  auditLogs    AuditLog[]        @relation("AuditActor")
+  reviewedOrgs Organization[]    @relation("OrgReviewer")
+}
+
+model Session {
+  id        String   @id // 랜덤 토큰의 SHA-256 해시
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ───────────── 조직 ─────────────
+
+model Organization {
+  id              String       @id @default(cuid())
+  type            OrgType
+  nameKo          String
+  nameVi          String?
+  nameEn          String?
+  country         String // "KR" | "VN"
+  region          String
+  bizRegNo        String // 사업자등록번호 / 베트남 ERC
+  agencyLicenseNo String? // 유학원·송출기관 인가 번호
+  ieqasCertified  Boolean? // 대학
+  website         String?
+  description     String?
+  verifyStatus    VerifyStatus @default(PENDING)
+  reviewNote      String?
+  reviewedAt      DateTime?
+  reviewedById    String?
+  reviewedBy      User?        @relation("OrgReviewer", fields: [reviewedById], references: [id])
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  members              OrgMember[]
+  jobPostings          JobPosting[]
+  agencyServices       AgencyService[]
+  universityPrograms   UniversityProgram[]
+  partnershipsAsAgency AgencyPartnership[] @relation("PartnerAgency")
+  partnershipsAsUniv   AgencyPartnership[] @relation("PartnerUniversity")
+  engagements          AgencyEngagement[]
+
+  @@index([type, verifyStatus])
+}
+
+model OrgMember {
+  id        String        @id @default(cuid())
+  userId    String
+  orgId     String
+  role      OrgMemberRole @default(MEMBER)
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org       Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, orgId])
+}
+
+// ───────────── 후보자 ─────────────
+
+model CandidateProfile {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  birthDate    DateTime?
+  gender       String? // 선택, AI 입력에서 제외
+  residence    String?
+  goals        String[] // JOB_KR | JOB_VN | STUDY_LANG | STUDY_DEGREE
+  summary      String?
+  summaryLang  Locale?
+  completeness Int       @default(0)
+  updatedAt    DateTime  @updatedAt
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  jobPreference   JobPreference?
+  studyPreference StudyPreference?
+  languageScores  LanguageScore[]
+  engagements     AgencyEngagement[]
+  applications    Application[]
+}
+
+model JobPreference {
+  candidateId    String           @id
+  workCountries  String[]
+  jobCategories  String[]
+  minSalary      Int?
+  salaryCurrency String?
+  currentVisa    String?
+  availableFrom  DateTime?
+  candidate      CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model StudyPreference {
+  candidateId      String           @id
+  levels           String[] // LANG | BACHELOR | MASTER | PHD
+  majors           String[]
+  regions          String[]
+  intake           String?
+  budgetKrwPerYear Int?
+  provableFundsUsd Int?
+  highestEdu       String?
+  gpa              Float?
+  candidate        CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model LanguageScore {
+  id          String           @id @default(cuid())
+  candidateId String
+  test        String // TOPIK_I | TOPIK_II | IELTS | TOEFL | INTERNAL
+  level       Int?
+  score       Int?
+  takenAt     DateTime
+  verified    VerifyStatus     @default(PENDING)
+  candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+// ───────────── 기회(Opportunity) ─────────────
+
+model JobPosting {
+  id                  String       @id @default(cuid())
+  orgId               String
+  workCountry         String // KR | VN
+  title               String
+  category            String
+  visaTypes           String[] // E-9 금지 (애플리케이션에서 검증)
+  minTopik            Int?
+  minExperienceMonths Int?
+  salaryMin           Int
+  salaryMax           Int?
+  currency            String
+  housing             Boolean      @default(false)
+  region              String
+  description         String
+  descLang            Locale
+  status              String       @default("DRAFT") // DRAFT | REVIEW | OPEN | CLOSED
+  createdAt           DateTime     @default(now())
+  org                 Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+model AgencyService {
+  id           String       @id @default(cuid())
+  orgId        String
+  title        String
+  levels       String[]
+  scope        String[] // CONSULT | APPLY_PROXY | TRANSLATION | VISA | DORM | PICKUP
+  feeAmount    Int // 학생 부담 수수료 — 공개 필수
+  feeCurrency  String
+  consultLangs String[]
+  branches     String[]
+  online       Boolean      @default(true)
+  description  String
+  descLang     Locale
+  status       String       @default("DRAFT")
+  createdAt    DateTime     @default(now())
+  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+model UniversityProgram {
+  id                        String       @id @default(cuid())
+  orgId                     String
+  level                     String // LANG | BACHELOR | MASTER | PHD
+  major                     String?
+  intake                    String
+  durationWeeks             Int?
+  minEdu                    String?
+  minTopik                  Int?
+  minIelts                  Float?
+  minGpa                    Float?
+  tuitionKrwPerSem          Int
+  dormKrwPerSem             Int?
+  scholarships              Json         @default("[]")
+  minFundsUsd               Int?
+  acceptsAgencyApplications Boolean      @default(true)
+  status                    String       @default("DRAFT")
+  createdAt                 DateTime     @default(now())
+  org                       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+model AgencyPartnership {
+  id              String       @id @default(cuid())
+  agencyOrgId     String
+  universityOrgId String
+  status          String       @default("REQUESTED") // REQUESTED | ACTIVE | SUSPENDED | ENDED
+  since           DateTime?
+  agency          Organization @relation("PartnerAgency", fields: [agencyOrgId], references: [id], onDelete: Cascade)
+  university      Organization @relation("PartnerUniversity", fields: [universityOrgId], references: [id], onDelete: Cascade)
+
+  @@unique([agencyOrgId, universityOrgId])
+}
+
+model AgencyEngagement {
+  id          String           @id @default(cuid())
+  candidateId String
+  agencyOrgId String
+  serviceId   String?
+  counselorId String?
+  status      String           @default("REQUESTED")
+  consentId   String?
+  createdAt   DateTime         @default(now())
+  candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  agency      Organization     @relation(fields: [agencyOrgId], references: [id], onDelete: Cascade)
+}
+
+// ───────────── 지원 ─────────────
+
+model Application {
+  id                  String             @id @default(cuid())
+  candidateId         String
+  oppType             OppType
+  oppId               String
+  status              String             @default("DRAFT")
+  draftedByAi         Boolean            @default(false)
+  submittedByAgencyId String?
+  studentConfirmedAt  DateTime?
+  submittedAt         DateTime?
+  createdAt           DateTime           @default(now())
+  candidate           CandidateProfile   @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  events              ApplicationEvent[]
+
+  @@index([oppType, oppId])
+}
+
+model ApplicationEvent {
+  id            String      @id @default(cuid())
+  applicationId String
+  from          String
+  to            String
+  actorId       String
+  note          String?
+  at            DateTime    @default(now())
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+// ───────────── 규칙·컴플라이언스 ─────────────
+
+model EligibilityRule {
+  id            String   @id @default(cuid())
+  appliesTo     String // JOB_KR | JOB_VN | AGENCY_SERVICE | UNIV_LANG | UNIV_DEGREE
+  code          String
+  params        Json
+  severity      String // HARD | SOFT
+  messageKo     String
+  messageVi     String
+  messageEn     String
+  active        Boolean  @default(true)
+  effectiveFrom DateTime @default(now())
+}
+
+model Consent {
+  id        String    @id @default(cuid())
+  userId    String
+  kind      String // PRIVACY | CROSS_BORDER | AI_PROCESSING | SHARE_WITH_ORG:<id> | AGENCY_DELEGATION:<id> | GUARDIAN
+  version   String
+  grantedAt DateTime  @default(now())
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+}
+
+model AuditLog {
+  id      String   @id @default(cuid())
+  actorId String
+  action  String
+  target  String
+  meta    Json?
+  at      DateTime @default(now())
+  actor   User     @relation("AuditActor", fields: [actorId], references: [id])
+
+  @@index([target])
+}
