@@ -162,7 +162,13 @@
     "reviewedAt": "Ngày xử lý"
   },
   "footer": {
-    "tagline": "Nền tảng kết nối việc làm và du học Việt Nam – Hàn Quốc"
+    "tagline": "Nền tảng kết nối việc làm và du học Việt Nam – Hàn Quốc",
+    "operatedBy": "Vận hành bởi",
+    "company": "Công ty TNHH BZCOM",
+    "address": "Tầng 3-4, B5/D7 Khu đô thị mới Cầu Giấy, Phường Cầu Giấy, Thành phố Hà Nội, Việt Nam",
+    "phoneLabel": "Điện thoại",
+    "emailLabel": "Email",
+    "websiteLabel": "Website"
   },
   "authSide": {
     "title": "Một hồ sơ cho\ncả việc làm và du học",

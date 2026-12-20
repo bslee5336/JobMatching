@@ -162,7 +162,13 @@
     "reviewedAt": "Reviewed"
   },
   "footer": {
-    "tagline": "The jobs & study matching platform between Vietnam and Korea"
+    "tagline": "The jobs & study matching platform between Vietnam and Korea",
+    "operatedBy": "Operated by",
+    "company": "BZCOM Co., Ltd.",
+    "address": "Floors 3-4, B5/D7 Cau Giay New Urban Area, Cau Giay Ward, Hanoi City, Vietnam",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "websiteLabel": "Website"
   },
   "authSide": {
     "title": "One profile for\njobs and study",
