@@ -8,7 +8,10 @@ import { evaluate, loadOpportunityMap, needsVisa } from "@/lib/opportunities";
 import { evaluateAgencyService } from "@/lib/domain/eligibility";
 import { oppKindOf } from "@/lib/org-opportunities";
 import { transitionApplication, transitionEngagement } from "@/app/actions/applications";
-import { APPLICATION_PIPELINE, ENGAGEMENT_PIPELINE, nextApplicationStatuses, nextEngagementStatuses } from "@/lib/domain/workflow";
+import { APPLICATION_PIPELINE, ENGAGEMENT_PIPELINE, OFFERABLE_STAGES, canMessage, nextApplicationStatuses, nextEngagementStatuses, nextOfferStatuses, offerConditionMet } from "@/lib/domain/workflow";
+import { settleOffer } from "@/app/actions/linkage";
+import { OfferForm } from "@/components/LinkageForms";
+import { orgName } from "@/lib/opportunities";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { ageOf, date, fill } from "@/lib/format";
@@ -151,7 +154,10 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
               <Pipeline steps={ENGAGEMENT_PIPELINE} current={g.status} labels={e.engStatus} />
               <ApplicantSummary c={g.candidate} dict={dict} showContact={CONTACT_FROM_ENG.includes(g.status)} hiddenNote={t.contactHiddenEng} />
               {g.message && <Message label={t.message} text={g.message} />}
-              <MoveButtons action={transitionEngagement} id={g.id} options={nextEngagementStatuses(g.status, "ORG")} labels={e.engStatus} dangerous="DECLINED" dangerLabel={t.decline} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <MoveButtons action={transitionEngagement} id={g.id} options={nextEngagementStatuses(g.status, "ORG")} labels={e.engStatus} dangerous="DECLINED" dangerLabel={t.decline} />
+                <ThreadLink lang={lang} href={canMessage("eng", g.status) ? `/messages/eng/${g.id}` : null} label={dict.messages.open} />
+              </div>
             </Card>
           );
         })}
@@ -160,12 +166,16 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
   }
 
   const apps = await db.application.findMany({
-    where: { orgId: org.id, oppType: kind, ...(oppFilter ? { oppId: oppFilter } : {}) },
+    // 학생 확인 전 대행 초안(PENDING_STUDENT)은 대학에 보이지 않는다
+    where: { orgId: org.id, oppType: kind, status: { not: "PENDING_STUDENT" }, ...(oppFilter ? { oppId: oppFilter } : {}) },
     orderBy: { createdAt: "desc" },
-    include: { candidate: { include: candidateInclude } },
+    include: { candidate: { include: candidateInclude }, offer: true },
   });
   if (apps.length === 0) return <EmptyState>{t.empty}</EmptyState>;
   const opps = await loadOpportunityMap(apps);
+  const l = dict.linkage;
+  const agencyIds = [...new Set(apps.map((a) => a.submittedByAgencyId).filter((x): x is string => !!x))];
+  const agencies = new Map((await db.organization.findMany({ where: { id: { in: agencyIds } }, select: { id: true, nameKo: true, nameVi: true, nameEn: true } })).map((o) => [o.id, o]));
 
   return (
     <div className="space-y-4">
@@ -173,7 +183,12 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
       {apps.map((a) => {
         const opp = opps.get(a.oppId) ?? null;
         const visa = opp ? needsVisa(opp) : kind === "UNIV_PROGRAM";
-        const verdict = opp ? evaluate(toCandidateFacts(a.candidate, a.candidate.user.locale), opp) : null;
+        const facts = toCandidateFacts(a.candidate, a.candidate.user.locale);
+        const verdict = opp ? evaluate(facts, opp) : null;
+        const offer = a.offer;
+        // 조건부 제안이 진행 중이면 '합격'은 조건 충족 확인으로만 넘어간다
+        const moves = nextApplicationStatuses(a.status, "ORG", visa).filter((to) => !(to === "ACCEPTED" && offer && offer.status !== "MET"));
+        const agency = a.submittedByAgencyId ? agencies.get(a.submittedByAgencyId) : undefined;
         return (
           <Card key={a.id} className="space-y-4 p-5">
             <Head
@@ -184,10 +199,43 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
               date={date(a.submittedAt ?? a.createdAt, lang)}
               verdict={verdict && <VerdictBadge status={verdict.status} dict={dict} />}
             />
+            {agency && (
+              <p className="text-xs text-violet-700">
+                {l.proxyFrom}: {orgName(agency, lang)}
+                {a.studentConfirmedAt ? ` · ${l.studentConfirmed} ${date(a.studentConfirmedAt, lang)}` : ""}
+              </p>
+            )}
             <Pipeline steps={APPLICATION_PIPELINE(visa)} current={a.status} labels={e.appStatus} />
             <ApplicantSummary c={a.candidate} dict={dict} showContact={CONTACT_FROM_APP.includes(a.status)} hiddenNote={t.contactHidden} />
             {a.message && <Message label={t.message} text={a.message} />}
-            <MoveButtons action={transitionApplication} id={a.id} options={nextApplicationStatuses(a.status, "ORG", visa)} labels={e.appStatus} dangerous="REJECTED" dangerLabel={t.reject} />
+            {offer && (
+              <div className="space-y-2 rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-sm">
+                <p className="font-medium text-brand-900">
+                  {l.offerTitle} · {l.offerStatus[offer.status as keyof typeof l.offerStatus]}
+                </p>
+                <p className="text-xs text-slate-600">
+                  {[offer.minTopik && `TOPIK ${offer.minTopik}+`, offer.minIelts && `IELTS ${offer.minIelts}+`, offer.scholarshipPct && fill(l.scholarshipLine, { pct: offer.scholarshipPct }), offer.deadline && fill(l.deadlineLine, { date: date(offer.deadline, lang) })]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                {nextOfferStatuses(offer.status, "ORG").length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {nextOfferStatuses(offer.status, "ORG").includes("MET") &&
+                      (offerConditionMet(offer, facts) ? (
+                        <SettleButton id={offer.id} to="MET" label={l.confirmMet} primary />
+                      ) : (
+                        <span className="text-xs text-amber-700">{l.notMetYet}</span>
+                      ))}
+                    <SettleButton id={offer.id} to="WITHDRAWN" label={l.withdrawOffer} />
+                  </div>
+                )}
+              </div>
+            )}
+            {kind === "UNIV_PROGRAM" && OFFERABLE_STAGES.includes(a.status) && (!offer || ["WITHDRAWN", "DECLINED"].includes(offer.status)) && <OfferForm applicationId={a.id} dict={dict} />}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <MoveButtons action={transitionApplication} id={a.id} options={moves} labels={e.appStatus} dangerous="REJECTED" dangerLabel={t.reject} />
+              <ThreadLink lang={lang} href={canMessage("app", a.status) ? `/messages/app/${a.id}` : null} label={dict.messages.open} />
+            </div>
           </Card>
         );
       })}
@@ -225,6 +273,26 @@ function ClearFilter({ lang, label }: { lang: Locale; label: string }) {
   return (
     <Link href={`/${lang}/org/applications`} className="inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">
       <Icon name="x" className="size-3.5" />
+      {label}
+    </Link>
+  );
+}
+
+function SettleButton({ id, to, label, primary }: { id: string; to: string; label: string; primary?: boolean }) {
+  return (
+    <form action={settleOffer}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="to" value={to} />
+      <button className={`${btn.base} h-8 px-3 text-xs ${primary ? btn.primary : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>{label}</button>
+    </form>
+  );
+}
+
+function ThreadLink({ lang, href, label }: { lang: Locale; href: string | null; label: string }) {
+  if (!href) return null;
+  return (
+    <Link href={`/${lang}${href}`} className={`${btn.base} ${btn.secondary} h-8 px-3 text-xs`}>
+      <Icon name="chat" className="size-3.5" />
       {label}
     </Link>
   );

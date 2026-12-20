@@ -50,6 +50,9 @@ export function OpportunityForm({
     <form action={action} className="space-y-5">
       <input type="hidden" name="lang" value={lang} />
       {id && <input type="hidden" name="id" value={id} />}
+      {(["ko", "vi", "en"] as const).map((l) => (
+        <input key={l} type="hidden" name={`tr_${l}`} value={str(values[`tr_${l}`])} />
+      ))}
 
       <FormSection title={t.sections.basic}>
         <div className="grid gap-4 sm:grid-cols-2">

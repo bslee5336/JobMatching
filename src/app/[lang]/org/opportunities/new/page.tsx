@@ -5,7 +5,8 @@ import { oppKindOf } from "@/lib/org-opportunities";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
-import { OpportunityForm } from "@/components/OpportunityForm";
+import { PostingAssistant } from "@/components/PostingAssistant";
+import { aiConfigured } from "@/lib/ai/claude";
 
 export default async function NewOpportunityPage({ params }: PageProps<"/[lang]/org/opportunities/new">) {
   const { lang } = await params;
@@ -27,7 +28,7 @@ async function NewOpportunity({ lang, dict }: { lang: Locale; dict: Dictionary }
   return (
     <>
       <PageHeader title={dict.orgOpp.newTitle[kind]} subtitle={org.nameKo} />
-      <OpportunityForm kind={kind} lang={lang} dict={dict} values={org.type === "COMPANY" ? { workCountry: org.country } : {}} />
+      <PostingAssistant kind={kind} lang={lang} dict={dict} values={org.type === "COMPANY" ? { workCountry: org.country } : {}} aiEnabled={aiConfigured() && org.verifyStatus === "VERIFIED"} />
     </>
   );
 }

@@ -205,7 +205,13 @@
     "orgOpportunities": "Quản lý tin đăng",
     "orgApplications": "Quản lý ứng viên",
     "matches": "Gợi ý AI",
-    "chat": "Tư vấn AI"
+    "chat": "Tư vấn AI",
+    "students": "Học viên",
+    "partners": "Liên kết",
+    "assistant": "Trợ lý AI",
+    "messages": "Tin nhắn",
+    "stats": "Thống kê",
+    "notifications": "Thông báo"
   },
   "enums": {
     "jobCategory": {
@@ -276,7 +282,8 @@
       "COMPLETED": "Hoàn tất",
       "REJECTED": "Không đạt",
       "WITHDRAWN": "Đã rút đơn",
-      "VISA_DENIED": "Bị từ chối visa"
+      "VISA_DENIED": "Bị từ chối visa",
+      "PENDING_STUDENT": "Chờ học viên xác nhận"
     },
     "engStatus": {
       "REQUESTED": "Đã gửi yêu cầu",
@@ -424,7 +431,10 @@
     "by": "Tổ chức đăng",
     "verified": "Đã xác minh",
     "loginToCheck": "Đăng nhập để kiểm tra điều kiện của bạn.",
-    "back": "Quay lại danh sách"
+    "back": "Quay lại danh sách",
+    "aiTranslated": "AI dịch",
+    "showOriginal": "Xem bản gốc",
+    "partnerUniversities": "Trường liên kết"
   },
   "elig": {
     "title": "Kiểm tra điều kiện của tôi",
@@ -450,7 +460,10 @@
       "MIN_FUNDS": "Chứng minh tài chính từ USD {required} (hiện tại {current})",
       "LEVEL_MATCH": "Đúng chương trình mong muốn: {required}",
       "CONSULT_LANG": "Ngôn ngữ tư vấn: {required}",
-      "BRANCH": "Chi nhánh gần bạn: {required}"
+      "BRANCH": "Chi nhánh gần bạn: {required}",
+      "AGENCY_PROXY": "Chương trình nhận hồ sơ qua trung tâm du học",
+      "AGENCY_PARTNERSHIP": "Trung tâm đang liên kết (hiệu lực) với trường",
+      "DELEGATION": "Học viên đã ủy quyền nộp hồ sơ cho trung tâm này"
     }
   },
   "apply": {
@@ -669,7 +682,14 @@
       "get_application_status": "tình trạng hồ sơ",
       "search_knowledge": "tài liệu hướng dẫn",
       "draft_application": "thư ứng tuyển nháp",
-      "escalate_to_human": "kết nối nhân viên"
+      "escalate_to_human": "kết nối nhân viên",
+      "list_my_opportunities": "Tin của chúng tôi",
+      "search_applicants": "Tìm ứng viên",
+      "applicant_summary": "Tổng hợp hồ sơ",
+      "get_suggested_candidates": "Ứng viên AI gợi ý",
+      "list_my_students": "Học viên tư vấn",
+      "student_program_options": "Chương trình phù hợp",
+      "list_proxy_applications": "Hồ sơ nộp thay"
     },
     "disclaimer": "Câu trả lời của AI có thể sai. Hãy luôn kiểm tra thông tin visa và pháp lý với cơ quan chính thức.",
     "escalated": "Đã gửi yêu cầu kết nối nhân viên. Đội vận hành sẽ xem cuộc trò chuyện.",
@@ -688,5 +708,239 @@
       "Muốn ứng tuyển tin yêu cầu TOPIK 3 thì cần chuẩn bị gì?"
     ],
     "goProfile": "Đến hồ sơ"
+  },
+  "notif": {
+    "title": "Thông báo",
+    "subtitle": "Cập nhật về hồ sơ, tư vấn, liên kết và tin nhắn mới.",
+    "emailOn": "Đang nhận thông báo qua email",
+    "emailOff": "Đã tắt thông báo email",
+    "emailNotConfigured": "Chưa cấu hình gửi email, hiện chỉ có thông báo trên trang",
+    "turnOn": "Bật thông báo email",
+    "turnOff": "Tắt thông báo email",
+    "markAll": "Đánh dấu đã đọc tất cả",
+    "empty": "Chưa có thông báo.",
+    "emailFooter": "Đây là thông báo từ K-Bridge VN. Bạn có thể tắt thông báo email tại trang dưới đây.",
+    "kinds": {
+      "APP_NEW": "Có hồ sơ ứng tuyển mới: {title}",
+      "APP_STATUS": "Hồ sơ '{title}' đã chuyển sang '{status}'",
+      "ENG_NEW": "Có yêu cầu tư vấn mới: {title}",
+      "ENG_STATUS": "Tư vấn '{title}' đã chuyển sang '{status}'",
+      "PROXY_PENDING": "{org} đã chuẩn bị hồ sơ '{title}'. Vui lòng kiểm tra và nộp",
+      "PROXY_CONFIRMED": "Học viên đã xác nhận và nộp hồ sơ '{title}'",
+      "PROXY_DECLINED": "Học viên đã từ chối hồ sơ '{title}'",
+      "DELEGATION_GRANTED": "Học viên đã ủy quyền nộp hồ sơ đại học ({title})",
+      "OFFER_NEW": "{org} gửi thư mời nhập học có điều kiện: '{title}'",
+      "OFFER_ACCEPTED": "Học viên đã chấp nhận thư mời có điều kiện '{title}'",
+      "OFFER_DECLINED": "Học viên đã từ chối thư mời có điều kiện '{title}'",
+      "OFFER_MET": "Đã xác nhận đạt điều kiện '{title}' – trúng tuyển",
+      "OFFER_WITHDRAWN": "{org} đã rút thư mời có điều kiện '{title}'",
+      "PARTNER_REQUEST": "{org} gửi yêu cầu liên kết",
+      "PARTNER_ACTIVE": "Đã bắt đầu liên kết với {org}",
+      "PARTNER_DECLINED": "{org} đã từ chối yêu cầu liên kết",
+      "PARTNER_ENDED": "Liên kết với {org} đã kết thúc",
+      "MESSAGE_NEW": "Bạn có tin nhắn mới: {title}",
+      "ORG_VERIFIED": "Tổ chức đã được xác minh. Bạn có thể đăng tin",
+      "ORG_REJECTED": "Xác minh tổ chức bị từ chối. Vui lòng xem lý do trên bảng điều khiển"
+    }
+  },
+  "messages": {
+    "title": "Tin nhắn",
+    "subtitle": "Trao đổi 1:1 với bên tuyển dụng/tư vấn. Mở từ bước xét hồ sơ (hoặc khi tư vấn được chấp nhận).",
+    "empty": "Chưa có hồ sơ hoặc tư vấn nào để trao đổi.",
+    "noMessages": "Chưa có tin nhắn.",
+    "placeholder": "Nhập tin nhắn",
+    "send": "Gửi",
+    "errors": {
+      "invalid": "Không gửi được tin nhắn.",
+      "forbidden": "Bạn không thể tham gia cuộc trò chuyện này.",
+      "closed": "Cuộc trò chuyện đã đóng."
+    },
+    "original": "Bản gốc",
+    "you": "Tôi",
+    "translate": "Dịch",
+    "open": "Tin nhắn",
+    "aiNotice": "Khi bấm 'Dịch', nội dung tin nhắn sẽ được gửi tới AI (Claude) để dịch. Bản gốc vẫn được giữ nguyên.",
+    "closed": "Hồ sơ/tư vấn này đã kết thúc nên không thể gửi tin nhắn mới.",
+    "backToApplications": "Về danh sách hồ sơ"
+  },
+  "partners": {
+    "title": "Liên kết trung tâm – trường",
+    "subtitle": "Trung tâm du học chỉ có thể chuẩn bị hồ sơ thay học viên cho các trường đang liên kết.",
+    "unsupported": "Chỉ trung tâm du học và trường đại học dùng được mục liên kết.",
+    "notVerified": "Có thể dùng sau khi tổ chức được xác minh.",
+    "noUniversities": "Chưa có trường đại học nào được xác minh.",
+    "noRequests": "Chưa nhận được yêu cầu liên kết nào.",
+    "since": "Từ",
+    "request": "Gửi yêu cầu liên kết",
+    "requestAgain": "Gửi lại yêu cầu",
+    "cancelRequest": "Hủy yêu cầu",
+    "actions": {
+      "ACTIVE": "Chấp thuận",
+      "DECLINED": "Từ chối",
+      "ENDED": "Kết thúc liên kết"
+    },
+    "status": {
+      "REQUESTED": "Đang chờ",
+      "ACTIVE": "Đang liên kết",
+      "DECLINED": "Đã từ chối",
+      "ENDED": "Đã kết thúc"
+    },
+    "agency": "Trung tâm du học",
+    "statusLabel": "Trạng thái",
+    "license": "Số đăng ký",
+    "metrics": {
+      "submitted": "Đã nộp",
+      "offered": "Mời",
+      "admitted": "Trúng tuyển",
+      "completed": "Nhập học",
+      "visaDenied": "Trượt visa",
+      "withdrawn": "Rút",
+      "admitRate": "Tỷ lệ đỗ"
+    },
+    "metricsNote": "Tính trên hồ sơ nộp thay đã được học viên xác nhận. Tỷ lệ đỗ = trúng tuyển ÷ hồ sơ đã có kết quả (đỗ, trượt, trượt visa)."
+  },
+  "students": {
+    "title": "Học viên",
+    "subtitle": "Chuẩn bị hồ sơ đại học cho học viên đang tư vấn. Học viên phải ủy quyền và tự xác nhận thì hồ sơ mới được nộp.",
+    "unsupported": "Chỉ trung tâm du học dùng được mục này.",
+    "empty": "Chưa có tư vấn nào được chấp nhận.",
+    "noPartners": "Chưa có trường liên kết nên chưa thể nộp hồ sơ thay. Hãy gửi yêu cầu liên kết trước:",
+    "delegated": "Đã ủy quyền",
+    "notDelegated": "Chưa ủy quyền",
+    "cancelDraft": "Hủy bản nháp",
+    "askDelegation": "Khi học viên ủy quyền nộp hồ sơ ở trang 'Hồ sơ của tôi', bạn có thể chuẩn bị hồ sơ.",
+    "eligiblePrograms": "Chương trình có thể nộp (đã kiểm tra điều kiện · trường liên kết · nhận hồ sơ qua trung tâm)",
+    "needsInfo": "Cần bổ sung thông tin"
+  },
+  "linkage": {
+    "proxyPendingHelp": "Trung tâm du học đã chuẩn bị hồ sơ này. Khi bạn kiểm tra và nộp, trường sẽ xem được hồ sơ của bạn.",
+    "consentShare": "Tôi đồng ý chia sẻ hồ sơ và nội dung ứng tuyển với trường này.",
+    "confirmSubmit": "Xác nhận và nộp",
+    "decline": "Từ chối",
+    "errors": {
+      "invalid": "Không thể xử lý. Vui lòng thử lại.",
+      "forbidden": "Bạn không có quyền.",
+      "ineligible": "Hiện chưa thể nộp vào chương trình này (kiểm tra điều kiện, liên kết, ủy quyền).",
+      "duplicate": "Đã có hồ sơ hoặc thư mời đang xử lý.",
+      "consent": "Bạn cần đồng ý chia sẻ hồ sơ để nộp.",
+      "condition": "Hãy đặt ít nhất một điều kiện TOPIK hoặc IELTS."
+    },
+    "noEligiblePrograms": "Hiện chưa có chương trình nào có thể nộp.",
+    "proxyCreated": "Đã tạo bản nháp hồ sơ. Đang chờ học viên xác nhận.",
+    "program": "Chương trình",
+    "messagePlaceholder": "Lời nhắn gửi trường (không bắt buộc)",
+    "createProxy": "Chuẩn bị hồ sơ",
+    "makeOffer": "Mời nhập học có điều kiện",
+    "minTopik": "TOPIK yêu cầu",
+    "minIelts": "hoặc IELTS yêu cầu",
+    "scholarship": "Học bổng (%)",
+    "deadline": "Hạn đạt điều kiện",
+    "notePlaceholder": "Ghi chú (không bắt buộc)",
+    "offerHelp": "Khi học viên đạt một trong hai điều kiện TOPIK hoặc IELTS, bấm 'Xác nhận đạt điều kiện' để trúng tuyển.",
+    "sendOffer": "Gửi thư mời",
+    "viaAgency": "Nộp qua trung tâm",
+    "offerTitle": "Thư mời nhập học có điều kiện",
+    "offerStatus": {
+      "OPEN": "Chờ trả lời",
+      "ACCEPTED": "Đã nhận · chờ đạt điều kiện",
+      "MET": "Đã đạt điều kiện",
+      "DECLINED": "Đã từ chối",
+      "WITHDRAWN": "Đã rút"
+    },
+    "scholarshipLine": "Học bổng {pct}%",
+    "deadlineLine": "Hạn {date}",
+    "offerCandidateHelp": "Nếu chấp nhận, suất học được giữ đến khi bạn đạt điều kiện. Hãy cập nhật điểm vào hồ sơ.",
+    "offerAcceptedHelp": "Khi đạt điều kiện, hãy cập nhật điểm vào hồ sơ. Trường sẽ kiểm tra và xác nhận trúng tuyển.",
+    "acceptOffer": "Chấp nhận",
+    "declineOffer": "Từ chối",
+    "delegateHelp": "Bạn có thể ủy quyền cho trung tâm này chuẩn bị hồ sơ đại học thay bạn. Bạn luôn kiểm tra trước khi nộp.",
+    "delegatedHelp": "Bạn đã ủy quyền nộp hồ sơ đại học cho trung tâm này. Có thể rút bất cứ lúc nào; khi rút, các bản nháp chưa xác nhận sẽ bị hủy.",
+    "revokeDelegation": "Rút ủy quyền",
+    "grantDelegation": "Ủy quyền nộp hồ sơ",
+    "proxyFrom": "Nộp qua trung tâm",
+    "studentConfirmed": "Học viên xác nhận",
+    "confirmMet": "Xác nhận đạt điều kiện → Trúng tuyển",
+    "notMetYet": "Điểm trong hồ sơ chưa đạt điều kiện",
+    "withdrawOffer": "Rút thư mời"
+  },
+  "orgAssistant": {
+    "title": "Trợ lý AI",
+    "subtitle": "Hỏi về ứng viên, tin đăng và học viên. Trợ lý tra dữ liệu để trả lời và soạn nháp tin nhắn.",
+    "notVerified": "Có thể dùng sau khi tổ chức được xác minh.",
+    "privacy": "AI chỉ nhận thông tin hồ sơ của ứng viên đã đồng ý xử lý AI, không gửi tên và liên hệ. AI không đổi trạng thái hay gửi tin nhắn.",
+    "companySuggestions": [
+      "Tóm tắt ứng viên tháng này theo từng bước",
+      "Tìm ứng viên có TOPIK 3 trở lên",
+      "Soạn nháp tin nhắn mời phỏng vấn"
+    ],
+    "univSuggestions": [
+      "Cho biết tình hình hồ sơ kỳ này, gồm cả hồ sơ qua trung tâm",
+      "Xem ứng viên AI gợi ý",
+      "Tóm tắt giấy tờ visa D-2"
+    ],
+    "agencySuggestions": [
+      "Liệt kê học viên đang tư vấn và tình trạng ủy quyền",
+      "Tìm chương trình tiếng Hàn phù hợp cho Học viên 1",
+      "Tóm tắt hồ sơ nộp thay và thư mời có điều kiện"
+    ]
+  },
+  "postingAi": {
+    "title": "Viết tin bằng AI",
+    "help": "Dán ghi chú hoặc tin tuyển dụng có sẵn, AI sẽ điền các mục bên dưới và mô tả bằng tiếng Hàn, Việt, Anh. Hãy kiểm tra, chỉnh sửa rồi lưu.",
+    "placeholder": {
+      "JOB": "VD: 2 công nhân sản xuất linh kiện ô tô tại Hwaseong, E-7-4, 2,8 triệu won/tháng, có ký túc xá, TOPIK 2 trở lên…",
+      "AGENCY_SERVICE": "VD: chi nhánh Hà Nội, TP.HCM, tư vấn du học tiếng và đại học, làm hồ sơ visa, phí 15 triệu đồng…",
+      "UNIV_PROGRAM": "VD: khóa tiếng Hàn 40 tuần kỳ tháng 3/2027, học phí 1,6 triệu won/kỳ, ký túc xá…"
+    },
+    "notice": "Nội dung ghi chú sẽ được gửi tới AI (Claude). Đừng nhập thông tin cá nhân.",
+    "working": "Đang viết…",
+    "fill": "Điền bằng AI",
+    "errors": {
+      "forbidden": "Có thể dùng sau khi tổ chức được xác minh.",
+      "unavailable": "AI chưa được cấu hình.",
+      "unsupported": "Loại tổ chức này không đăng tin được.",
+      "tooShort": "Hãy viết thêm một chút (ít nhất 20 ký tự).",
+      "refused": "Không thể viết với nội dung này.",
+      "error": "Chưa viết được. Vui lòng thử lại sau."
+    },
+    "filled": "Đã điền các mục. Hãy kiểm tra, sửa rồi lưu.",
+    "warnings": "Nội dung cần kiểm tra"
+  },
+  "stats": {
+    "title": "Thống kê vận hành",
+    "subtitle": "Đăng ký, ứng tuyển, ghép nối và sử dụng AI (số liệu tổng hợp)",
+    "periods": {
+      "7": "7 ngày",
+      "30": "30 ngày",
+      "90": "90 ngày",
+      "all": "Tất cả"
+    },
+    "newUsers": "Đăng ký mới",
+    "newCandidates": "Hồ sơ ứng viên",
+    "applications": "Hồ sơ ứng tuyển",
+    "viaAgency": "Qua trung tâm",
+    "consultations": "Tư vấn du học",
+    "recToApply": "Gợi ý → ứng tuyển",
+    "funnel": "Phễu ứng tuyển",
+    "matching": "Ghép nối · AI",
+    "matches": "Lượt gợi ý",
+    "aiShare": "Tỷ lệ AI xếp hạng",
+    "feedbackUp": "Mức hài lòng",
+    "guardDrop": "Tỷ lệ Guard loại bỏ",
+    "chats": "Hội thoại tư vấn AI",
+    "escalated": "Chuyển nhân viên",
+    "messages": "Tin nhắn",
+    "notifications": "Thông báo",
+    "emailed": "Email",
+    "aiRuns": "Trạng thái chạy AI",
+    "success": "Tỷ lệ thành công",
+    "tokens": "Token",
+    "kind": "Loại",
+    "orgPerformance": "Hiệu quả theo tổ chức (top 10 theo số hồ sơ)",
+    "org": "Tổ chức",
+    "responseRate": "Tỷ lệ phản hồi",
+    "acceptRate": "Tỷ lệ đỗ",
+    "orgs": "Tổ chức",
+    "verifiedOfAll": "Đã xác minh / tổng"
   }
 }

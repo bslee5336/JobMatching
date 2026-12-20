@@ -3,6 +3,12 @@ import { db } from "@/lib/db";
 import { ORG_OPP_TYPE, type OppTypeCode } from "@/lib/domain/catalog";
 import type { OppValues } from "@/components/OpportunityForm";
 
+/** 저장된 번역을 폼 숨은 필드(tr_ko 등)로 — 설명을 고치지 않으면 다시 번역하지 않는다 */
+function trValues(tr: unknown): Record<string, string> {
+  const t = (tr ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(["ko", "vi", "en"].filter((l) => typeof t[l] === "string").map((l) => [`tr_${l}`, t[l] as string]));
+}
+
 export function oppKindOf(orgType: string): OppTypeCode | null {
   return ORG_OPP_TYPE[orgType as keyof typeof ORG_OPP_TYPE] ?? null;
 }
@@ -47,6 +53,7 @@ export async function getOrgOpportunityValues(orgId: string, kind: OppTypeCode, 
       region: j.region,
       description: j.description,
       descLang: j.descLang,
+      ...trValues(j.translations),
     };
   }
   if (kind === "AGENCY_SERVICE") {
@@ -63,6 +70,7 @@ export async function getOrgOpportunityValues(orgId: string, kind: OppTypeCode, 
       online: a.online,
       description: a.description,
       descLang: a.descLang,
+      ...trValues(a.translations),
     };
   }
   const p = await db.universityProgram.findFirst({ where: { id, orgId } });
@@ -83,5 +91,6 @@ export async function getOrgOpportunityValues(orgId: string, kind: OppTypeCode, 
     acceptsAgencyApplications: p.acceptsAgencyApplications,
     description: p.description,
     descLang: p.descLang,
+    ...trValues(p.translations),
   };
 }

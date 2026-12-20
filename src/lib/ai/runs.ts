@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 
 // AI 호출 기록 (비용·품질 모니터링, docs/04 §8)
 
-export type RunKind = "RERANK_CANDIDATE" | "RERANK_ORG" | "EXTRACT_PROFILE" | "CHAT";
+export type RunKind = "RERANK_CANDIDATE" | "RERANK_ORG" | "EXTRACT_PROFILE" | "CHAT" | "TRANSLATE" | "DRAFT_POSTING";
 export type RunStatus = "OK" | "FALLBACK_RULES" | "REFUSED" | "ERROR" | "SKIPPED";
 
 type Usage = { input_tokens?: number | null; output_tokens?: number | null; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null };

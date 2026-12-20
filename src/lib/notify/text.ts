@@ -1,0 +1,43 @@
+// 알림 문구 — 종류(kind)와 값(params)으로 받는 사람의 언어에 맞춰 만든다 (인앱·이메일 공용, 순수 함수)
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { fill } from "@/lib/format";
+
+export const NOTIFY_KINDS = [
+  "APP_NEW",
+  "APP_STATUS",
+  "ENG_NEW",
+  "ENG_STATUS",
+  "PROXY_PENDING",
+  "PROXY_CONFIRMED",
+  "PROXY_DECLINED",
+  "DELEGATION_GRANTED",
+  "OFFER_NEW",
+  "OFFER_ACCEPTED",
+  "OFFER_DECLINED",
+  "OFFER_MET",
+  "OFFER_WITHDRAWN",
+  "PARTNER_REQUEST",
+  "PARTNER_ACTIVE",
+  "PARTNER_DECLINED",
+  "PARTNER_ENDED",
+  "MESSAGE_NEW",
+  "ORG_VERIFIED",
+  "ORG_REJECTED",
+] as const;
+export type NotifyKind = (typeof NOTIFY_KINDS)[number];
+
+/** params: title(기회 제목), org(상대 기관명 — 언어별), status(상태 코드) */
+export type NotifyParams = { title?: string; org?: { ko: string; vi?: string | null; en?: string | null }; status?: string };
+
+export const orgNames = (o: { nameKo: string; nameVi: string | null; nameEn: string | null }) => ({ ko: o.nameKo, vi: o.nameVi, en: o.nameEn });
+
+export function notificationText(dict: Dictionary, lang: string, kind: string, params: NotifyParams) {
+  const t = dict.notif.kinds as Record<string, string>;
+  const e = dict.enums;
+  const status = params.status
+    ? ((e.appStatus as Record<string, string>)[params.status] ?? (e.engStatus as Record<string, string>)[params.status] ?? params.status)
+    : "";
+  const o = params.org;
+  const org = o ? ((lang === "vi" && o.vi) || (lang === "en" && o.en) || o.ko) : "";
+  return fill(t[kind] ?? kind, { title: params.title ?? "", org, status });
+}

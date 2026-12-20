@@ -205,7 +205,13 @@
     "orgOpportunities": "Manage listings",
     "orgApplications": "Manage applicants",
     "matches": "AI matches",
-    "chat": "AI advisor"
+    "chat": "AI advisor",
+    "students": "Students",
+    "partners": "Partners",
+    "assistant": "AI assistant",
+    "messages": "Messages",
+    "stats": "Stats",
+    "notifications": "Notifications"
   },
   "enums": {
     "jobCategory": {
@@ -276,7 +282,8 @@
       "COMPLETED": "Completed",
       "REJECTED": "Rejected",
       "WITHDRAWN": "Withdrawn",
-      "VISA_DENIED": "Visa denied"
+      "VISA_DENIED": "Visa denied",
+      "PENDING_STUDENT": "Awaiting student"
     },
     "engStatus": {
       "REQUESTED": "Requested",
@@ -424,7 +431,10 @@
     "by": "Posted by",
     "verified": "Verified",
     "loginToCheck": "Sign in to check your eligibility.",
-    "back": "Back to list"
+    "back": "Back to list",
+    "aiTranslated": "AI translation",
+    "showOriginal": "Show original",
+    "partnerUniversities": "Partner universities"
   },
   "elig": {
     "title": "My eligibility check",
@@ -450,7 +460,10 @@
       "MIN_FUNDS": "Proof of funds USD {required}+ (you: {current})",
       "LEVEL_MATCH": "Matches your desired program: {required}",
       "CONSULT_LANG": "Counselling language: {required}",
-      "BRANCH": "Nearby branch: {required}"
+      "BRANCH": "Nearby branch: {required}",
+      "AGENCY_PROXY": "Program accepts applications through study agencies",
+      "AGENCY_PARTNERSHIP": "Agency has an active partnership with the university",
+      "DELEGATION": "Student delegated applications to this agency"
     }
   },
   "apply": {
@@ -669,7 +682,14 @@
       "get_application_status": "applications",
       "search_knowledge": "guides",
       "draft_application": "application draft",
-      "escalate_to_human": "staff handoff"
+      "escalate_to_human": "staff handoff",
+      "list_my_opportunities": "Our listings",
+      "search_applicants": "Applicant search",
+      "applicant_summary": "Application summary",
+      "get_suggested_candidates": "AI-suggested candidates",
+      "list_my_students": "Students",
+      "student_program_options": "Program options",
+      "list_proxy_applications": "Proxy applications"
     },
     "disclaimer": "AI answers can be wrong. Always confirm visa and legal matters with official authorities.",
     "escalated": "Your request for a staff member was sent. The operations team will review this chat.",
@@ -688,5 +708,239 @@
       "What should I prepare to apply for a job that needs TOPIK 3?"
     ],
     "goProfile": "Go to profile"
+  },
+  "notif": {
+    "title": "Notifications",
+    "subtitle": "Updates on applications, consultations, partnerships and new messages.",
+    "emailOn": "Email notifications on",
+    "emailOff": "Email notifications off",
+    "emailNotConfigured": "Email sending is not set up yet; only on-site notifications are sent",
+    "turnOn": "Turn on email",
+    "turnOff": "Turn off email",
+    "markAll": "Mark all read",
+    "empty": "No notifications yet.",
+    "emailFooter": "This is a K-Bridge VN notification. You can turn off email notifications on the page below.",
+    "kinds": {
+      "APP_NEW": "New application: {title}",
+      "APP_STATUS": "Application '{title}' moved to '{status}'",
+      "ENG_NEW": "New consultation request: {title}",
+      "ENG_STATUS": "Consultation '{title}' moved to '{status}'",
+      "PROXY_PENDING": "{org} prepared an application for '{title}'. Please review and submit it",
+      "PROXY_CONFIRMED": "The student reviewed and submitted the application for '{title}'",
+      "PROXY_DECLINED": "The student declined the application for '{title}'",
+      "DELEGATION_GRANTED": "A student delegated university applications to you ({title})",
+      "OFFER_NEW": "{org} sent a conditional offer for '{title}'",
+      "OFFER_ACCEPTED": "The student accepted the conditional offer for '{title}'",
+      "OFFER_DECLINED": "The student declined the conditional offer for '{title}'",
+      "OFFER_MET": "Conditions for '{title}' confirmed – admitted",
+      "OFFER_WITHDRAWN": "{org} withdrew the conditional offer for '{title}'",
+      "PARTNER_REQUEST": "{org} requested a partnership",
+      "PARTNER_ACTIVE": "Partnership with {org} is now active",
+      "PARTNER_DECLINED": "{org} declined the partnership request",
+      "PARTNER_ENDED": "Partnership with {org} ended",
+      "MESSAGE_NEW": "New message: {title}",
+      "ORG_VERIFIED": "Your organization is verified. You can now publish listings",
+      "ORG_REJECTED": "Organization verification was rejected. See the reason on your dashboard"
+    }
+  },
+  "messages": {
+    "title": "Messages",
+    "subtitle": "One-to-one chat about an application or consultation. Opens from screening (or once a consultation is accepted).",
+    "empty": "No applications or consultations to message about yet.",
+    "noMessages": "No messages yet.",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "errors": {
+      "invalid": "The message could not be sent.",
+      "forbidden": "You can't join this conversation.",
+      "closed": "This conversation is closed."
+    },
+    "original": "Original",
+    "you": "You",
+    "translate": "Translate",
+    "open": "Messages",
+    "aiNotice": "When you press 'Translate', the message is sent to AI (Claude) for translation. The original stays as it is.",
+    "closed": "This application or consultation has ended, so no new messages can be sent.",
+    "backToApplications": "Back to applications"
+  },
+  "partners": {
+    "title": "Agency–university partnerships",
+    "subtitle": "Agencies can prepare applications for students only at universities with an active partnership.",
+    "unsupported": "Partnerships are for study agencies and universities.",
+    "notVerified": "Available once your organization is verified.",
+    "noUniversities": "No verified universities yet.",
+    "noRequests": "No partnership requests yet.",
+    "since": "since",
+    "request": "Request partnership",
+    "requestAgain": "Request again",
+    "cancelRequest": "Cancel request",
+    "actions": {
+      "ACTIVE": "Approve",
+      "DECLINED": "Decline",
+      "ENDED": "End partnership"
+    },
+    "status": {
+      "REQUESTED": "Requested",
+      "ACTIVE": "Active",
+      "DECLINED": "Declined",
+      "ENDED": "Ended"
+    },
+    "agency": "Agency",
+    "statusLabel": "Status",
+    "license": "Reg. no.",
+    "metrics": {
+      "submitted": "Submitted",
+      "offered": "Offered",
+      "admitted": "Admitted",
+      "completed": "Enrolled",
+      "visaDenied": "Visa denied",
+      "withdrawn": "Withdrawn",
+      "admitRate": "Admit rate"
+    },
+    "metricsNote": "Counts proxy applications confirmed by students. Admit rate = admitted ÷ decided (admitted, rejected, visa denied)."
+  },
+  "students": {
+    "title": "Students",
+    "subtitle": "Prepare university applications for students you counsel. Students must delegate and confirm before anything reaches a university.",
+    "unsupported": "Student management is for study agencies.",
+    "empty": "No accepted consultations yet.",
+    "noPartners": "You have no partner universities, so you can't apply for students yet. Request a partnership first:",
+    "delegated": "Delegated",
+    "notDelegated": "Not delegated",
+    "cancelDraft": "Cancel draft",
+    "askDelegation": "Once the student delegates applications on their 'My applications' page, you can prepare applications.",
+    "eligiblePrograms": "Programs open to this student (rules checked · partner university · accepts agencies)",
+    "needsInfo": "needs more info"
+  },
+  "linkage": {
+    "proxyPendingHelp": "Your study agency prepared this application. When you review and submit it, the university can see your profile.",
+    "consentShare": "I agree to share my profile and application with this university.",
+    "confirmSubmit": "Review and submit",
+    "decline": "Decline",
+    "errors": {
+      "invalid": "This couldn't be processed. Please try again.",
+      "forbidden": "Not allowed.",
+      "ineligible": "This program can't be applied to right now (check requirements, partnership and delegation).",
+      "duplicate": "There is already an application or offer in progress.",
+      "consent": "You need to agree to share your profile to submit.",
+      "condition": "Set at least one TOPIK or IELTS condition."
+    },
+    "noEligiblePrograms": "No programs are open to this student right now.",
+    "proxyCreated": "Draft created. Waiting for the student to confirm.",
+    "program": "Program",
+    "messagePlaceholder": "Message to the university (optional)",
+    "createProxy": "Prepare application",
+    "makeOffer": "Conditional offer",
+    "minTopik": "Required TOPIK",
+    "minIelts": "or required IELTS",
+    "scholarship": "Scholarship (%)",
+    "deadline": "Deadline to meet conditions",
+    "notePlaceholder": "Notes (optional)",
+    "offerHelp": "When the student meets the TOPIK or IELTS condition, use 'Confirm conditions met' to admit them.",
+    "sendOffer": "Send offer",
+    "viaAgency": "Via agency",
+    "offerTitle": "Conditional offer",
+    "offerStatus": {
+      "OPEN": "Awaiting reply",
+      "ACCEPTED": "Accepted · awaiting conditions",
+      "MET": "Conditions met",
+      "DECLINED": "Declined",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "scholarshipLine": "{pct}% scholarship",
+    "deadlineLine": "Deadline {date}",
+    "offerCandidateHelp": "If you accept, your place is held until you meet the conditions. Add your scores to your profile.",
+    "offerAcceptedHelp": "When you meet the conditions, add your scores to your profile. The university will check and admit you.",
+    "acceptOffer": "Accept offer",
+    "declineOffer": "Decline",
+    "delegateHelp": "You can let this agency prepare university applications for you. You always review them before they are submitted.",
+    "delegatedHelp": "You delegated university applications to this agency. You can revoke it any time; unconfirmed drafts are then cancelled.",
+    "revokeDelegation": "Revoke",
+    "grantDelegation": "Delegate applications",
+    "proxyFrom": "Proxy application by",
+    "studentConfirmed": "student confirmed",
+    "confirmMet": "Confirm conditions met → admit",
+    "notMetYet": "Profile scores don't meet the conditions yet",
+    "withdrawOffer": "Withdraw offer"
+  },
+  "orgAssistant": {
+    "title": "AI assistant",
+    "subtitle": "Ask about applicants, listings and students. It looks up your data to answer and drafts messages.",
+    "notVerified": "Available once your organization is verified.",
+    "privacy": "Only profile facts of applicants who consented to AI processing are sent to the AI; names and contacts are never sent. The AI never changes stages or sends messages.",
+    "companySuggestions": [
+      "Summarize this month's applicants by stage",
+      "Find applicants with TOPIK 3 or higher",
+      "Draft an interview invitation"
+    ],
+    "univSuggestions": [
+      "Show this term's applications, including via agencies",
+      "Show the AI-suggested candidates",
+      "Summarize D-2 visa documents"
+    ],
+    "agencySuggestions": [
+      "List my students and whether they delegated",
+      "Find language programs that fit Student 1",
+      "Summarize proxy applications and conditional offers"
+    ]
+  },
+  "postingAi": {
+    "title": "Write with AI",
+    "help": "Paste notes or an existing ad. AI fills the fields below and writes the description in Korean, Vietnamese and English. Review, edit, then save.",
+    "placeholder": {
+      "JOB": "e.g. 2 auto-parts production workers in Hwaseong, E-7-4, KRW 2.8M/month, dormitory, TOPIK 2+…",
+      "AGENCY_SERVICE": "e.g. Hanoi and HCMC branches, language and degree study counselling, visa paperwork, fee VND 15M…",
+      "UNIV_PROGRAM": "e.g. 40-week Korean language course, March 2027 intake, KRW 1.6M per term, dormitory…"
+    },
+    "notice": "Your notes are sent to AI (Claude). Don't include personal data.",
+    "working": "Writing…",
+    "fill": "Fill with AI",
+    "errors": {
+      "forbidden": "Available once your organization is verified.",
+      "unavailable": "AI is not set up yet.",
+      "unsupported": "This organization type can't post listings.",
+      "tooShort": "Please write a little more (at least 20 characters).",
+      "refused": "This content can't be written up.",
+      "error": "Couldn't write it. Please try again later."
+    },
+    "filled": "Fields filled. Review, edit, then save.",
+    "warnings": "Please check"
+  },
+  "stats": {
+    "title": "Platform stats",
+    "subtitle": "Sign-ups, applications, matching and AI use (aggregates only)",
+    "periods": {
+      "7": "Last 7 days",
+      "30": "Last 30 days",
+      "90": "Last 90 days",
+      "all": "All time"
+    },
+    "newUsers": "New users",
+    "newCandidates": "candidate profiles",
+    "applications": "Applications",
+    "viaAgency": "via agencies",
+    "consultations": "Agency consultations",
+    "recToApply": "Recommendation → application",
+    "funnel": "Application funnel",
+    "matching": "Matching · AI",
+    "matches": "Recommendations",
+    "aiShare": "AI-reranked share",
+    "feedbackUp": "Recommendation rating",
+    "guardDrop": "Guard drop rate",
+    "chats": "AI chats",
+    "escalated": "escalated",
+    "messages": "Messages",
+    "notifications": "notifications",
+    "emailed": "emailed",
+    "aiRuns": "AI runs",
+    "success": "Success",
+    "tokens": "Tokens",
+    "kind": "Kind",
+    "orgPerformance": "Organizations (top 10 by applications)",
+    "org": "Organization",
+    "responseRate": "Response rate",
+    "acceptRate": "Accept rate",
+    "orgs": "Organizations",
+    "verifiedOfAll": "verified / all"
   }
 }

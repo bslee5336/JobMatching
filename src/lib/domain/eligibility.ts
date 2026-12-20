@@ -20,7 +20,10 @@ export type RuleCode =
   | "MIN_FUNDS"
   | "LEVEL_MATCH"
   | "CONSULT_LANG"
-  | "BRANCH";
+  | "BRANCH"
+  | "AGENCY_PROXY"
+  | "AGENCY_PARTNERSHIP"
+  | "DELEGATION";
 
 export type RuleResult = {
   code: RuleCode;
@@ -206,4 +209,25 @@ export function evaluateAgencyService(c: CandidateFacts, s: AgencyServiceFacts):
   }
 
   return summarize(results);
+}
+
+// ───────── F5: 유학원 대행 지원 (docs/04 §3-② 표) ─────────
+
+export type ProxyFacts = {
+  /** 과정이 유학원 대행 지원을 받는지 */
+  acceptsAgencyApplications: boolean;
+  /** 유학원과 과정 대학의 제휴가 ACTIVE인지 */
+  partnershipActive: boolean;
+  /** 학생이 이 유학원에 대행을 위임했는지 (철회하지 않음) */
+  delegated: boolean;
+};
+
+/** 과정 적격성 판정에 F5 HARD 규칙(대행 허용·제휴·위임)을 더한다 */
+export function evaluateProxy(base: Verdict, f: ProxyFacts): Verdict {
+  return summarize([
+    check("AGENCY_PROXY", "HARD", f.acceptsAgencyApplications),
+    check("AGENCY_PARTNERSHIP", "HARD", f.partnershipActive),
+    check("DELEGATION", "HARD", f.delegated),
+    ...base.results,
+  ]);
 }

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
+import { notify, orgMemberIds } from "@/lib/notify";
 
 export type ReviewState = { error?: "noteRequired" | "forbidden" | "invalid"; done?: boolean } | undefined;
 
@@ -40,6 +41,7 @@ export async function reviewOrganization(_prev: ReviewState, formData: FormData)
     }),
   ]);
 
+  await notify(await orgMemberIds(orgId), decision === "VERIFIED" ? "ORG_VERIFIED" : "ORG_REJECTED", {}, "/dashboard");
   revalidatePath(`/${lang}/admin/orgs`);
   return { done: true };
 }

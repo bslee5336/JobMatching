@@ -24,8 +24,24 @@ function linkify(text: string): ReactNode[] {
   );
 }
 
-export function ChatPanel({ lang, dict, initial, conversationId }: { lang: Locale; dict: Dictionary; initial: ChatLine[]; conversationId: string | null }) {
+export function ChatPanel({
+  lang,
+  dict,
+  initial,
+  conversationId,
+  basePath = "/chat",
+  suggestions,
+}: {
+  lang: Locale;
+  dict: Dictionary;
+  initial: ChatLine[];
+  conversationId: string | null;
+  /** 대화 주소 (언어 제외), 예: "/chat", "/org/assistant" */
+  basePath?: string;
+  suggestions?: string[];
+}) {
   const t = dict.chat;
+  const chips = suggestions ?? t.suggestions;
   const [lines, setLines] = useState<ChatLine[]>(initial);
   const [convId, setConvId] = useState(conversationId);
   const [busy, setBusy] = useState(false);
@@ -73,7 +89,7 @@ export function ChatPanel({ lang, dict, initial, conversationId }: { lang: Local
           const e = JSON.parse(line) as Event;
           if (e.t === "conv") {
             setConvId(e.id);
-            history.replaceState(null, "", `/${lang}/chat?c=${e.id}`);
+            history.replaceState(null, "", `/${lang}${basePath}?c=${e.id}`);
           } else if (e.t === "text") {
             setTool(null);
             appendText(e.d);
@@ -112,7 +128,7 @@ export function ChatPanel({ lang, dict, initial, conversationId }: { lang: Local
             </span>
             <p className="mt-3 font-semibold">{t.empty}</p>
             <div className="mx-auto mt-5 flex max-w-xl flex-col gap-2">
-              {t.suggestions.map((s) => (
+              {chips.map((s) => (
                 <button key={s} onClick={() => void send(s)} className="rounded-xl border px-4 py-2.5 text-left text-sm text-slate-700 hover:border-brand-300 hover:bg-brand-50">
                   {s}
                 </button>

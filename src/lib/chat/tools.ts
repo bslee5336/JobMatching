@@ -12,14 +12,15 @@ import { OPP_SLUG, OPP_TYPES } from "@/lib/domain/catalog";
 // - 모든 도구는 로그인 사용자 권한으로만 실행한다. 사용자·기관 id는 서버가 주입하고 모델은 지정할 수 없다.
 // - 쓰기 작업은 하지 않는다. 지원서는 초안만 만들고, 제출은 사용자가 화면에서 한다.
 
-export type ToolContext = { userId: string; candidateId: string; locale: "ko" | "vi" | "en"; conversationId: string; baseUrl: string };
+/** candidateId는 후보자 상담, orgId는 기관·유학원 도우미에서만 채워진다 */
+export type ToolContext = { userId: string; candidateId: string; orgId: string; locale: "ko" | "vi" | "en"; conversationId: string; baseUrl: string };
 
 type Json = Record<string, unknown>;
-type ToolDef = { tool: Anthropic.Beta.BetaTool; input: z.ZodType; run: (input: never, ctx: ToolContext) => Promise<Json | Json[]> };
+export type ToolDef = { tool: Anthropic.Beta.BetaTool; input: z.ZodType; run: (input: never, ctx: ToolContext) => Promise<Json | Json[]> };
 
 const oppTypeSchema = z.enum(OPP_TYPES);
 
-const tool = (name: string, description: string, properties: Json, required: string[]): Anthropic.Beta.BetaTool => ({
+export const tool = (name: string, description: string, properties: Json, required: string[]): Anthropic.Beta.BetaTool => ({
   name,
   description,
   strict: true,

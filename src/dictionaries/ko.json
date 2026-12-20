@@ -205,7 +205,13 @@
     "orgOpportunities": "공고·과정 관리",
     "orgApplications": "지원자 관리",
     "matches": "AI 추천",
-    "chat": "AI 상담"
+    "chat": "AI 상담",
+    "students": "학생 관리",
+    "partners": "제휴",
+    "assistant": "AI 도우미",
+    "messages": "메시지",
+    "stats": "통계",
+    "notifications": "알림"
   },
   "enums": {
     "jobCategory": {
@@ -276,7 +282,8 @@
       "COMPLETED": "완료",
       "REJECTED": "불합격",
       "WITHDRAWN": "지원 취소",
-      "VISA_DENIED": "비자 거절"
+      "VISA_DENIED": "비자 거절",
+      "PENDING_STUDENT": "학생 확인 대기"
     },
     "engStatus": {
       "REQUESTED": "상담 요청",
@@ -424,7 +431,10 @@
     "by": "등록 기관",
     "verified": "인증 기관",
     "loginToCheck": "로그인하면 내 적격성을 확인할 수 있습니다.",
-    "back": "목록으로"
+    "back": "목록으로",
+    "aiTranslated": "AI 번역",
+    "showOriginal": "원문 보기",
+    "partnerUniversities": "제휴 대학"
   },
   "elig": {
     "title": "내 적격성 체크",
@@ -450,7 +460,10 @@
       "MIN_FUNDS": "재정 증빙 USD {required} 이상 (현재 {current})",
       "LEVEL_MATCH": "희망 과정 일치: {required}",
       "CONSULT_LANG": "상담 언어 {required}",
-      "BRANCH": "가까운 지점: {required}"
+      "BRANCH": "가까운 지점: {required}",
+      "AGENCY_PROXY": "유학원 대행 지원을 받는 과정",
+      "AGENCY_PARTNERSHIP": "대학과 제휴(활성) 중인 유학원",
+      "DELEGATION": "학생이 이 유학원에 지원 대행을 위임함"
     }
   },
   "apply": {
@@ -669,7 +682,14 @@
       "get_application_status": "지원 현황",
       "search_knowledge": "안내 자료",
       "draft_application": "지원 메시지 초안",
-      "escalate_to_human": "담당자 연결"
+      "escalate_to_human": "담당자 연결",
+      "list_my_opportunities": "우리 공고",
+      "search_applicants": "지원자 검색",
+      "applicant_summary": "지원 집계",
+      "get_suggested_candidates": "AI 추천 후보",
+      "list_my_students": "상담 학생",
+      "student_program_options": "지원 가능 과정",
+      "list_proxy_applications": "대행 지원 현황"
     },
     "disclaimer": "AI 답변은 틀릴 수 있습니다. 비자·법률 사항은 반드시 공식 기관에서 확인하세요.",
     "escalated": "담당자 연결을 요청했습니다. 운영팀이 대화를 확인합니다.",
@@ -688,5 +708,239 @@
       "TOPIK 3급이 필요한 공고에 지원하려면 뭘 준비해야 해?"
     ],
     "goProfile": "프로필로 이동"
+  },
+  "notif": {
+    "title": "알림",
+    "subtitle": "지원·상담·제휴 진행과 새 메시지를 알려 드립니다.",
+    "emailOn": "이메일 알림 받는 중",
+    "emailOff": "이메일 알림 꺼짐",
+    "emailNotConfigured": "메일 발송이 아직 설정되지 않아 화면 알림만 보냅니다",
+    "turnOn": "이메일 알림 켜기",
+    "turnOff": "이메일 알림 끄기",
+    "markAll": "모두 읽음",
+    "empty": "아직 알림이 없습니다.",
+    "emailFooter": "K-Bridge VN 알림입니다. 이메일 알림은 아래 화면에서 끌 수 있습니다.",
+    "kinds": {
+      "APP_NEW": "새 지원이 들어왔습니다: {title}",
+      "APP_STATUS": "'{title}' 지원 상태가 '{status}'(으)로 바뀌었습니다",
+      "ENG_NEW": "새 상담 신청이 들어왔습니다: {title}",
+      "ENG_STATUS": "'{title}' 상담 상태가 '{status}'(으)로 바뀌었습니다",
+      "PROXY_PENDING": "{org}에서 '{title}' 지원서를 준비했습니다. 확인 후 제출해 주세요",
+      "PROXY_CONFIRMED": "학생이 '{title}' 대행 지원서를 확인해 제출했습니다",
+      "PROXY_DECLINED": "학생이 '{title}' 대행 지원서를 거절했습니다",
+      "DELEGATION_GRANTED": "학생이 대학 지원 대행을 위임했습니다 ({title})",
+      "OFFER_NEW": "{org}에서 '{title}' 조건부 입학을 제안했습니다",
+      "OFFER_ACCEPTED": "학생이 '{title}' 조건부 제안을 수락했습니다",
+      "OFFER_DECLINED": "학생이 '{title}' 조건부 제안을 거절했습니다",
+      "OFFER_MET": "'{title}' 입학 조건 충족이 확인되어 합격 처리되었습니다",
+      "OFFER_WITHDRAWN": "{org}에서 '{title}' 조건부 제안을 철회했습니다",
+      "PARTNER_REQUEST": "{org}에서 제휴를 요청했습니다",
+      "PARTNER_ACTIVE": "{org}와(과)의 제휴가 시작되었습니다",
+      "PARTNER_DECLINED": "{org}에서 제휴 요청을 거절했습니다",
+      "PARTNER_ENDED": "{org}와(과)의 제휴가 종료되었습니다",
+      "MESSAGE_NEW": "새 메시지가 왔습니다: {title}",
+      "ORG_VERIFIED": "기관 인증이 완료되었습니다. 이제 공고를 게시할 수 있습니다",
+      "ORG_REJECTED": "기관 인증이 반려되었습니다. 대시보드에서 사유를 확인해 주세요"
+    }
+  },
+  "messages": {
+    "title": "메시지",
+    "subtitle": "지원·상담 상대와 1:1로 대화합니다. 서류 검토(상담 수락) 이후부터 열립니다.",
+    "empty": "아직 대화할 수 있는 지원·상담이 없습니다.",
+    "noMessages": "아직 메시지가 없습니다.",
+    "placeholder": "메시지를 입력하세요",
+    "send": "보내기",
+    "errors": {
+      "invalid": "메시지를 보낼 수 없습니다.",
+      "forbidden": "이 대화에 참여할 수 없습니다.",
+      "closed": "종료된 대화입니다."
+    },
+    "original": "원문",
+    "you": "나",
+    "translate": "번역",
+    "open": "메시지",
+    "aiNotice": "'번역'을 누르면 메시지 내용이 AI(Claude)로 보내져 번역됩니다. 원문은 그대로 남습니다.",
+    "closed": "이 지원·상담은 종료되어 새 메시지를 보낼 수 없습니다.",
+    "backToApplications": "지원 목록으로"
+  },
+  "partners": {
+    "title": "유학원–대학 제휴",
+    "subtitle": "제휴가 활성화된 대학에만 유학원이 학생 대신 지원서를 준비할 수 있습니다.",
+    "unsupported": "제휴 관리는 유학원과 대학만 쓸 수 있습니다.",
+    "notVerified": "기관 인증 후 이용할 수 있습니다.",
+    "noUniversities": "아직 인증된 대학이 없습니다.",
+    "noRequests": "아직 받은 제휴 요청이 없습니다.",
+    "since": "시작",
+    "request": "제휴 요청",
+    "requestAgain": "다시 요청",
+    "cancelRequest": "요청 취소",
+    "actions": {
+      "ACTIVE": "승인",
+      "DECLINED": "거절",
+      "ENDED": "제휴 종료"
+    },
+    "status": {
+      "REQUESTED": "요청 중",
+      "ACTIVE": "제휴 중",
+      "DECLINED": "거절됨",
+      "ENDED": "종료"
+    },
+    "agency": "유학원",
+    "statusLabel": "상태",
+    "license": "등록번호",
+    "metrics": {
+      "submitted": "제출",
+      "offered": "제안",
+      "admitted": "합격",
+      "completed": "입학",
+      "visaDenied": "비자 거절",
+      "withdrawn": "취소",
+      "admitRate": "합격률"
+    },
+    "metricsNote": "학생이 확인해 제출한 대행 지원 기준입니다. 합격률 = 합격 ÷ 결정된 지원(합격·불합격·비자 거절)."
+  },
+  "students": {
+    "title": "학생 관리",
+    "subtitle": "상담 중인 학생의 대학 지원을 준비합니다. 학생이 위임하고 직접 확인해야 대학에 제출됩니다.",
+    "unsupported": "학생 관리는 유학원만 쓸 수 있습니다.",
+    "empty": "수락한 상담이 아직 없습니다.",
+    "noPartners": "제휴 중인 대학이 없어 대행 지원을 할 수 없습니다. 먼저 제휴를 요청하세요:",
+    "delegated": "지원 대행 위임됨",
+    "notDelegated": "위임 전",
+    "cancelDraft": "초안 취소",
+    "askDelegation": "학생이 '지원 현황' 화면에서 대학 지원 대행을 위임하면 지원서를 준비할 수 있습니다.",
+    "eligiblePrograms": "지원 가능한 과정 (규칙 엔진 확인 · 제휴 대학 · 대행 허용)",
+    "needsInfo": "정보 보완 필요"
+  },
+  "linkage": {
+    "proxyPendingHelp": "유학원이 이 지원서를 준비했습니다. 내용을 확인하고 제출하면 대학이 내 프로필을 볼 수 있습니다.",
+    "consentShare": "이 대학에 내 프로필과 지원 내용을 공유하는 데 동의합니다.",
+    "confirmSubmit": "확인하고 제출",
+    "decline": "거절",
+    "errors": {
+      "invalid": "처리할 수 없습니다. 다시 시도해 주세요.",
+      "forbidden": "권한이 없습니다.",
+      "ineligible": "지금은 이 과정에 지원할 수 없습니다 (요건·제휴·위임을 확인하세요).",
+      "duplicate": "이미 진행 중인 지원·제안이 있습니다.",
+      "consent": "프로필 공유에 동의해야 제출할 수 있습니다.",
+      "condition": "TOPIK 또는 IELTS 조건을 하나 이상 정해 주세요."
+    },
+    "noEligiblePrograms": "지금 지원할 수 있는 과정이 없습니다.",
+    "proxyCreated": "지원서 초안을 만들었습니다. 학생 확인을 기다립니다.",
+    "program": "과정",
+    "messagePlaceholder": "대학에 전할 메시지 (선택)",
+    "createProxy": "지원서 준비",
+    "makeOffer": "조건부 입학 제안",
+    "minTopik": "필요 TOPIK",
+    "minIelts": "또는 필요 IELTS",
+    "scholarship": "장학금 (%)",
+    "deadline": "조건 충족 기한",
+    "notePlaceholder": "안내 사항 (선택)",
+    "offerHelp": "학생이 TOPIK 또는 IELTS 조건 중 하나를 충족하면 '조건 충족 확인'으로 합격 처리합니다.",
+    "sendOffer": "제안 보내기",
+    "viaAgency": "유학원 대행",
+    "offerTitle": "조건부 입학 제안",
+    "offerStatus": {
+      "OPEN": "답변 대기",
+      "ACCEPTED": "수락 · 조건 충족 대기",
+      "MET": "조건 충족",
+      "DECLINED": "거절",
+      "WITHDRAWN": "철회"
+    },
+    "scholarshipLine": "장학금 {pct}%",
+    "deadlineLine": "기한 {date}",
+    "offerCandidateHelp": "수락하면 조건을 충족할 때까지 자리가 유지됩니다. 성적은 프로필에 등록해 주세요.",
+    "offerAcceptedHelp": "조건을 충족하면 프로필에 성적을 등록하세요. 대학이 확인 후 합격 처리합니다.",
+    "acceptOffer": "제안 수락",
+    "declineOffer": "거절",
+    "delegateHelp": "이 유학원이 내 대신 대학 지원서를 준비하도록 위임할 수 있습니다. 제출 전에는 항상 내가 확인합니다.",
+    "delegatedHelp": "이 유학원에 대학 지원 대행을 위임했습니다. 언제든 철회할 수 있으며, 철회하면 확인 전 초안은 취소됩니다.",
+    "revokeDelegation": "위임 철회",
+    "grantDelegation": "지원 대행 위임",
+    "proxyFrom": "유학원 대행 지원",
+    "studentConfirmed": "학생 확인",
+    "confirmMet": "조건 충족 확인 → 합격",
+    "notMetYet": "프로필 성적이 아직 조건에 못 미칩니다",
+    "withdrawOffer": "제안 철회"
+  },
+  "orgAssistant": {
+    "title": "AI 도우미",
+    "subtitle": "지원자·공고·학생 현황을 물어보세요. 데이터를 조회해 답하고, 메시지 초안을 써 드립니다.",
+    "notVerified": "기관 인증 후 이용할 수 있습니다.",
+    "privacy": "AI에는 AI 처리에 동의한 지원자의 프로필 정보만 전달되며, 이름·연락처는 보내지 않습니다. AI는 상태를 바꾸거나 메시지를 보내지 않습니다.",
+    "companySuggestions": [
+      "이번 달 지원자를 단계별로 요약해 줘",
+      "TOPIK 3급 이상 지원자를 찾아 줘",
+      "면접 안내 메시지 초안을 써 줘"
+    ],
+    "univSuggestions": [
+      "이번 학기 지원 현황을 유학원 경유 포함해서 알려 줘",
+      "AI 추천 후보를 보여 줘",
+      "D-2 비자 서류 안내를 정리해 줘"
+    ],
+    "agencySuggestions": [
+      "상담 중인 학생 목록과 위임 여부를 알려 줘",
+      "학생 1에게 맞는 어학연수 과정을 찾아 줘",
+      "대행 지원 현황과 조건부 제안을 정리해 줘"
+    ]
+  },
+  "postingAi": {
+    "title": "AI로 공고 작성",
+    "help": "메모나 기존 공고문을 붙여 넣으면 아래 항목과 한·베·영 설명을 채워 드립니다. 내용을 확인하고 고친 뒤 저장하세요.",
+    "placeholder": {
+      "JOB": "예: 경기 화성 자동차 부품 생산직 2명, E-7-4, 월 280만원, 기숙사 제공, TOPIK 2급 이상, 경력 1년…",
+      "AGENCY_SERVICE": "예: 하노이·호치민 지점, 어학연수·학부 진학 상담, 비자 서류 대행, 수수료 1,500만 동…",
+      "UNIV_PROGRAM": "예: 2027년 3월 학기 한국어 어학연수 40주, 등록금 학기당 160만원, 기숙사…"
+    },
+    "notice": "메모 내용이 AI(Claude)로 보내집니다. 개인정보는 넣지 마세요.",
+    "working": "작성 중…",
+    "fill": "AI로 채우기",
+    "errors": {
+      "forbidden": "기관 인증 후 쓸 수 있습니다.",
+      "unavailable": "AI가 아직 설정되지 않았습니다.",
+      "unsupported": "이 기관 유형은 공고를 쓸 수 없습니다.",
+      "tooShort": "내용을 조금 더 적어 주세요 (20자 이상).",
+      "refused": "이 내용으로는 작성할 수 없습니다.",
+      "error": "작성하지 못했습니다. 잠시 후 다시 시도해 주세요."
+    },
+    "filled": "항목을 채웠습니다. 확인하고 고친 뒤 저장하세요.",
+    "warnings": "확인이 필요한 내용"
+  },
+  "stats": {
+    "title": "운영 통계",
+    "subtitle": "가입·지원·매칭·AI 사용 현황 (집계값)",
+    "periods": {
+      "7": "최근 7일",
+      "30": "최근 30일",
+      "90": "최근 90일",
+      "all": "전체"
+    },
+    "newUsers": "신규 가입",
+    "newCandidates": "후보자 프로필",
+    "applications": "지원",
+    "viaAgency": "유학원 대행",
+    "consultations": "유학원 상담",
+    "recToApply": "추천 → 지원 전환",
+    "funnel": "지원 퍼널",
+    "matching": "매칭·AI",
+    "matches": "추천 수",
+    "aiShare": "AI 재순위 비율",
+    "feedbackUp": "추천 만족도",
+    "guardDrop": "Guard 제거율",
+    "chats": "AI 상담 대화",
+    "escalated": "담당자 연결",
+    "messages": "메시지",
+    "notifications": "알림",
+    "emailed": "메일",
+    "aiRuns": "AI 실행 상태",
+    "success": "성공률",
+    "tokens": "토큰",
+    "kind": "종류",
+    "orgPerformance": "기관별 성과 (지원 수 상위 10)",
+    "org": "기관",
+    "responseRate": "응답률",
+    "acceptRate": "합격률",
+    "orgs": "기관",
+    "verifiedOfAll": "인증 완료 / 전체"
   }
 }

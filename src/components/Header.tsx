@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getMyOrg } from "@/lib/auth/org";
+import { db } from "@/lib/db";
 import { logout } from "@/app/actions/auth";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Icon, Logo, btn } from "./ui";
@@ -24,9 +26,10 @@ export function HeaderShell({ lang, children }: { lang: Locale; children?: React
   );
 }
 
-function NavLink({ href, children }: { href: string; children: ReactNode }) {
+/** wide: 화면이 넓을 때(xl)만 보이는 보조 메뉴 */
+function NavLink({ href, children, wide = false }: { href: string; children: ReactNode; wide?: boolean }) {
   return (
-    <Link href={href} className={`${btn.base} ${btn.ghost} ${btn.md} max-lg:hidden`}>
+    <Link href={href} className={`${btn.base} ${btn.ghost} ${btn.md} ${wide ? "max-xl:hidden" : "max-lg:hidden"}`}>
       {children}
     </Link>
   );
@@ -36,6 +39,9 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
   const user = await getCurrentUser();
   const t = dict.common;
   const n = dict.nav;
+  const [org, unread] = user
+    ? await Promise.all([user.role === "ORG_MEMBER" ? getMyOrg(user.id) : null, db.notification.count({ where: { userId: user.id, readAt: null } })])
+    : [null, 0];
 
   return (
     <HeaderShell lang={lang}>
@@ -47,16 +53,43 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
         <>
           <NavLink href={`/${lang}/org/opportunities`}>{n.orgOpportunities}</NavLink>
           <NavLink href={`/${lang}/org/applications`}>{n.orgApplications}</NavLink>
+          {org?.type === "STUDY_AGENCY" && <NavLink href={`/${lang}/org/students`}>{n.students}</NavLink>}
+          {(org?.type === "STUDY_AGENCY" || org?.type === "UNIVERSITY") && (
+            <NavLink href={`/${lang}/org/partners`} wide>
+              {n.partners}
+            </NavLink>
+          )}
+          <NavLink href={`/${lang}/org/assistant`} wide>
+            {n.assistant}
+          </NavLink>
         </>
+      )}
+      {user && user.role !== "ADMIN" && (
+        <NavLink href={`/${lang}/messages`} wide>
+          {n.messages}
+        </NavLink>
       )}
       <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
       {user ? (
         <>
           {user.role === "ADMIN" && (
-            <Link href={`/${lang}/admin/orgs`} className={`${btn.base} ${btn.ghost} ${btn.md} max-sm:hidden`}>
-              {t.admin}
-            </Link>
+            <>
+              <Link href={`/${lang}/admin/orgs`} className={`${btn.base} ${btn.ghost} ${btn.md} max-sm:hidden`}>
+                {t.admin}
+              </Link>
+              <Link href={`/${lang}/admin/stats`} className={`${btn.base} ${btn.ghost} ${btn.md} max-md:hidden`}>
+                {n.stats}
+              </Link>
+            </>
           )}
+          <Link href={`/${lang}/notifications`} aria-label={n.notifications} title={n.notifications} className={`${btn.base} ${btn.ghost} relative size-9 p-0`}>
+            <Icon name="bell" className="size-5" />
+            {unread > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] leading-4 font-bold text-white">
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
+          </Link>
           <Link href={`/${lang}/dashboard`} className={`${btn.base} ${btn.ghost} ${btn.md}`}>
             <span className="grid size-6 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
               {user.name.slice(0, 1).toUpperCase()}

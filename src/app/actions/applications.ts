@@ -10,6 +10,7 @@ import { getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
 import { evaluate, getOpportunity, needsVisa } from "@/lib/opportunities";
 import { isOneOf, OPP_TYPES } from "@/lib/domain/catalog";
 import { canTransitionApplication, canTransitionEngagement, type Actor } from "@/lib/domain/workflow";
+import { notify, orgMemberIds } from "@/lib/notify";
 
 export type ApplyState = { error?: "forbidden" | "invalid" | "consent" | "ineligible" | "duplicate"; done?: boolean } | undefined;
 
@@ -66,6 +67,8 @@ export async function applyToOpportunity(_prev: ApplyState, formData: FormData):
     throw e;
   }
 
+  const title = opp.data.title;
+  await notify(await orgMemberIds(orgId), opp.type === "AGENCY_SERVICE" ? "ENG_NEW" : "APP_NEW", { title }, "/org/applications");
   refresh();
   return { done: true };
 }
@@ -78,13 +81,20 @@ export async function transitionApplication(formData: FormData) {
   const to = String(formData.get("to") ?? "");
   const note = String(formData.get("note") ?? "").trim().slice(0, 500) || null;
 
-  const app = await db.application.findUnique({ where: { id }, include: { candidate: { select: { userId: true } } } });
+  const app = await db.application.findUnique({ where: { id }, include: { candidate: { select: { userId: true } }, offer: true } });
   if (!app) return;
 
   let actor: Actor | null = null;
   if (user.role === "CANDIDATE" && app.candidate.userId === user.id) actor = "CANDIDATE";
-  if (user.role === "ORG_MEMBER" && (await getMyOrg(user.id))?.id === app.orgId) actor = "ORG";
+  if (user.role === "ORG_MEMBER") {
+    const myOrgId = (await getMyOrg(user.id))?.id;
+    if (myOrgId === app.orgId) actor = "ORG";
+    else if (myOrgId && myOrgId === app.submittedByAgencyId) actor = "AGENCY";
+  }
   if (!actor) return;
+  // 학생 확인(대행 지원)·조건부 제안 수락은 전용 액션으로만 한다
+  if (app.status === "PENDING_STUDENT" && to === "SUBMITTED") return;
+  if (to === "ACCEPTED" && app.offer && app.offer.status !== "MET") return;
 
   const opp = await getOpportunity(app.oppType, app.oppId, false);
   const visa = opp ? needsVisa(opp) : app.oppType === "UNIV_PROGRAM";
@@ -94,6 +104,20 @@ export async function transitionApplication(formData: FormData) {
   const updated = await db.application.updateMany({ where: { id, status: app.status }, data: { status: to } });
   if (updated.count === 0) return;
   await db.applicationEvent.create({ data: { applicationId: id, from: app.status, to, actorId: user.id, note } });
+  // 지원이 끝나면 열린 조건부 제안도 닫는다
+  if (app.offer && ["OPEN", "ACCEPTED"].includes(app.offer.status) && ["REJECTED", "WITHDRAWN"].includes(to)) {
+    await db.conditionalOffer.update({ where: { id: app.offer.id }, data: { status: to === "REJECTED" ? "WITHDRAWN" : "DECLINED" } });
+  }
+
+  const title = opp?.data.title;
+  if (actor === "CANDIDATE") {
+    await notify(await orgMemberIds(app.orgId), "APP_STATUS", { title, status: to }, "/org/applications");
+  } else {
+    await notify([app.candidate.userId], "APP_STATUS", { title, status: to }, "/my/applications");
+  }
+  if (app.submittedByAgencyId && actor !== "AGENCY") {
+    await notify(await orgMemberIds(app.submittedByAgencyId), "APP_STATUS", { title, status: to }, "/org/students");
+  }
   refresh();
 }
 
@@ -104,7 +128,7 @@ export async function transitionEngagement(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const to = String(formData.get("to") ?? "");
 
-  const eng = await db.agencyEngagement.findUnique({ where: { id }, include: { candidate: { select: { userId: true } } } });
+  const eng = await db.agencyEngagement.findUnique({ where: { id }, include: { candidate: { select: { userId: true } }, service: { select: { title: true } } } });
   if (!eng) return;
 
   let actor: Actor | null = null;
@@ -120,5 +144,8 @@ export async function transitionEngagement(formData: FormData) {
   await db.auditLog.create({
     data: { actorId: user.id, action: `ENGAGEMENT_${to}`, target: `AgencyEngagement:${id}`, meta: { from: eng.status } },
   });
+  const params = { title: eng.service.title, status: to };
+  if (actor === "ORG") await notify([eng.candidate.userId], "ENG_STATUS", params, "/my/applications");
+  else await notify(await orgMemberIds(eng.agencyOrgId), "ENG_STATUS", params, "/org/applications");
   refresh();
 }

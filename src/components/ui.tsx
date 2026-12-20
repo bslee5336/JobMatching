@@ -57,7 +57,13 @@ type IconName =
   | "thumbUp"
   | "thumbDown"
   | "refresh"
-  | "send";
+  | "send"
+  | "bell"
+  | "mail"
+  | "handshake"
+  | "translate"
+  | "chart"
+  | "inbox";
 
 const paths: Record<IconName, ReactNode> = {
   briefcase: (
@@ -131,6 +137,17 @@ const paths: Record<IconName, ReactNode> = {
   thumbDown: <path d="M7 13V4H4v9h3Zm0 0 4 7a2 2 0 0 0 2.5-2.2L13 14h5.5a2 2 0 0 0 2-2.4l-1.3-6A2 2 0 0 0 17.2 4H7" />,
   refresh: <path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4m-4 5a8 8 0 0 0 14.6 4.5M20 20v-4h-4" />,
   send: <path d="M4 12 20 4l-6 16-3-7-7-1Z" />,
+  bell: <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9ZM10 20a2.2 2.2 0 0 0 4 0" />,
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+    </>
+  ),
+  handshake: <path d="m11 17 2 2a1.5 1.5 0 0 0 2-2l-1-1m-3 1-2.5-2.5M11 17l-3-3m6 2 1 1a1.5 1.5 0 0 0 2-2l-4.5-4.5L10 13a1.6 1.6 0 0 1-2.3-2.3L11.5 7l1.2-.6a3 3 0 0 1 2.6 0L17 7h4v8h-2.5M3 7h4l1-.5M3 7v8h2l3 3" />,
+  translate: <path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 6 6 7.5M11 5c-.5 3-2.5 6-6.5 8M13 21l4-9 4 9M14.5 18h5" />,
+  chart: <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />,
+  inbox: <path d="M3 13h5l1.5 2.5h5L16 13h5M5.5 5h13L21 13v6H3v-6l2.5-8Z" />,
 };
 
 export function Icon({ name, className = "size-5", ...rest }: { name: IconName } & SVGProps<SVGSVGElement>) {

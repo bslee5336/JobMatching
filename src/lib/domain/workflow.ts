@@ -1,9 +1,11 @@
 // 지원(Application)과 유학원 상담(AgencyEngagement) 상태 전이 규칙 — 순수 함수.
 // 설계: docs/02-functional-spec.md §9, §10
 
-export type Actor = "CANDIDATE" | "ORG";
+/** CANDIDATE: 후보자 본인, ORG: 기회를 소유한 기관, AGENCY: 대행 지원한 유학원 (F5) */
+export type Actor = "CANDIDATE" | "ORG" | "AGENCY";
 
 export const APPLICATION_STATUSES = [
+  "PENDING_STUDENT", // F5: 유학원이 대행 작성, 학생 확인 전 (대학에는 보이지 않음)
   "SUBMITTED",
   "SCREENING",
   "INTERVIEW",
@@ -26,6 +28,13 @@ const OPEN_STAGES: ApplicationStatus[] = ["SUBMITTED", "SCREENING", "INTERVIEW",
  */
 export function nextApplicationStatuses(status: string, actor: Actor, needsVisa: boolean): ApplicationStatus[] {
   const s = status as ApplicationStatus;
+  if (s === "PENDING_STUDENT") {
+    // 학생 확인 없이는 SUBMITTED로 갈 수 없다 (docs/02 §9)
+    if (actor === "CANDIDATE") return ["SUBMITTED", "WITHDRAWN"];
+    if (actor === "AGENCY") return ["WITHDRAWN"];
+    return [];
+  }
+  if (actor === "AGENCY") return [];
   if (actor === "CANDIDATE") {
     if (s === "OFFERED") return ["ACCEPTED", "WITHDRAWN"];
     if (OPEN_STAGES.includes(s)) return ["WITHDRAWN"];
@@ -57,6 +66,9 @@ export const APPLICATION_PIPELINE = (needsVisa: boolean): ApplicationStatus[] =>
   needsVisa
     ? ["SUBMITTED", "SCREENING", "INTERVIEW", "OFFERED", "ACCEPTED", "VISA_PROCESSING", "COMPLETED"]
     : ["SUBMITTED", "SCREENING", "INTERVIEW", "OFFERED", "ACCEPTED", "COMPLETED"];
+
+/** 대학이 보는 지원인지 (학생 확인 전 대행 초안은 숨긴다) */
+export const visibleToOrg = (s: string) => s !== "PENDING_STUDENT";
 
 export const isTerminal = (s: string) => ["COMPLETED", "REJECTED", "WITHDRAWN", "VISA_DENIED"].includes(s);
 
@@ -100,3 +112,57 @@ export function canTransitionEngagement(from: string, to: string, actor: Actor) 
 }
 
 export const ENGAGEMENT_PIPELINE: EngagementStatus[] = ["REQUESTED", "ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS", "COMPLETED"];
+
+// ───────── 조건부 입학 제안 (UN-05) ─────────
+
+export type OfferConditions = { minTopik?: number | null; minIelts?: number | null };
+
+/** 제안 조건을 지금 후보자 성적이 충족하는지. 조건이 없으면 true. TOPIK·IELTS가 둘 다 있으면 하나만 충족해도 된다. */
+export function offerConditionMet(o: OfferConditions, c: { topikLevel?: number | null; ieltsScore?: number | null }) {
+  const needTopik = (o.minTopik ?? 0) > 0;
+  const needIelts = (o.minIelts ?? 0) > 0;
+  if (!needTopik && !needIelts) return true;
+  const topik = needTopik && (c.topikLevel ?? 0) >= (o.minTopik as number);
+  const ielts = needIelts && (c.ieltsScore ?? 0) >= (o.minIelts as number);
+  return topik || ielts;
+}
+
+/** 대학이 조건부 제안을 낼 수 있는 지원 단계 */
+export const OFFERABLE_STAGES = ["SUBMITTED", "SCREENING", "INTERVIEW"];
+
+/**
+ * 조건부 제안 상태 전이.
+ * 학생: OPEN → ACCEPTED | DECLINED. 대학: OPEN|ACCEPTED → WITHDRAWN, ACCEPTED → MET(조건 충족 확인).
+ */
+export function nextOfferStatuses(status: string, actor: "CANDIDATE" | "ORG"): string[] {
+  if (actor === "CANDIDATE") return status === "OPEN" ? ["ACCEPTED", "DECLINED"] : [];
+  if (status === "OPEN") return ["WITHDRAWN"];
+  if (status === "ACCEPTED") return ["MET", "WITHDRAWN"];
+  return [];
+}
+
+// ───────── 유학원–대학 제휴 (SA-06, UN-04) ─────────
+
+export type PartnerSide = "AGENCY" | "UNIVERSITY";
+
+/** 유학원이 요청하고 대학이 승인한다. 어느 쪽이든 활성 제휴를 끝낼 수 있다. */
+export function nextPartnershipStatuses(status: string, side: PartnerSide): string[] {
+  if (side === "AGENCY") {
+    if (status === "REQUESTED" || status === "ACTIVE") return ["ENDED"];
+    if (status === "DECLINED" || status === "ENDED") return ["REQUESTED"];
+    return [];
+  }
+  if (status === "REQUESTED") return ["ACTIVE", "DECLINED"];
+  if (status === "ACTIVE") return ["ENDED"];
+  return [];
+}
+
+// ───────── 메시지 (C-06) ─────────
+
+/** 기관이 지원을 검토 단계로 올린 뒤(상호 관심)에만 1:1 메시지를 연다 */
+const MESSAGE_APP = ["SCREENING", "INTERVIEW", "OFFERED", "ACCEPTED", "VISA_PROCESSING", "COMPLETED"];
+const MESSAGE_ENG = ["ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS", "COMPLETED"];
+export const canMessage = (kind: "app" | "eng", status: string) => (kind === "app" ? MESSAGE_APP : MESSAGE_ENG).includes(status);
+
+/** 유학원이 대행 지원·위임을 받을 수 있는 상담 단계 */
+export const DELEGABLE_ENG = ["ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS"];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canTransitionApplication, canTransitionEngagement, nextApplicationStatuses } from "./workflow";
+import { canMessage, canTransitionApplication, canTransitionEngagement, nextApplicationStatuses, nextOfferStatuses, nextPartnershipStatuses, offerConditionMet, visibleToOrg } from "./workflow";
 import { profileCompleteness } from "./completeness";
 
 describe("지원 상태 전이", () => {
@@ -63,5 +63,39 @@ describe("프로필 완성도", () => {
   it("유학 목표인데 유학 희망 조건이 없으면 preference 누락", () => {
     const r = profileCompleteness({ ...empty, goals: ["STUDY_DEGREE"], hasJobPreference: true });
     expect(r.missing).toContain("preference");
+  });
+});
+
+describe("Phase 3 workflow", () => {
+  it("proxy application needs the student's confirmation", () => {
+    expect(nextApplicationStatuses("PENDING_STUDENT", "CANDIDATE", true)).toEqual(["SUBMITTED", "WITHDRAWN"]);
+    expect(nextApplicationStatuses("PENDING_STUDENT", "AGENCY", true)).toEqual(["WITHDRAWN"]);
+    expect(nextApplicationStatuses("PENDING_STUDENT", "ORG", true)).toEqual([]);
+    expect(nextApplicationStatuses("SUBMITTED", "AGENCY", true)).toEqual([]);
+    expect(visibleToOrg("PENDING_STUDENT")).toBe(false);
+  });
+  it("conditional offer conditions: TOPIK or IELTS", () => {
+    expect(offerConditionMet({ minTopik: 4 }, { topikLevel: 3 })).toBe(false);
+    expect(offerConditionMet({ minTopik: 4 }, { topikLevel: 4 })).toBe(true);
+    expect(offerConditionMet({ minTopik: 4, minIelts: 6 }, { topikLevel: 2, ieltsScore: 6.5 })).toBe(true);
+    expect(offerConditionMet({}, {})).toBe(true);
+  });
+  it("offer transitions by side", () => {
+    expect(nextOfferStatuses("OPEN", "CANDIDATE")).toEqual(["ACCEPTED", "DECLINED"]);
+    expect(nextOfferStatuses("ACCEPTED", "CANDIDATE")).toEqual([]);
+    expect(nextOfferStatuses("ACCEPTED", "ORG")).toEqual(["MET", "WITHDRAWN"]);
+    expect(nextOfferStatuses("OPEN", "ORG")).toEqual(["WITHDRAWN"]);
+  });
+  it("partnership: agency requests, university approves", () => {
+    expect(nextPartnershipStatuses("REQUESTED", "UNIVERSITY")).toEqual(["ACTIVE", "DECLINED"]);
+    expect(nextPartnershipStatuses("REQUESTED", "AGENCY")).toEqual(["ENDED"]);
+    expect(nextPartnershipStatuses("DECLINED", "AGENCY")).toEqual(["REQUESTED"]);
+    expect(nextPartnershipStatuses("DECLINED", "UNIVERSITY")).toEqual([]);
+  });
+  it("messages open only after mutual interest", () => {
+    expect(canMessage("app", "SUBMITTED")).toBe(false);
+    expect(canMessage("app", "SCREENING")).toBe(true);
+    expect(canMessage("eng", "REQUESTED")).toBe(false);
+    expect(canMessage("eng", "ACCEPTED")).toBe(true);
   });
 });

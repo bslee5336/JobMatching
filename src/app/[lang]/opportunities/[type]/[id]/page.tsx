@@ -120,6 +120,13 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
   }
 
   const descLang = opp.data.descLang;
+  // 설명 번역(C-04): 보는 사람 언어 번역이 있으면 그것을 먼저, 원문은 펼쳐 보기
+  const translated = descLang !== lang ? ((opp.data.translations ?? {}) as Record<string, string>)[lang] : undefined;
+  // 유학원 서비스: 제휴(ACTIVE) 대학
+  const partnerUnivs =
+    type === "AGENCY_SERVICE"
+      ? await db.agencyPartnership.findMany({ where: { agencyOrgId: org.id, status: "ACTIVE", university: { verifyStatus: "VERIFIED" } }, include: { university: { select: { nameKo: true, nameVi: true, nameEn: true } } } })
+      : [];
 
   return (
     <div className="space-y-6">
@@ -160,12 +167,39 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
                 <h2 className="font-semibold">{t.details}</h2>
                 <span className="text-xs text-slate-500">
                   {t.origLang}: {dict.enums.locale[descLang]}
-                  {descLang !== lang && ` · ${t.aiTranslateSoon}`}
+                  {translated ? ` · ${t.aiTranslated}` : descLang !== lang && ` · ${t.aiTranslateSoon}`}
                 </span>
               </div>
-              <p className="mt-4 text-sm leading-7 whitespace-pre-line text-slate-700" lang={descLang}>
-                {opp.data.description}
-              </p>
+              {translated ? (
+                <>
+                  <p className="mt-4 text-sm leading-7 whitespace-pre-line text-slate-700" lang={lang}>
+                    {translated}
+                  </p>
+                  <details className="mt-4 rounded-xl bg-slate-50 p-3 text-sm">
+                    <summary className="cursor-pointer text-xs font-medium text-slate-500">{t.showOriginal}</summary>
+                    <p className="mt-2 leading-7 whitespace-pre-line text-slate-700" lang={descLang}>
+                      {opp.data.description}
+                    </p>
+                  </details>
+                </>
+              ) : (
+                <p className="mt-4 text-sm leading-7 whitespace-pre-line text-slate-700" lang={descLang}>
+                  {opp.data.description}
+                </p>
+              )}
+            </Card>
+          )}
+
+          {partnerUnivs.length > 0 && (
+            <Card className="p-6">
+              <h2 className="font-semibold">{t.partnerUniversities}</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {partnerUnivs.map((p) => (
+                  <Pill key={p.id} tone="brand">
+                    {orgName(p.university, lang)}
+                  </Pill>
+                ))}
+              </div>
             </Card>
           )}
         </div>

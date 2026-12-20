@@ -68,6 +68,9 @@ model User {
   auditLogs    AuditLog[]         @relation("AuditActor")
   reviewedOrgs Organization[]     @relation("OrgReviewer")
   chats        ChatConversation[]
+  emailNotify   Boolean        @default(true)
+  notifications Notification[]
+  messages      Message[]
 }
 
 model Session {
@@ -208,6 +211,7 @@ model JobPosting {
   region              String
   description         String
   descLang            Locale
+  translations        Json         @default("{}") // { ko?, vi?, en? } 설명 번역 (원문은 description)
   status              String       @default("DRAFT") // DRAFT | REVIEW | OPEN | CLOSED
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
@@ -227,6 +231,7 @@ model AgencyService {
   online       Boolean            @default(true)
   description  String
   descLang     Locale
+  translations Json               @default("{}")
   status       String             @default("DRAFT")
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
@@ -253,6 +258,7 @@ model UniversityProgram {
   acceptsAgencyApplications Boolean      @default(true)
   description               String       @default("")
   descLang                  Locale       @default(ko)
+  translations              Json         @default("{}")
   status                    String       @default("DRAFT")
   createdAt                 DateTime     @default(now())
   updatedAt                 DateTime     @updatedAt
@@ -263,8 +269,11 @@ model AgencyPartnership {
   id              String       @id @default(cuid())
   agencyOrgId     String
   universityOrgId String
-  status          String       @default("REQUESTED") // REQUESTED | ACTIVE | SUSPENDED | ENDED
+  status          String       @default("REQUESTED") // REQUESTED | ACTIVE | DECLINED | ENDED
   since           DateTime?
+  note            String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
   agency          Organization @relation("PartnerAgency", fields: [agencyOrgId], references: [id], onDelete: Cascade)
   university      Organization @relation("PartnerUniversity", fields: [universityOrgId], references: [id], onDelete: Cascade)
 
@@ -285,6 +294,7 @@ model AgencyEngagement {
   candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   agency      Organization     @relation(fields: [agencyOrgId], references: [id], onDelete: Cascade)
   service     AgencyService    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  messages    Message[]
 
   @@unique([candidateId, serviceId])
   @@index([agencyOrgId, status])
@@ -309,6 +319,8 @@ model Application {
   candidate           CandidateProfile   @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   org                 Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
   events              ApplicationEvent[]
+  offer               ConditionalOffer?
+  messages            Message[]
 
   @@unique([candidateId, oppType, oppId])
   @@index([orgId, status])
@@ -468,4 +480,56 @@ model KnowledgeArticle {
   updatedAt DateTime @updatedAt
 
   @@unique([slug, locale])
+}
+
+// ───────── Phase 3: 연계·운영 ─────────
+
+/// 대학의 조건부 입학 제안 (UN-05). 지원 1건에 1개. 예: TOPIK 4급 취득 시 입학 + 장학 30%
+model ConditionalOffer {
+  id             String      @id @default(cuid())
+  applicationId  String      @unique
+  minTopik       Int?
+  minIelts       Float?
+  scholarshipPct Int?
+  note           String?
+  deadline       DateTime?
+  /// OPEN(제안) | ACCEPTED(학생 수락, 조건 충족 대기) | MET(조건 충족 확인 → 지원 ACCEPTED) | DECLINED | WITHDRAWN
+  status         String      @default("OPEN")
+  createdById    String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  application    Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+/// 인앱 알림 (이메일은 emailNotify인 사용자에게 같은 내용을 보낸다). 문구는 kind + params로 받는 사람 언어에 맞춰 만든다.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  kind      String
+  params    Json      @default("{}")
+  link      String
+  readAt    DateTime?
+  emailedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+/// 1:1 메시지 (C-06). 지원 또는 유학원 상담 건에 붙는다. 원문은 그대로 두고 번역은 translations에 캐시한다.
+model Message {
+  id            String            @id @default(cuid())
+  applicationId String?
+  engagementId  String?
+  senderId      String
+  body          String
+  translations  Json              @default("{}")
+  createdAt     DateTime          @default(now())
+  sender        User              @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  application   Application?      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  engagement    AgencyEngagement? @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+  @@index([engagementId, createdAt])
 }

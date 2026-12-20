@@ -14,6 +14,10 @@ export function date(d: Date, lang: Locale) {
   return new Intl.DateTimeFormat(tag[lang], { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(d);
 }
 
+export function dateTime(d: Date, lang: Locale) {
+  return new Intl.DateTimeFormat(tag[lang], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(d);
+}
+
 /** <input type="date"> 값 (YYYY-MM-DD) */
 export function dateInput(d: Date | null | undefined) {
   return d ? d.toISOString().slice(0, 10) : "";

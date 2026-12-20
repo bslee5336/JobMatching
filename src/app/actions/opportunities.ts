@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { currentOrgMember } from "@/lib/auth/org";
@@ -19,8 +20,52 @@ import {
   STUDY_LEVELS,
   isOneOf,
 } from "@/lib/domain/catalog";
+import { aiConfigured } from "@/lib/ai/claude";
+import { translateAll, type Lang } from "@/lib/ai/translate";
+import { draftPosting, type PostingValues, type PostingWarning } from "@/lib/ai/posting";
 
 export type OppFormState = { error?: string } | undefined;
+
+/**
+ * 설명 번역(C-04): AI 도우미가 만든 3개 언어 번역을 그대로 쓰되, 사용자가 원문을 고쳤으면 버리고
+ * 저장 후 백그라운드에서 다시 번역한다 (키가 없으면 번역 없이 원문만).
+ */
+function translationsFrom(formData: FormData, description: string, descLang: string) {
+  const tr: Record<string, string> = {};
+  for (const l of ["ko", "vi", "en"]) {
+    const v = String(formData.get(`tr_${l}`) ?? "").trim();
+    if (v) tr[l] = v.slice(0, 6000);
+  }
+  return tr[descLang] === description && Object.keys(tr).length === 3 ? tr : {};
+}
+
+function scheduleTranslation(kind: string, id: string, description: string, descLang: string, current: Record<string, string>) {
+  if (!aiConfigured() || !description || Object.keys(current).length === 3) return;
+  after(async () => {
+    const tr = await translateAll(description, descLang as Lang, `${kind}:${id}`);
+    if (!tr) return;
+    const where = { id, description };
+    if (kind === "JOB") await db.jobPosting.updateMany({ where, data: { translations: tr } });
+    else if (kind === "AGENCY_SERVICE") await db.agencyService.updateMany({ where, data: { translations: tr } });
+    else await db.universityProgram.updateMany({ where, data: { translations: tr } });
+  });
+}
+
+export type DraftState = { error?: string; values?: PostingValues; warnings?: PostingWarning[]; v?: number } | undefined;
+
+/** AI-07 공고 작성 도우미: 자유 텍스트 → 폼 값 + 3개 언어 설명 + 경고. 저장은 하지 않는다. */
+export async function draftPostingAction(_prev: DraftState, formData: FormData): Promise<DraftState> {
+  const me = await currentOrgMember();
+  if (!me || me.org.verifyStatus !== "VERIFIED") return { error: "forbidden" };
+  if (!aiConfigured()) return { error: "unavailable" };
+  const kind = ORG_OPP_TYPE[me.org.type as keyof typeof ORG_OPP_TYPE];
+  if (!kind) return { error: "unsupported" };
+  const notes = String(formData.get("notes") ?? "").trim();
+  if (notes.length < 20) return { error: "tooShort" };
+  const out = await draftPosting(kind, notes, me.org.id);
+  if ("error" in out) return { error: out.error };
+  return { values: out.values, warnings: out.warnings, v: Date.now() };
+}
 
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 const optInt = (max: number) =>
@@ -116,19 +161,23 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
     const visaTypes = d.workCountry === "KR" ? many(formData, "visaTypes", KR_VISA_TYPES) : [];
     if (d.workCountry === "KR" && visaTypes.length === 0) return { error: "visaRequired" };
     if (d.salaryMax !== null && d.salaryMax < d.salaryMin) return { error: "salaryRange" };
-    const data = { ...d, visaTypes, housing: raw.housing === "on" };
+    const translations = translationsFrom(formData, d.description, d.descLang);
+    const data = { ...d, visaTypes, housing: raw.housing === "on", translations };
+    let savedId = id;
     if (id) {
       const r = await db.jobPosting.updateMany({ where: { id, orgId }, data });
       if (r.count === 0) return { error: "forbidden" };
     } else {
-      await db.jobPosting.create({ data: { ...data, orgId, status: "DRAFT" } });
+      savedId = (await db.jobPosting.create({ data: { ...data, orgId, status: "DRAFT" } })).id;
     }
+    scheduleTranslation(kind, savedId!, d.description, d.descLang, translations);
   } else if (kind === "AGENCY_SERVICE") {
     const p = serviceSchema.safeParse(raw);
     if (!p.success) return { error: "invalid" };
     const levels = many(formData, "levels", STUDY_LEVELS);
     const consultLangs = many(formData, "consultLangs", CONSULT_LANGS);
     if (levels.length === 0 || consultLangs.length === 0) return { error: "invalid" };
+    const translations = translationsFrom(formData, p.data.description, p.data.descLang);
     const data = {
       ...p.data,
       levels,
@@ -136,23 +185,29 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
       scope: many(formData, "scope", AGENCY_SCOPES),
       branches: csv(formData.get("branches")),
       online: raw.online === "on",
+      translations,
     };
+    let savedId = id;
     if (id) {
       const r = await db.agencyService.updateMany({ where: { id, orgId }, data });
       if (r.count === 0) return { error: "forbidden" };
     } else {
-      await db.agencyService.create({ data: { ...data, orgId, status: "DRAFT" } });
+      savedId = (await db.agencyService.create({ data: { ...data, orgId, status: "DRAFT" } })).id;
     }
+    scheduleTranslation(kind, savedId!, p.data.description, p.data.descLang, translations);
   } else {
     const p = programSchema.safeParse(raw);
     if (!p.success) return { error: "invalid" };
-    const data = { ...p.data, acceptsAgencyApplications: raw.acceptsAgencyApplications === "on" };
+    const translations = translationsFrom(formData, p.data.description, p.data.descLang);
+    const data = { ...p.data, acceptsAgencyApplications: raw.acceptsAgencyApplications === "on", translations };
+    let savedId = id;
     if (id) {
       const r = await db.universityProgram.updateMany({ where: { id, orgId }, data });
       if (r.count === 0) return { error: "forbidden" };
     } else {
-      await db.universityProgram.create({ data: { ...data, orgId, status: "DRAFT" } });
+      savedId = (await db.universityProgram.create({ data: { ...data, orgId, status: "DRAFT" } })).id;
     }
+    scheduleTranslation(kind, savedId!, p.data.description, p.data.descLang, translations);
   }
 
   redirect(`/${lang}/org/opportunities`);

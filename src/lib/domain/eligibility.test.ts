@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateAgencyService, evaluateJob, evaluateProgram, type CandidateFacts } from "./eligibility";
+import { evaluateAgencyService, evaluateJob, evaluateProgram, evaluateProxy, summarize, type CandidateFacts } from "./eligibility";
 
 const base: CandidateFacts = { locale: "vi" };
 
@@ -136,5 +136,22 @@ describe("VISA_STATUS (existing Korean status required)", () => {
   it("does not apply when a sponsorship visa is also offered", () => {
     const mixed = { ...job, visaTypes: ["E-7-1", "F-2"] };
     expect(evaluateJob({ ...base, currentVisa: null }, mixed).results.some((r) => r.code === "VISA_STATUS")).toBe(false);
+  });
+});
+
+describe("F5 proxy rules", () => {
+  const ok = { acceptsAgencyApplications: true, partnershipActive: true, delegated: true };
+  const empty = summarize([]);
+  it("keeps the base verdict when all proxy conditions hold", () => {
+    expect(evaluateProxy(empty, ok).status).toBe("ELIGIBLE");
+  });
+  it.each([
+    ["acceptsAgencyApplications", "AGENCY_PROXY"],
+    ["partnershipActive", "AGENCY_PARTNERSHIP"],
+    ["delegated", "DELEGATION"],
+  ] as const)("is ineligible without %s", (key, code) => {
+    const v = evaluateProxy(empty, { ...ok, [key]: false });
+    expect(v.status).toBe("INELIGIBLE");
+    expect(v.results.find((r) => r.code === code)?.passed).toBe(false);
   });
 });

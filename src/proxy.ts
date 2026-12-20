@@ -5,7 +5,7 @@ import { defaultLocale, locales } from "@/lib/i18n/config";
 
 const LOCALE_COOKIE = "locale";
 const SESSION_COOKIE = "kb_session";
-const PROTECTED = ["dashboard", "admin", "profile", "my", "org", "matches", "chat"];
+const PROTECTED = ["dashboard", "admin", "profile", "my", "org", "matches", "chat", "notifications", "messages"];
 
 function preferredLocale(request: NextRequest): string {
   const fromCookie = request.cookies.get(LOCALE_COOKIE)?.value;
