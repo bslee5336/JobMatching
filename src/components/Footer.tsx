@@ -24,7 +24,6 @@ export function Footer({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           </div>
 
           <address className="space-y-2 not-italic sm:max-w-sm sm:text-right">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{f.operatedBy}</p>
             <a href={COMPANY.site} target="_blank" rel="noopener noreferrer" className="inline-block" aria-label={f.company}>
               {/* eslint-disable-next-line @next/next/no-img-element -- 작은 정적 SVG 로고 */}
               <img src="/brand/bzcom.svg" alt="BZCOM" width={133} height={32} className="h-7 w-auto" />
