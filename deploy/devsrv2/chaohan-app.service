@@ -1,0 +1,15 @@
+# ~/.config/systemd/user/ 에 복사 → systemctl --user daemon-reload && systemctl --user enable --now chaohan-app
+[Unit]
+Description=chaohan.bzcom.vn (K-Bridge VN, Next.js)
+After=chaohan-db.service
+Requires=chaohan-db.service
+
+[Service]
+WorkingDirectory=%h/apps/chaohan/current/.next/standalone
+EnvironmentFile=%h/apps/chaohan/.env
+ExecStart=%h/.nvm/versions/node/v22.24.0/bin/node server.js
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

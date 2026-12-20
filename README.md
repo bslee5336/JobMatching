@@ -31,7 +31,7 @@ npm run dev                 # http://localhost:3000 → /vi, /ko, /en
 
 AI 기능(추천 재순위·자기소개 구조화·상담 챗봇)은 `.env`에 `ANTHROPIC_API_KEY`를 넣으면 켜집니다. 키는 Claude Console에서 발급하고 직접 `.env`에 넣으세요(저장소·채팅에 올리지 않음). 키가 없으면 규칙 기반 추천만 동작합니다. `npm run eval:matching -- --ai`는 실제 Claude를 호출하므로 요금이 발생합니다.
 
-운영 배포(dev-svr-1 Docker): [deploy/README.md](deploy/README.md)
+운영: https://chaohan.bzcom.vn (devsrv-2, systemd). 재배포 `deploy/devsrv2/deploy.sh`, 절차는 [deploy/README.md](deploy/README.md)
 
 데모 계정 (db:seed:demo): `demo.candidate`, `demo.company.kr`, `demo.company.vn`, `demo.agency`, `demo.university` — 모두 `@example.com`
 

@@ -1,0 +1,10 @@
+# ~/.config/systemd/user/ 에 복사 → systemctl --user daemon-reload && systemctl --user enable --now chaohan-db
+[Unit]
+Description=chaohan.bzcom.vn PostgreSQL (127.0.0.1:54330)
+
+[Service]
+ExecStart=%h/apps/chaohan/pg/bin/postgres -D %h/apps/chaohan/pgdata -p 54330 -c listen_addresses=127.0.0.1 -c unix_socket_directories=%h/apps/chaohan/pg
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
