@@ -23,6 +23,14 @@ export const NOTIFY_KINDS = [
   "MESSAGE_NEW",
   "ORG_VERIFIED",
   "ORG_REJECTED",
+  "INVOICE_ISSUED",
+  "INVOICE_PAID",
+  "INVOICE_REPORTED",
+  "WORKER_CLAIMED",
+  "LABOR_DELEGATED",
+  "DEPLOY_UPDATE",
+  "PATHWAY_NEXT",
+  "GRAD_JOBS",
 ] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 
@@ -35,7 +43,10 @@ export function notificationText(dict: Dictionary, lang: string, kind: string, p
   const t = dict.notif.kinds as Record<string, string>;
   const e = dict.enums;
   const status = params.status
-    ? ((e.appStatus as Record<string, string>)[params.status] ?? (e.engStatus as Record<string, string>)[params.status] ?? params.status)
+    ? ((e.appStatus as Record<string, string>)[params.status] ??
+      (e.engStatus as Record<string, string>)[params.status] ??
+      (e.deployStep as Record<string, string>)[params.status] ??
+      params.status)
     : "";
   const o = params.org;
   const org = o ? ((lang === "vi" && o.vi) || (lang === "en" && o.en) || o.ko) : "";

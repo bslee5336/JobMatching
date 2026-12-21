@@ -8,8 +8,9 @@ import { evaluate, getOpportunity, orgName, type AnyOpportunity } from "@/lib/op
 import { DEFAULT_MIN_EDU, SLUG_OPP, type StudyLevel } from "@/lib/domain/catalog";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
-import { money } from "@/lib/format";
+import { fill, money } from "@/lib/format";
 import { ApplyForm } from "@/components/ApplyForm";
+import { listOpenPathways } from "@/lib/pathways";
 import { EligibilityPanel } from "@/components/EligibilityPanel";
 import { OppFacts } from "@/components/OpportunityCards";
 import { PageSkeleton } from "@/components/PageHeader";
@@ -123,6 +124,9 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
   // 설명 번역(C-04): 보는 사람 언어 번역이 있으면 그것을 먼저, 원문은 펼쳐 보기
   const translated = descLang !== lang ? ((opp.data.translations ?? {}) as Record<string, string>)[lang] : undefined;
   // 유학원 서비스: 제휴(ACTIVE) 대학
+  // 이 과정이 들어 있는 Pathway 패키지 (어학 단계면 패키지로 지원할 수 있다)
+  const pathways = type === "UNIV_PROGRAM" ? await listOpenPathways({ programId: id }) : [];
+  const startable = pathways.filter((pw) => pw.langProgramId === id).map((pw) => ({ id: pw.id, label: pw.title }));
   const partnerUnivs =
     type === "AGENCY_SERVICE"
       ? await db.agencyPartnership.findMany({ where: { agencyOrgId: org.id, status: "ACTIVE", university: { verifyStatus: "VERIFIED" } }, include: { university: { select: { nameKo: true, nameVi: true, nameEn: true } } } })
@@ -190,6 +194,26 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
             </Card>
           )}
 
+          {pathways.length > 0 && (
+            <Card className="space-y-3 p-6">
+              <h2 className="font-semibold">{dict.pathway.included}</h2>
+              <ul className="space-y-2 text-sm">
+                {pathways.map((pw) => (
+                  <li key={pw.id} className="flex flex-wrap items-center gap-2">
+                    <Pill tone="violet">{pw.title}</Pill>
+                    <span className="text-slate-600">
+                      {pw.lang.title} → {pw.degree.title}
+                      {pw.minTopik ? ` (${fill(dict.pathway.condition, { n: pw.minTopik })})` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <Link href={`/${lang}/pathways`} className="text-sm font-medium text-brand-700 hover:underline">
+                {dict.pathway.browseLink} →
+              </Link>
+            </Card>
+          )}
+
           {partnerUnivs.length > 0 && (
             <Card className="p-6">
               <h2 className="font-semibold">{t.partnerUniversities}</h2>
@@ -237,7 +261,7 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
               </div>
             )}
             {profile && !existing && verdict?.status === "INELIGIBLE" && <p className="text-sm text-red-700">{dict.apply.ineligible}</p>}
-            {profile && !existing && verdict && verdict.status !== "INELIGIBLE" && <ApplyForm type={type} id={id} orgName={name} lang={lang} dict={dict} />}
+            {profile && !existing && verdict && verdict.status !== "INELIGIBLE" && <ApplyForm type={type} id={id} orgName={name} lang={lang} dict={dict} pathways={startable} />}
           </Card>
         </aside>
       </div>

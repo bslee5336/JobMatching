@@ -44,8 +44,10 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!token) return null;
   const session = await db.session.findUnique({
     where: { id: hashToken(token) },
-    include: { user: { select: { id: true, name: true, email: true, role: true, locale: true } } },
+    include: { user: { select: { id: true, name: true, email: true, role: true, locale: true, status: true } } },
   });
-  if (!session || session.expiresAt < new Date()) return null;
-  return session.user;
+  // 대리 등록 후 본인 확인 전(PENDING_CLAIM) 계정은 세션이 있어도 쓰지 않는다
+  if (!session || session.expiresAt < new Date() || session.user.status !== "ACTIVE") return null;
+  const { id, name, email, role, locale } = session.user;
+  return { id, name, email, role, locale };
 }

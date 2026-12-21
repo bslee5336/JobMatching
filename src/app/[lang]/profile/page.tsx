@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireCandidate } from "@/lib/auth/org";
 import { completenessOf, getCandidateProfile } from "@/lib/candidate";
-import { removeLanguageScore } from "@/app/actions/profile";
+import { removeLanguageScore, removeVideo } from "@/app/actions/profile";
+import { VideoUpload } from "@/components/VideoUpload";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { date, dateInput } from "@/lib/format";
@@ -73,8 +74,29 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             budgetKrwPerYear: p.studyPreference?.budgetKrwPerYear?.toString() ?? "",
             provableFundsUsd: p.studyPreference?.provableFundsUsd?.toString() ?? "",
             gpa: p.studyPreference?.gpa?.toString() ?? "",
+            krGradUniversity: p.krGradUniversity ?? "",
+            krGradLevel: p.krGradLevel ?? "",
+            krGradDate: p.krGradDate ?? "",
           }}
         />
+
+        <FormSection title={dict.video.title}>
+          <p className="mb-4 text-sm text-slate-600">{dict.video.help}</p>
+          {p.videoFile && (
+            <div className="mb-4 space-y-2">
+              <video controls preload="metadata" src={`/api/video/${p.id}?v=${p.videoUploadedAt?.getTime() ?? 0}`} className="aspect-video w-full rounded-xl bg-slate-900" />
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>
+                  {p.videoUploadedAt ? date(p.videoUploadedAt, lang) : ""} · {Math.round((p.videoSize ?? 0) / 1024 / 102.4) / 10} MB · {dict.video.visibility}
+                </span>
+                <form action={removeVideo}>
+                  <button className="font-medium text-red-600 hover:underline">{t.remove}</button>
+                </form>
+              </div>
+            </div>
+          )}
+          <VideoUpload dict={dict} hasVideo={!!p.videoFile} />
+        </FormSection>
 
         <FormSection title={t.sections.language}>
           {p.languageScores.length === 0 ? (

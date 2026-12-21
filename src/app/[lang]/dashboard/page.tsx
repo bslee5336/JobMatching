@@ -1,13 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
+import { effectivePlan } from "@/lib/domain/billing";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
 import type { CurrentUser } from "@/lib/auth/session";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { StatusBadge } from "@/components/StatusBadge";
-import { completenessOf, getCandidateProfile } from "@/lib/candidate";
+import { completenessOf, getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
+import { listPublicJobs } from "@/lib/opportunities";
+import { evaluateJob } from "@/lib/domain/eligibility";
+import { normalizeVisa } from "@/lib/domain/catalog";
+import { fill } from "@/lib/format";
 import { oppKindOf } from "@/lib/org-opportunities";
 import { Card, Icon, btn, type IconName } from "@/components/ui";
 
@@ -75,6 +80,10 @@ async function CandidateHome({ user, lang, dict }: { user: CurrentUser; lang: Lo
         db.agencyEngagement.count({ where: { candidateId: profile.id } }),
       ])
     : [0, 0];
+  // 국내 대학 졸업(예정)자 또는 D-2·D-10 보유자: 졸업생 취업 연결 (F4/F5 → F1)
+  const facts = profile ? toCandidateFacts(profile, user.locale) : null;
+  const gradPath = !!facts && (facts.krGraduate || ["D-2", "D-10"].includes(normalizeVisa(facts.currentVisa)));
+  const gradJobs = gradPath && facts ? (await listPublicJobs({ grad: true })).filter((j) => evaluateJob(facts, j).status !== "INELIGIBLE").length : 0;
   const steps: { icon: IconName; label: string; href: string; done: boolean }[] = [
     { icon: "user", label: d.goProfile, href: `/${lang}/profile`, done: score >= 80 },
     { icon: "sparkles", label: d.goBrowse, href: `/${lang}/opportunities`, done: apps + engs > 0 },
@@ -82,6 +91,19 @@ async function CandidateHome({ user, lang, dict }: { user: CurrentUser; lang: Lo
   ];
 
   return (
+    <div className="space-y-5">
+    {gradPath && (
+      <Card className="flex flex-wrap items-center justify-between gap-4 border-violet-100 bg-gradient-to-r from-violet-50 to-white p-6">
+        <div className="max-w-xl">
+          <p className="font-semibold text-violet-900">{dict.grad.dashTitle}</p>
+          <p className="mt-1 text-sm text-slate-600">{fill(dict.grad.dashHelp, { n: gradJobs })}</p>
+        </div>
+        <Link href={`/${lang}/opportunities?tab=jobs&visa=grad`} className={`${btn.base} ${btn.primary} ${btn.md}`}>
+          {dict.grad.dashCta}
+          <Icon name="arrow" className="size-4" />
+        </Link>
+      </Card>
+    )}
     <div className="grid gap-5 md:grid-cols-[1fr_1.4fr]">
       <Card className="p-6">
         <h2 className="font-semibold">{t.candidateTitle}</h2>
@@ -116,6 +138,7 @@ async function CandidateHome({ user, lang, dict }: { user: CurrentUser; lang: Lo
         </ol>
       </Card>
     </div>
+    </div>
   );
 }
 
@@ -136,7 +159,7 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <span className="grid size-12 place-items-center rounded-xl bg-slate-100 text-slate-600">
-                  <Icon name={org.type === "UNIVERSITY" ? "graduation" : org.type === "COMPANY" ? "building" : "users"} />
+                  <Icon name={org.type === "UNIVERSITY" ? "graduation" : org.type === "COMPANY" ? "building" : org.type === "LABOR_AGENT" ? "plane" : "users"} />
                 </span>
                 <div>
                   <p className="text-lg font-semibold">{org.nameKo}</p>
@@ -175,6 +198,7 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
               {rejected && `${t.rejectedNote}: ${org.reviewNote ?? "-"}`}
             </p>
             <OrgQuickLinks orgId={org.id} orgType={org.type} lang={lang} dict={dict} />
+            <OrgExtraLinks org={org} lang={lang} dict={dict} />
           </Card>
         );
       })}
@@ -203,9 +227,43 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   );
 }
 
+function QuickLink({ href, label, stat, value, icon }: { href: string; label: string; stat: string; value: ReactNode; icon: IconName }) {
+  return (
+    <Link href={href} className="flex items-center gap-4 rounded-xl border p-4 transition-colors hover:border-brand-200 hover:bg-brand-50/40">
+      <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700">
+        <Icon name={icon} />
+      </span>
+      <span className="flex-1">
+        <span className="block font-medium">{label}</span>
+        <span className="text-xs text-slate-500">
+          {stat} <strong className="text-slate-900">{value}</strong>
+        </span>
+      </span>
+      <Icon name="arrow" className="size-4 text-slate-400" />
+    </Link>
+  );
+}
+
+/** 요금제 카드 + 유형별 추가 메뉴 (송출기관: 근로자, 대학: Pathway) */
+async function OrgExtraLinks({ org, lang, dict }: { org: { id: string; type: string; plan: string; planUntil: Date | null }; lang: Locale; dict: Dictionary }) {
+  const d = dict.dash;
+  const plan = effectivePlan(org);
+  const [workers, pathways] = await Promise.all([
+    org.type === "LABOR_AGENT" ? db.consent.count({ where: { kind: `LABOR_DELEGATION:${org.id}`, revokedAt: null } }) : 0,
+    org.type === "UNIVERSITY" ? db.pathway.count({ where: { orgId: org.id, status: "OPEN" } }) : 0,
+  ]);
+  return (
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      {org.type === "LABOR_AGENT" && <QuickLink href={`/${lang}/org/workers`} label={d.goWorkers} stat={d.workerCount} value={workers} icon="plane" />}
+      {org.type === "UNIVERSITY" && <QuickLink href={`/${lang}/org/pathways`} label={d.goPathways} stat={d.orgOpenCount} value={pathways} icon="graduation" />}
+      <QuickLink href={`/${lang}/org/billing`} label={d.goBilling} stat={d.currentPlan} value={dict.billing.plans[plan].name} icon="chart" />
+    </div>
+  );
+}
+
 async function OrgQuickLinks({ orgId, orgType, lang, dict }: { orgId: string; orgType: string; lang: Locale; dict: Dictionary }) {
   const kind = oppKindOf(orgType);
-  if (!kind) return <p className="mt-4 text-sm text-slate-500">{dict.orgOpp.unsupported}</p>;
+  if (!kind) return null;
   const d = dict.dash;
   const [open, fresh] =
     kind === "AGENCY_SERVICE"

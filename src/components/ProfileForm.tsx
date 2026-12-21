@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { addLanguageScore, saveProfile } from "@/app/actions/profile";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { CURRENCIES, EDU_LEVELS, GOALS, JOB_CATEGORIES, LANGUAGE_TESTS, STUDY_LEVELS } from "@/lib/domain/catalog";
+import { CURRENCIES, EDU_LEVELS, GOALS, JOB_CATEGORIES, KR_GRAD_LEVELS, LANGUAGE_TESTS, STUDY_LEVELS } from "@/lib/domain/catalog";
 import { Alert, ChipGroup, Field, FormSection, Select, optionsOf, textareaCls } from "./form";
 import { btn, inputCls } from "./ui";
 
@@ -28,6 +28,9 @@ export type ProfileFormValues = {
   budgetKrwPerYear: string;
   provableFundsUsd: string;
   gpa: string;
+  krGradUniversity: string;
+  krGradLevel: string;
+  krGradDate: string;
 };
 
 export function ProfileForm({ values, dict }: { values: ProfileFormValues; dict: Dictionary }) {
@@ -122,6 +125,21 @@ export function ProfileForm({ values, dict }: { values: ProfileFormValues; dict:
               <input name="gpa" type="number" min={0} max={4.5} step={0.01} defaultValue={values.gpa} className={inputCls} />
             </Field>
           </div>
+        </div>
+      </FormSection>
+
+      <FormSection title={t.sections.krGrad}>
+        <p className="mb-4 text-sm text-slate-600">{dict.grad.profileHelp}</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label={dict.grad.university}>
+            <input name="krGradUniversity" maxLength={200} defaultValue={values.krGradUniversity} className={inputCls} />
+          </Field>
+          <Field label={dict.grad.level}>
+            <Select name="krGradLevel" options={optionsOf(KR_GRAD_LEVELS, e.edu)} defaultValue={values.krGradLevel} placeholder="—" />
+          </Field>
+          <Field label={dict.grad.date} hint={dict.grad.dateHint}>
+            <input name="krGradDate" type="month" defaultValue={values.krGradDate} className={inputCls} />
+          </Field>
         </div>
       </FormSection>
 

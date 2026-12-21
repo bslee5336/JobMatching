@@ -20,6 +20,8 @@ import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { Pill, statusTone } from "@/components/Pill";
 import { Pipeline } from "@/components/Pipeline";
 import { Card, Icon, btn } from "@/components/ui";
+import { DeploymentTracker } from "@/components/DeploymentTracker";
+import { isKrGraduate } from "@/lib/domain/eligibility";
 
 type SP = Record<string, string | string[] | undefined>;
 
@@ -73,7 +75,19 @@ function ApplicantSummary({ c, dict, showContact, hiddenNote }: { c: Candidate; 
         {c.goals.map((g) => (
           <Pill key={g}>{e.goal[g as keyof typeof e.goal] ?? g}</Pill>
         ))}
+        {isKrGraduate(c.krGradLevel, c.krGradDate) && (
+          <Pill tone="violet">
+            {dict.grad.badge}
+            {c.krGradUniversity ? ` · ${c.krGradUniversity}` : ""}
+          </Pill>
+        )}
       </div>
+      {c.videoFile && (
+        <details className="rounded-xl border border-slate-100 p-2">
+          <summary className="cursor-pointer px-1 text-xs font-medium text-brand-700">{dict.video.watch}</summary>
+          <video controls preload="none" src={`/api/video/${c.id}`} className="mt-2 aspect-video w-full rounded-lg bg-slate-900" />
+        </details>
+      )}
       {c.summary && (
         <p className="leading-relaxed text-slate-700" lang={c.summaryLang ?? undefined}>
           {c.summary}
@@ -169,13 +183,15 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
     // 학생 확인 전 대행 초안(PENDING_STUDENT)은 대학에 보이지 않는다
     where: { orgId: org.id, oppType: kind, status: { not: "PENDING_STUDENT" }, ...(oppFilter ? { oppId: oppFilter } : {}) },
     orderBy: { createdAt: "desc" },
-    include: { candidate: { include: candidateInclude }, offer: true },
+    include: { candidate: { include: candidateInclude }, offer: true, deployment: true, pathway: { select: { title: true } } },
   });
   if (apps.length === 0) return <EmptyState>{t.empty}</EmptyState>;
   const opps = await loadOpportunityMap(apps);
   const l = dict.linkage;
   const agencyIds = [...new Set(apps.map((a) => a.submittedByAgencyId).filter((x): x is string => !!x))];
   const agencies = new Map((await db.organization.findMany({ where: { id: { in: agencyIds } }, select: { id: true, nameKo: true, nameVi: true, nameEn: true } })).map((o) => [o.id, o]));
+  const agentIds = [...new Set(apps.map((a) => a.deployment?.agentOrgId).filter((x): x is string => !!x))];
+  const agents = new Map((await db.organization.findMany({ where: { id: { in: agentIds } }, select: { id: true, nameKo: true, nameVi: true, nameEn: true } })).map((o) => [o.id, orgName(o, lang)]));
 
   return (
     <div className="space-y-4">
@@ -205,8 +221,14 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
                 {a.studentConfirmedAt ? ` · ${l.studentConfirmed} ${date(a.studentConfirmedAt, lang)}` : ""}
               </p>
             )}
+            {a.pathway && (
+              <p className="text-xs text-violet-700">
+                {dict.pathway.label}: {a.pathway.title}
+              </p>
+            )}
             <Pipeline steps={APPLICATION_PIPELINE(visa)} current={a.status} labels={e.appStatus} />
             <ApplicantSummary c={a.candidate} dict={dict} showContact={CONTACT_FROM_APP.includes(a.status)} hiddenNote={t.contactHidden} />
+            {a.deployment && a.deployment.status !== "CANCELLED" && <DeploymentTracker dep={a.deployment} agentName={agents.get(a.deployment.agentOrgId)} dict={dict} lang={lang} />}
             {a.message && <Message label={t.message} text={a.message} />}
             {offer && (
               <div className="space-y-2 rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-sm">

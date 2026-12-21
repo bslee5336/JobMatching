@@ -211,7 +211,10 @@
     "assistant": "AI assistant",
     "messages": "Messages",
     "stats": "Stats",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "workers": "Workers",
+    "pathways": "Pathways",
+    "billing": "Billing"
   },
   "enums": {
     "jobCategory": {
@@ -299,6 +302,16 @@
       "vi": "Vietnamese",
       "ko": "Korean",
       "en": "English"
+    },
+    "deployStep": {
+      "CONTRACT": "Employment contract signed",
+      "TRAINING": "Pre-departure training",
+      "HEALTH_CHECK": "Health check",
+      "VISA_DOCS": "Visa documents",
+      "VISA_ISSUED": "Visa issued",
+      "FLIGHT": "Flight booked",
+      "DEPARTED": "Departed",
+      "STARTED": "Deployment started"
     }
   },
   "form": {
@@ -327,7 +340,8 @@
       "goals": "Goals",
       "job": "Job preferences",
       "study": "Study preferences",
-      "language": "Language scores"
+      "language": "Language scores",
+      "krGrad": "Korean university degree (international students)"
     },
     "fields": {
       "name": "Name",
@@ -463,7 +477,8 @@
       "BRANCH": "Nearby branch: {required}",
       "AGENCY_PROXY": "Program accepts applications through study agencies",
       "AGENCY_PARTNERSHIP": "Agency has an active partnership with the university",
-      "DELEGATION": "Student delegated applications to this agency"
+      "DELEGATION": "Student delegated applications to this agency",
+      "KR_GRADUATE": "Korean university graduate (or graduating): {visa} pathway (experience may be waived if the education requirement is met)"
     }
   },
   "apply": {
@@ -599,7 +614,12 @@
     "orgOpenCount": "Published",
     "orgApplicantCount": "New applicants",
     "goOrgOpp": "Manage listings",
-    "goOrgApps": "Manage applicants"
+    "goOrgApps": "Manage applicants",
+    "goWorkers": "Manage workers",
+    "workerCount": "Delegated",
+    "goPathways": "Pathway packages",
+    "goBilling": "Plan & invoices",
+    "currentPlan": "Current plan"
   },
   "match": {
     "title": "AI matches",
@@ -707,7 +727,8 @@
       "What documents do I need for a D-4 language course visa?",
       "What should I prepare to apply for a job that needs TOPIK 3?"
     ],
-    "goProfile": "Go to profile"
+    "goProfile": "Go to profile",
+    "planRequired": "The AI assistant is available on BASIC or higher."
   },
   "notif": {
     "title": "Notifications",
@@ -740,7 +761,15 @@
       "PARTNER_ENDED": "Partnership with {org} ended",
       "MESSAGE_NEW": "New message: {title}",
       "ORG_VERIFIED": "Your organization is verified. You can now publish listings",
-      "ORG_REJECTED": "Organization verification was rejected. See the reason on your dashboard"
+      "ORG_REJECTED": "Organization verification was rejected. See the reason on your dashboard",
+      "INVOICE_ISSUED": "Invoice {title} was issued",
+      "INVOICE_PAID": "Payment for invoice {title} was confirmed",
+      "INVOICE_REPORTED": "{org} reported a transfer for invoice {title}. Please check",
+      "WORKER_CLAIMED": "{title} opened their account and agreed to the deployment delegation",
+      "LABOR_DELEGATED": "{title} delegated their Korea deployment process to you",
+      "DEPLOY_UPDATE": "Deployment for '{title}': {status} ({org})",
+      "PATHWAY_NEXT": "Enrollment in '{title}' is complete. Check the Pathway conditions for the degree program",
+      "GRAD_JOBS": "Enrolled in '{title}' — also check jobs in Korea after graduation (D-10 · E-7)"
     }
   },
   "messages": {
@@ -901,7 +930,8 @@
       "unsupported": "This organization type can't post listings.",
       "tooShort": "Please write a little more (at least 20 characters).",
       "refused": "This content can't be written up.",
-      "error": "Couldn't write it. Please try again later."
+      "error": "Couldn't write it. Please try again later.",
+      "planRequired": "The AI posting assistant is available on BASIC or higher."
     },
     "filled": "Fields filled. Review, edit, then save.",
     "warnings": "Please check"
@@ -942,5 +972,247 @@
     "acceptRate": "Accept rate",
     "orgs": "Organizations",
     "verifiedOfAll": "verified / all"
+  },
+  "billing": {
+    "title": "Plan & invoices",
+    "subtitle": "Your subscription plan and fee invoices. Pay by bank transfer; the plan is applied once an admin confirms the payment.",
+    "notVerified": "You can request a paid plan once your organization is verified.",
+    "currentPlan": "Current plan",
+    "until": "until {date}",
+    "expired": "Expired on {date}; now on FREE",
+    "usageOpen": "Published",
+    "usageWorkers": "Workers managed",
+    "plans": {
+      "FREE": {
+        "name": "FREE",
+        "desc": "Getting started"
+      },
+      "BASIC": {
+        "name": "BASIC",
+        "desc": "Regular hiring or recruiting"
+      },
+      "PRO": {
+        "name": "PRO",
+        "desc": "High volume with top placement"
+      }
+    },
+    "current": "Current",
+    "free": "Free",
+    "perMonth": "/ month (excl. VAT)",
+    "featOpen": "{n} published at once",
+    "featWorkers": "Manage {n} workers",
+    "featAi": "AI posting assistant · organization AI assistant",
+    "featFeatured": "Top of listings + featured badge",
+    "period": "Billing period",
+    "monthly": "1 month",
+    "yearly": "12 months (2 months free)",
+    "request": "Get invoice",
+    "requested": "Invoice issued. Please transfer as shown below.",
+    "openInvoiceNote": "You have an unpaid subscription invoice, so you can't request another. Pay or cancel it first.",
+    "payTitle": "How to pay",
+    "bankByAdmin": "An admin will email you the bank account details.",
+    "payHelp": "Put the invoice number in the transfer memo. After paying, click 'Report payment' so an admin can confirm it.",
+    "invoices": "Invoices",
+    "noInvoices": "No invoices yet.",
+    "months": "{n} months",
+    "feeInvoice": "Fees",
+    "issued": "Issued",
+    "due": "Due",
+    "status": {
+      "ISSUED": "Awaiting payment",
+      "PAID": "Paid",
+      "VOID": "Cancelled"
+    },
+    "payerNotePh": "Payer name · transfer memo",
+    "reportPaid": "Report payment",
+    "updateReport": "Update report",
+    "reported": "Admin notified",
+    "cancel": "Cancel invoice",
+    "paidOn": "Payment confirmed {date}",
+    "feesTitle": "Success fees",
+    "noCandidateFee": "Candidates (job seekers and students) are never charged any fee.",
+    "feeRule": {
+      "COMPANY": "Per confirmed hire (offer accepted): {pct}% of the minimum monthly salary × 12",
+      "UNIVERSITY": "Per student whose enrollment is confirmed through a direct application: {pct}% of one semester's tuition (agency applications excluded)",
+      "STUDY_AGENCY": "Per consultation contract (CONTRACTED): {amount}"
+    },
+    "feeKind": {
+      "PLACEMENT": "Confirmed hire",
+      "LEAD": "Consultation contract",
+      "RECRUIT": "Confirmed enrollment"
+    },
+    "feesPendingNote": "An admin will bundle these fees into an invoice.",
+    "seePlans": "See plans",
+    "aiLocked": "The AI assistant is available on BASIC or higher.",
+    "openUsage": "{n} / {limit} published (plan limit)",
+    "openLimitReached": "You've reached your publishing limit ({limit}; {n} published). Upgrade or close another listing to publish more.",
+    "featured": "Featured",
+    "errors": {
+      "invalid": "Please check your input.",
+      "forbidden": "Not allowed.",
+      "notVerified": "Your organization must be verified first.",
+      "openInvoice": "You already have an unpaid invoice.",
+      "payerNote": "Please enter the payer name or memo."
+    }
+  },
+  "billingAdmin": {
+    "title": "Billing",
+    "subtitle": "Confirm transfers, invoice unbilled fees, and see paying organizations. No payment gateway — check the bank account directly.",
+    "noInvoices": "No invoices.",
+    "monthsShort": " mo",
+    "payerNote": "Payment report",
+    "confirmPaid": "Confirm payment",
+    "void": "Void",
+    "pendingFees": "Unbilled fees",
+    "noFees": "No unbilled fees.",
+    "issueFeeInvoice": "Issue invoice",
+    "waive": "Waive",
+    "paidOrgs": "Organizations on paid plans",
+    "noPaidOrgs": "No organizations on paid plans."
+  },
+  "labor": {
+    "title": "Workers",
+    "subtitle": "Licensed labor-sending agencies register workers on their behalf and manage the pre-departure process once a job in Korea is confirmed.",
+    "unsupported": "Only labor-sending agencies can use this page.",
+    "notVerified": "Available once your organization is verified (sending license checked).",
+    "registerTitle": "Register a worker",
+    "registerHelp": "A confirmation code goes to the worker's own email. The profile becomes active only after they enter the code and consent themselves; until then employers can't see it.",
+    "usage": "{n} / {limit} workers",
+    "openForm": "Register a new worker",
+    "emailHint": "The worker's own email",
+    "workerLang": "Worker's language",
+    "topik": "TOPIK (unverified)",
+    "confirmConsent": "I explained the registration and the purpose of data processing to the worker, and told them they must consent themselves with the code.",
+    "register": "Register and send code",
+    "registered": "Registered. The confirmation code was sent to the worker.",
+    "pendingTitle": "Awaiting confirmation",
+    "sentOn": "Sent {date}",
+    "expiresOn": "Valid until {date}",
+    "expired": "Code expired",
+    "waitingClaim": "Awaiting",
+    "resend": "Resend code",
+    "cancelRegistration": "Cancel registration",
+    "workersTitle": "Delegated workers",
+    "noWorkers": "No workers have delegated to you yet.",
+    "delegatedOn": "Delegated {date}",
+    "noKrApps": "No applications to jobs in Korea yet.",
+    "startDeployment": "Start deployment process",
+    "deployTitle": "Deployment process",
+    "doStep": "Mark done",
+    "undoStep": "Undo",
+    "deployStatus": {
+      "IN_PROGRESS": "In progress",
+      "DEPARTED": "Departed",
+      "CANCELLED": "Stopped"
+    },
+    "claimTitle": "Open your account",
+    "claimHelp": "A labor-sending agency registered this account for you. Enter the 6-digit code from your email and choose a password. If you don't consent, the account stays closed.",
+    "code": "Confirmation code (6 digits)",
+    "claim": "Consent and open account",
+    "consentLabor": "I agree that this labor-sending agency may see my profile and my applications to jobs in Korea, and handle my pre-departure process (I can withdraw at any time).",
+    "myAgents": "Labor-sending agency",
+    "myAgentsHelp": "If you withdraw, any deployment in progress stops and the agency can no longer see your information.",
+    "revoke": "Withdraw delegation",
+    "needAgentTitle": "Choose a labor-sending agency",
+    "needAgentHelp": "To leave Vietnam for a job in Korea, the process must be handled by a licensed sending agency (Law 69/2020/QH14).",
+    "chooseAgent": "Agency",
+    "delegate": "Delegate",
+    "noAgents": "No verified sending agencies yet.",
+    "waitingAgent": "When {agent} starts the deployment process, progress will appear here.",
+    "mail": {
+      "subject": "Account confirmation code",
+      "body": "{agent} registered you on K-Bridge VN.\n\nConfirmation code: {code}\n\nEnter your email and this code at the address below to open your account (valid for {days} days).\n{url}\n\nIf you didn't ask to be registered, ignore this email. The account will not be opened."
+    },
+    "errors": {
+      "invalid": "Please check your input.",
+      "forbidden": "Not allowed.",
+      "mailRequired": "Email sending isn't configured, so you can't register workers (a code must go to the worker).",
+      "limit": "You've reached your plan's worker limit.",
+      "consent": "Please accept the required items.",
+      "emailTaken": "This email is already registered. The worker can choose your agency under 'My applications'.",
+      "mailFailed": "Registered, but the email couldn't be sent. Click 'Resend code'.",
+      "code": "Email or code is incorrect.",
+      "expired": "The code expired or had too many attempts. Ask the agency to resend it.",
+      "agentFull": "This agency can't take new workers right now."
+    }
+  },
+  "video": {
+    "title": "Video introduction",
+    "help": "Upload a 1–2 minute self-introduction in Korean (MP4 · WebM · MOV, up to 60MB, under 2:30). Only organizations you apply to and the sending agency you delegate to can watch it.",
+    "upload": "Upload video",
+    "replace": "Replace video",
+    "uploading": "Uploading… {pct}%",
+    "visibility": "Visible only to organizations you apply to",
+    "watch": "Watch video introduction",
+    "errors": {
+      "invalid": "Couldn't upload the video. Please try again.",
+      "tooLarge": "File is too large (max 60MB).",
+      "tooLong": "Video is too long (under 2:30).",
+      "format": "Only MP4 · WebM · MOV videos are supported.",
+      "offset": "The upload was interrupted. Please upload again.",
+      "forbidden": "Only candidates can upload."
+    }
+  },
+  "pathway": {
+    "title": "Pathway packages",
+    "subtitle": "From language school to a degree program and a job in Korea after graduation — all in one account.",
+    "publicEmpty": "No packages published yet.",
+    "browseLink": "See language → degree Pathway packages",
+    "orgTitle": "Pathway packages",
+    "orgSubtitle": "Bundle your language institute course with a degree program and a progression condition. Both programs must be published before the package can be.",
+    "unsupported": "Only universities can create Pathways.",
+    "new": "New package",
+    "needPrograms": "Register at least one language course and one degree program first.",
+    "name": "Package name",
+    "namePh": "e.g. 1-year Korean → BBA",
+    "step1": "Step 1 (language course)",
+    "step2": "Step 2 (degree program)",
+    "step3": "Job after graduation",
+    "step3Help": "Once you graduate (or are about to), D-10 (job seeking) and E-7 postings treat you as a Korean degree holder.",
+    "minTopik": "Progression condition",
+    "minTopikHint": "After enrolling in the language course, students who reach this TOPIK level can apply to the degree program (replaces the program's language requirement).",
+    "useDegreeReq": "Use the degree program's requirement",
+    "description": "Description",
+    "create": "Create package",
+    "created": "Package created (draft). Publish it so students can see it.",
+    "empty": "No packages yet.",
+    "applicants": "{n} applications",
+    "condition": "Progression: TOPIK {n}",
+    "needOpen": "Both programs must be published to publish the package.",
+    "included": "Pathways including this program",
+    "applyWith": "Apply with a Pathway package",
+    "applyWithHint": "With a package, you can apply to the degree program after enrolling in the language course.",
+    "noPackage": "This program only, no package",
+    "applyStart": "Apply from step 1",
+    "viewDegree": "View degree program",
+    "label": "Pathway",
+    "nextTitle": "Next step: degree program",
+    "needLangDone": "You can apply to the degree program once your language course enrollment is complete.",
+    "needTopik": "TOPIK level {n} or higher is required (currently {current}). Add your score to your profile.",
+    "applyDegree": "Apply to the degree program",
+    "progressed": "Applied to the degree program.",
+    "errors": {
+      "invalid": "Please check your input.",
+      "forbidden": "Not allowed.",
+      "programs": "Choose your university's language course and degree program.",
+      "consent": "Please consent to sharing your information.",
+      "closed": "The degree program isn't recruiting now.",
+      "topik": "You haven't met the TOPIK progression condition yet.",
+      "notReady": "Your language course enrollment isn't complete yet.",
+      "ineligible": "You don't meet the degree program's required conditions.",
+      "duplicate": "You've already applied to this program."
+    }
+  },
+  "grad": {
+    "filter": "Open to Korean university graduates (D-10 · E-7)",
+    "badge": "Korean university graduate",
+    "profileHelp": "If you graduated from a Korean university or will within 6 months, fill this in. D-10 and E-7 postings will treat you as a Korean degree holder, and employers will see it (self-reported, unverified).",
+    "university": "University",
+    "level": "Degree",
+    "date": "Graduation month",
+    "dateHint": "e.g. 2027-02",
+    "dashTitle": "Jobs for Korean university graduates",
+    "dashHelp": "{n} D-10 · E-7 postings are open to Korean university graduates and D-2/D-10 holders.",
+    "dashCta": "See postings"
   }
 }

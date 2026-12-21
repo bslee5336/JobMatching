@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import type { CandidateFacts } from "@/lib/domain/eligibility";
+import { isKrGraduate, type CandidateFacts } from "@/lib/domain/eligibility";
 import { profileCompleteness } from "@/lib/domain/completeness";
 
 const profileInclude = { jobPreference: true, studyPreference: true, languageScores: { orderBy: { takenAt: "desc" } } } as const;
@@ -27,6 +27,7 @@ export function toCandidateFacts(p: CandidateProfileFull, locale: string): Candi
     workCountries: p.jobPreference?.workCountries ?? [],
     studyLevels: p.studyPreference?.levels ?? [],
     currentVisa: p.jobPreference?.currentVisa ?? null,
+    krGraduate: isKrGraduate(p.krGradLevel, p.krGradDate),
   };
 }
 

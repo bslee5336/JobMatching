@@ -211,7 +211,10 @@
     "assistant": "Trợ lý AI",
     "messages": "Tin nhắn",
     "stats": "Thống kê",
-    "notifications": "Thông báo"
+    "notifications": "Thông báo",
+    "workers": "Người lao động",
+    "pathways": "Pathway",
+    "billing": "Thanh toán"
   },
   "enums": {
     "jobCategory": {
@@ -299,6 +302,16 @@
       "vi": "Tiếng Việt",
       "ko": "Tiếng Hàn",
       "en": "Tiếng Anh"
+    },
+    "deployStep": {
+      "CONTRACT": "Ký hợp đồng lao động",
+      "TRAINING": "Đào tạo trước xuất cảnh",
+      "HEALTH_CHECK": "Khám sức khỏe",
+      "VISA_DOCS": "Chuẩn bị hồ sơ visa",
+      "VISA_ISSUED": "Được cấp visa",
+      "FLIGHT": "Đặt vé máy bay",
+      "DEPARTED": "Đã xuất cảnh",
+      "STARTED": "Bắt đầu thủ tục phái cử"
     }
   },
   "form": {
@@ -327,7 +340,8 @@
       "goals": "Mục tiêu",
       "job": "Mong muốn việc làm",
       "study": "Mong muốn du học",
-      "language": "Chứng chỉ ngoại ngữ"
+      "language": "Chứng chỉ ngoại ngữ",
+      "krGrad": "Tốt nghiệp đại học Hàn Quốc (du học sinh)"
     },
     "fields": {
       "name": "Họ tên",
@@ -463,7 +477,8 @@
       "BRANCH": "Chi nhánh gần bạn: {required}",
       "AGENCY_PROXY": "Chương trình nhận hồ sơ qua trung tâm du học",
       "AGENCY_PARTNERSHIP": "Trung tâm đang liên kết (hiệu lực) với trường",
-      "DELEGATION": "Học viên đã ủy quyền nộp hồ sơ cho trung tâm này"
+      "DELEGATION": "Học viên đã ủy quyền nộp hồ sơ cho trung tâm này",
+      "KR_GRADUATE": "Đã/sắp tốt nghiệp ĐH Hàn Quốc: có lộ trình chuyển {visa} (đạt yêu cầu học vấn có thể được miễn kinh nghiệm)"
     }
   },
   "apply": {
@@ -599,7 +614,12 @@
     "orgOpenCount": "Đang đăng",
     "orgApplicantCount": "Ứng viên mới",
     "goOrgOpp": "Quản lý tin đăng",
-    "goOrgApps": "Quản lý ứng viên"
+    "goOrgApps": "Quản lý ứng viên",
+    "goWorkers": "Quản lý người lao động",
+    "workerCount": "Đã ủy quyền",
+    "goPathways": "Gói Pathway",
+    "goBilling": "Gói dịch vụ · Hóa đơn",
+    "currentPlan": "Gói hiện tại"
   },
   "match": {
     "title": "Gợi ý AI",
@@ -707,7 +727,8 @@
       "Visa du học tiếng D-4 cần những giấy tờ gì?",
       "Muốn ứng tuyển tin yêu cầu TOPIK 3 thì cần chuẩn bị gì?"
     ],
-    "goProfile": "Đến hồ sơ"
+    "goProfile": "Đến hồ sơ",
+    "planRequired": "Trợ lý AI dùng được từ gói BASIC trở lên."
   },
   "notif": {
     "title": "Thông báo",
@@ -740,7 +761,15 @@
       "PARTNER_ENDED": "Liên kết với {org} đã kết thúc",
       "MESSAGE_NEW": "Bạn có tin nhắn mới: {title}",
       "ORG_VERIFIED": "Tổ chức đã được xác minh. Bạn có thể đăng tin",
-      "ORG_REJECTED": "Xác minh tổ chức bị từ chối. Vui lòng xem lý do trên bảng điều khiển"
+      "ORG_REJECTED": "Xác minh tổ chức bị từ chối. Vui lòng xem lý do trên bảng điều khiển",
+      "INVOICE_ISSUED": "Đã phát hành hóa đơn {title}",
+      "INVOICE_PAID": "Đã xác nhận thanh toán hóa đơn {title}",
+      "INVOICE_REPORTED": "{org} báo đã chuyển khoản hóa đơn {title}. Vui lòng kiểm tra",
+      "WORKER_CLAIMED": "{title} đã kích hoạt tài khoản và đồng ý ủy quyền phái cử",
+      "LABOR_DELEGATED": "{title} đã ủy quyền thủ tục phái cử sang Hàn Quốc",
+      "DEPLOY_UPDATE": "Thủ tục phái cử '{title}': {status} ({org})",
+      "PATHWAY_NEXT": "Đã hoàn tất nhập học '{title}'. Hãy xem điều kiện học tiếp lên chương trình bằng cấp trong Pathway",
+      "GRAD_JOBS": "Đã nhập học '{title}' — hãy xem thêm việc làm tại Hàn Quốc sau tốt nghiệp (D-10·E-7)"
     }
   },
   "messages": {
@@ -901,7 +930,8 @@
       "unsupported": "Loại tổ chức này không đăng tin được.",
       "tooShort": "Hãy viết thêm một chút (ít nhất 20 ký tự).",
       "refused": "Không thể viết với nội dung này.",
-      "error": "Chưa viết được. Vui lòng thử lại sau."
+      "error": "Chưa viết được. Vui lòng thử lại sau.",
+      "planRequired": "Trợ lý soạn tin AI dùng được từ gói BASIC trở lên."
     },
     "filled": "Đã điền các mục. Hãy kiểm tra, sửa rồi lưu.",
     "warnings": "Nội dung cần kiểm tra"
@@ -942,5 +972,247 @@
     "acceptRate": "Tỷ lệ đỗ",
     "orgs": "Tổ chức",
     "verifiedOfAll": "Đã xác minh / tổng"
+  },
+  "billing": {
+    "title": "Gói dịch vụ · Hóa đơn",
+    "subtitle": "Xem gói đăng ký và hóa đơn phí. Thanh toán bằng chuyển khoản, quản trị viên xác nhận rồi kích hoạt.",
+    "notVerified": "Sau khi tổ chức được xác minh, bạn có thể đăng ký gói trả phí.",
+    "currentPlan": "Gói hiện tại",
+    "until": "đến {date}",
+    "expired": "Hết hạn ngày {date}, đã chuyển về FREE",
+    "usageOpen": "Đang đăng",
+    "usageWorkers": "Người lao động đang quản lý",
+    "plans": {
+      "FREE": {
+        "name": "FREE",
+        "desc": "Tổ chức mới bắt đầu"
+      },
+      "BASIC": {
+        "name": "BASIC",
+        "desc": "Tuyển dụng, tuyển sinh thường xuyên"
+      },
+      "PRO": {
+        "name": "PRO",
+        "desc": "Đăng nhiều và hiển thị nổi bật"
+      }
+    },
+    "current": "Đang dùng",
+    "free": "Miễn phí",
+    "perMonth": "/ tháng (chưa gồm VAT)",
+    "featOpen": "Đăng cùng lúc {n} tin",
+    "featWorkers": "Quản lý {n} người lao động",
+    "featAi": "Soạn tin bằng AI · trợ lý AI cho tổ chức",
+    "featFeatured": "Hiển thị đầu danh sách + huy hiệu tổ chức đề xuất",
+    "period": "Kỳ thanh toán",
+    "monthly": "1 tháng",
+    "yearly": "12 tháng (giảm 2 tháng)",
+    "request": "Nhận hóa đơn",
+    "requested": "Đã phát hành hóa đơn. Vui lòng chuyển khoản theo hướng dẫn bên dưới.",
+    "openInvoiceNote": "Đang có hóa đơn gói chờ thanh toán nên chưa thể đăng ký mới. Hãy thanh toán hoặc hủy trước.",
+    "payTitle": "Hướng dẫn chuyển khoản",
+    "bankByAdmin": "Quản trị viên sẽ gửi tài khoản nhận tiền qua email.",
+    "payHelp": "Ghi số hóa đơn vào nội dung chuyển khoản. Sau khi chuyển, bấm 'Báo đã chuyển' để quản trị viên kiểm tra.",
+    "invoices": "Hóa đơn",
+    "noInvoices": "Chưa có hóa đơn.",
+    "months": "{n} tháng",
+    "feeInvoice": "Phí dịch vụ",
+    "issued": "Phát hành",
+    "due": "Hạn",
+    "status": {
+      "ISSUED": "Chờ thanh toán",
+      "PAID": "Đã thanh toán",
+      "VOID": "Đã hủy"
+    },
+    "payerNotePh": "Tên người chuyển · nội dung",
+    "reportPaid": "Báo đã chuyển",
+    "updateReport": "Sửa thông báo",
+    "reported": "Đã báo quản trị viên",
+    "cancel": "Hủy hóa đơn",
+    "paidOn": "Xác nhận thanh toán {date}",
+    "feesTitle": "Phí theo kết quả",
+    "noCandidateFee": "Không thu bất kỳ khoản phí nào từ ứng viên (người tìm việc, học viên).",
+    "feeRule": {
+      "COMPANY": "Mỗi lần tuyển dụng thành công (ứng viên nhận việc): {pct}% của lương tối thiểu × 12 tháng",
+      "UNIVERSITY": "Mỗi sinh viên nhập học qua kênh nộp trực tiếp: {pct}% học phí một học kỳ (không tính hồ sơ qua trung tâm)",
+      "STUDY_AGENCY": "Mỗi hợp đồng tư vấn (CONTRACTED): {amount}"
+    },
+    "feeKind": {
+      "PLACEMENT": "Tuyển dụng thành công",
+      "LEAD": "Hợp đồng tư vấn",
+      "RECRUIT": "Nhập học"
+    },
+    "feesPendingNote": "Quản trị viên sẽ gộp các khoản phí trên vào hóa đơn.",
+    "seePlans": "Xem các gói",
+    "aiLocked": "Trợ lý AI dùng được từ gói BASIC trở lên.",
+    "openUsage": "Đang đăng {n} / {limit} (giới hạn gói)",
+    "openLimitReached": "Đã đạt giới hạn đăng ({limit}; đang đăng {n}). Hãy nâng gói hoặc đóng tin khác để đăng thêm.",
+    "featured": "Tổ chức đề xuất",
+    "errors": {
+      "invalid": "Vui lòng kiểm tra thông tin.",
+      "forbidden": "Bạn không có quyền.",
+      "notVerified": "Cần xác minh tổ chức trước khi đăng ký.",
+      "openInvoice": "Đã có hóa đơn chờ thanh toán.",
+      "payerNote": "Vui lòng ghi tên người chuyển hoặc nội dung."
+    }
+  },
+  "billingAdmin": {
+    "title": "Thanh toán",
+    "subtitle": "Xác nhận chuyển khoản, lập hóa đơn phí chưa thu và xem tổ chức trả phí. Không tích hợp cổng thanh toán; kiểm tra tài khoản trực tiếp.",
+    "noInvoices": "Không có hóa đơn.",
+    "monthsShort": " tháng",
+    "payerNote": "Thông báo chuyển khoản",
+    "confirmPaid": "Xác nhận đã nhận",
+    "void": "Hủy",
+    "pendingFees": "Phí chưa lập hóa đơn",
+    "noFees": "Không có phí chưa lập hóa đơn.",
+    "issueFeeInvoice": "Lập hóa đơn",
+    "waive": "Miễn",
+    "paidOrgs": "Tổ chức dùng gói trả phí",
+    "noPaidOrgs": "Chưa có tổ chức trả phí."
+  },
+  "labor": {
+    "title": "Quản lý người lao động",
+    "subtitle": "Đơn vị phái cử được cấp phép đăng ký hộ người lao động và quản lý thủ tục trước xuất cảnh khi đã có việc tại Hàn Quốc.",
+    "unsupported": "Chỉ đơn vị phái cử lao động dùng được trang này.",
+    "notVerified": "Dùng được sau khi tổ chức được xác minh (kiểm tra giấy phép phái cử).",
+    "registerTitle": "Đăng ký hộ người lao động",
+    "registerHelp": "Mã xác nhận sẽ gửi tới email của chính người lao động. Hồ sơ chỉ hoạt động khi họ tự nhập mã và đồng ý; trước đó doanh nghiệp không thấy hồ sơ.",
+    "usage": "{n} / {limit} người",
+    "openForm": "Đăng ký người lao động mới",
+    "emailHint": "Email của chính người lao động",
+    "workerLang": "Ngôn ngữ của người lao động",
+    "topik": "TOPIK (chưa xác minh)",
+    "confirmConsent": "Tôi đã giải thích cho người lao động về việc đăng ký và mục đích xử lý dữ liệu, và cho biết họ phải tự đồng ý bằng mã.",
+    "register": "Đăng ký và gửi mã",
+    "registered": "Đã đăng ký. Mã xác nhận đã được gửi cho người lao động.",
+    "pendingTitle": "Chờ xác nhận",
+    "sentOn": "Gửi {date}",
+    "expiresOn": "Hiệu lực đến {date}",
+    "expired": "Mã đã hết hạn",
+    "waitingClaim": "Chờ xác nhận",
+    "resend": "Gửi lại mã",
+    "cancelRegistration": "Hủy đăng ký",
+    "workersTitle": "Người lao động đã ủy quyền",
+    "noWorkers": "Chưa có người lao động ủy quyền.",
+    "delegatedOn": "Ủy quyền {date}",
+    "noKrApps": "Chưa ứng tuyển việc làm tại Hàn Quốc.",
+    "startDeployment": "Bắt đầu thủ tục phái cử",
+    "deployTitle": "Thủ tục phái cử",
+    "doStep": "Đánh dấu hoàn thành",
+    "undoStep": "Bỏ đánh dấu",
+    "deployStatus": {
+      "IN_PROGRESS": "Đang thực hiện",
+      "DEPARTED": "Đã xuất cảnh",
+      "CANCELLED": "Đã dừng"
+    },
+    "claimTitle": "Kích hoạt tài khoản",
+    "claimHelp": "Tài khoản do đơn vị phái cử đăng ký. Nhập mã 6 số nhận qua email và đặt mật khẩu. Nếu không đồng ý, tài khoản sẽ không được mở.",
+    "code": "Mã xác nhận (6 số)",
+    "claim": "Đồng ý và kích hoạt",
+    "consentLabor": "Tôi đồng ý để đơn vị phái cử này xem hồ sơ và tình trạng ứng tuyển việc làm tại Hàn Quốc của tôi và thực hiện thủ tục trước xuất cảnh (có thể rút lại bất cứ lúc nào).",
+    "myAgents": "Đơn vị phái cử",
+    "myAgentsHelp": "Khi rút ủy quyền, thủ tục đang làm sẽ dừng và đơn vị không xem được thông tin của bạn nữa.",
+    "revoke": "Rút ủy quyền",
+    "needAgentTitle": "Chọn đơn vị phái cử",
+    "needAgentHelp": "Để sang Hàn Quốc làm việc từ Việt Nam, thủ tục phải do đơn vị phái cử được cấp phép thực hiện (Luật 69/2020/QH14).",
+    "chooseAgent": "Đơn vị phái cử",
+    "delegate": "Ủy quyền",
+    "noAgents": "Chưa có đơn vị phái cử được xác minh.",
+    "waitingAgent": "Khi {agent} bắt đầu thủ tục phái cử, tiến độ sẽ hiển thị tại đây.",
+    "mail": {
+      "subject": "Mã xác nhận tài khoản",
+      "body": "{agent} đã đăng ký bạn trên K-Bridge VN.\n\nMã xác nhận: {code}\n\nVui lòng nhập email và mã tại địa chỉ dưới đây để kích hoạt tài khoản (hiệu lực {days} ngày).\n{url}\n\nNếu bạn không yêu cầu đăng ký, hãy bỏ qua email này. Tài khoản sẽ không được mở."
+    },
+    "errors": {
+      "invalid": "Vui lòng kiểm tra thông tin.",
+      "forbidden": "Bạn không có quyền.",
+      "mailRequired": "Chưa cấu hình gửi email nên chưa thể đăng ký hộ (cần gửi mã xác nhận cho chính người lao động).",
+      "limit": "Đã đạt giới hạn người lao động của gói.",
+      "consent": "Vui lòng đồng ý các mục bắt buộc.",
+      "emailTaken": "Email đã được đăng ký. Người lao động có thể tự chọn đơn vị phái cử trong 'Hồ sơ của tôi'.",
+      "mailFailed": "Đã đăng ký nhưng chưa gửi được email. Hãy bấm 'Gửi lại mã'.",
+      "code": "Email hoặc mã không đúng.",
+      "expired": "Mã đã hết hạn hoặc nhập sai quá nhiều lần. Hãy đề nghị đơn vị phái cử gửi lại mã.",
+      "agentFull": "Đơn vị này hiện không nhận thêm người lao động."
+    }
+  },
+  "video": {
+    "title": "Video giới thiệu bản thân",
+    "help": "Tải lên video tự giới thiệu bằng tiếng Hàn dài 1–2 phút (MP4·WebM·MOV, tối đa 60MB, dưới 2 phút 30 giây). Chỉ tổ chức bạn ứng tuyển và đơn vị phái cử bạn ủy quyền mới xem được.",
+    "upload": "Tải video lên",
+    "replace": "Thay video khác",
+    "uploading": "Đang tải… {pct}%",
+    "visibility": "Chỉ tổ chức bạn ứng tuyển xem được",
+    "watch": "Xem video giới thiệu",
+    "errors": {
+      "invalid": "Không tải được video. Vui lòng thử lại.",
+      "tooLarge": "Tệp quá lớn (tối đa 60MB).",
+      "tooLong": "Video quá dài (dưới 2 phút 30 giây).",
+      "format": "Chỉ hỗ trợ video MP4·WebM·MOV.",
+      "offset": "Quá trình tải bị gián đoạn. Vui lòng tải lại.",
+      "forbidden": "Chỉ ứng viên được tải lên."
+    }
+  },
+  "pathway": {
+    "title": "Gói Pathway",
+    "subtitle": "Từ nhập học trường tiếng, học tiếp lên chương trình bằng cấp, đến việc làm tại Hàn Quốc sau tốt nghiệp — trên cùng một tài khoản.",
+    "publicEmpty": "Chưa có gói nào được đăng.",
+    "browseLink": "Xem gói Pathway học tiếng → bằng cấp",
+    "orgTitle": "Gói Pathway",
+    "orgSubtitle": "Ghép khóa tiếng Hàn của trường với chương trình bằng cấp kèm điều kiện học tiếp. Cả hai chương trình phải đang đăng thì mới đăng được gói.",
+    "unsupported": "Chỉ trường đại học tạo được Pathway.",
+    "new": "Gói mới",
+    "needPrograms": "Hãy đăng ký trước ít nhất một khóa tiếng và một chương trình bằng cấp.",
+    "name": "Tên gói",
+    "namePh": "VD: 1 năm tiếng Hàn → Cử nhân Quản trị",
+    "step1": "Bước 1 (khóa tiếng)",
+    "step2": "Bước 2 (chương trình bằng cấp)",
+    "step3": "Việc làm sau tốt nghiệp",
+    "step3Help": "Khi đã/sắp tốt nghiệp, bạn được đánh giá là người có bằng Hàn Quốc trong tin tuyển D-10 (tìm việc)·E-7.",
+    "minTopik": "Điều kiện học tiếp",
+    "minTopikHint": "Sau khi nhập học khóa tiếng, đạt cấp TOPIK này là có thể nộp tiếp chương trình bằng cấp (thay cho yêu cầu ngoại ngữ của chương trình).",
+    "useDegreeReq": "Theo yêu cầu của chương trình",
+    "description": "Mô tả",
+    "create": "Tạo gói",
+    "created": "Đã tạo gói (bản nháp). Đăng để học viên thấy.",
+    "empty": "Chưa có gói nào.",
+    "applicants": "{n} hồ sơ",
+    "condition": "Điều kiện học tiếp TOPIK {n}",
+    "needOpen": "Cả hai chương trình phải đang đăng mới đăng được gói.",
+    "included": "Pathway có chương trình này",
+    "applyWith": "Nộp theo gói Pathway",
+    "applyWithHint": "Nộp theo gói thì sau khi nhập học khóa tiếng có thể nộp tiếp chương trình bằng cấp.",
+    "noPackage": "Chỉ chương trình này, không theo gói",
+    "applyStart": "Nộp từ bước 1",
+    "viewDegree": "Xem chương trình bằng cấp",
+    "label": "Pathway",
+    "nextTitle": "Bước tiếp: học lên chương trình bằng cấp",
+    "needLangDone": "Khi hoàn tất nhập học khóa tiếng, bạn có thể nộp chương trình bằng cấp.",
+    "needTopik": "Cần TOPIK cấp {n} trở lên (hiện tại cấp {current}). Hãy thêm điểm vào hồ sơ.",
+    "applyDegree": "Nộp tiếp chương trình bằng cấp",
+    "progressed": "Đã nộp chương trình bằng cấp.",
+    "errors": {
+      "invalid": "Vui lòng kiểm tra thông tin.",
+      "forbidden": "Bạn không có quyền.",
+      "programs": "Hãy chọn khóa tiếng và chương trình bằng cấp của trường.",
+      "consent": "Vui lòng đồng ý chia sẻ thông tin.",
+      "closed": "Chương trình bằng cấp hiện không tuyển sinh.",
+      "topik": "Chưa đạt điều kiện TOPIK để học tiếp.",
+      "notReady": "Chưa hoàn tất nhập học khóa tiếng.",
+      "ineligible": "Chưa đáp ứng điều kiện bắt buộc của chương trình bằng cấp.",
+      "duplicate": "Bạn đã nộp chương trình này."
+    }
+  },
+  "grad": {
+    "filter": "Dành cho người tốt nghiệp ĐH Hàn Quốc (D-10·E-7)",
+    "badge": "Tốt nghiệp ĐH Hàn Quốc",
+    "profileHelp": "Nếu bạn đã tốt nghiệp hoặc sẽ tốt nghiệp ĐH Hàn Quốc trong 6 tháng tới, hãy điền vào. Bạn sẽ được đánh giá là người có bằng Hàn Quốc trong tin D-10·E-7 và doanh nghiệp sẽ thấy thông tin này (tự khai, chưa xác minh).",
+    "university": "Trường đại học",
+    "level": "Bằng cấp",
+    "date": "Tháng/năm tốt nghiệp",
+    "dateHint": "VD: 2027-02",
+    "dashTitle": "Kết nối việc làm cho người tốt nghiệp",
+    "dashHelp": "Có {n} tin D-10·E-7 mà người tốt nghiệp ĐH Hàn Quốc hoặc người có D-2/D-10 có thể ứng tuyển.",
+    "dashCta": "Xem tin tuyển"
   }
 }

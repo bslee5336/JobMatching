@@ -49,10 +49,16 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
       {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/matches`}>{n.matches}</NavLink>}
       {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/chat`}>{n.chat}</NavLink>}
       {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/my/applications`}>{n.myApplications}</NavLink>}
-      {user?.role === "ORG_MEMBER" && (
+      {user?.role === "ORG_MEMBER" && org?.type === "LABOR_AGENT" && <NavLink href={`/${lang}/org/workers`}>{n.workers}</NavLink>}
+      {user?.role === "ORG_MEMBER" && org?.type !== "LABOR_AGENT" && (
         <>
           <NavLink href={`/${lang}/org/opportunities`}>{n.orgOpportunities}</NavLink>
           <NavLink href={`/${lang}/org/applications`}>{n.orgApplications}</NavLink>
+          {org?.type === "UNIVERSITY" && (
+            <NavLink href={`/${lang}/org/pathways`} wide>
+              {n.pathways}
+            </NavLink>
+          )}
           {org?.type === "STUDY_AGENCY" && <NavLink href={`/${lang}/org/students`}>{n.students}</NavLink>}
           {(org?.type === "STUDY_AGENCY" || org?.type === "UNIVERSITY") && (
             <NavLink href={`/${lang}/org/partners`} wide>
@@ -79,6 +85,9 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
               </Link>
               <Link href={`/${lang}/admin/stats`} className={`${btn.base} ${btn.ghost} ${btn.md} max-md:hidden`}>
                 {n.stats}
+              </Link>
+              <Link href={`/${lang}/admin/billing`} className={`${btn.base} ${btn.ghost} ${btn.md} max-md:hidden`}>
+                {n.billing}
               </Link>
             </>
           )}

@@ -23,7 +23,8 @@ export type RuleCode =
   | "BRANCH"
   | "AGENCY_PROXY"
   | "AGENCY_PARTNERSHIP"
-  | "DELEGATION";
+  | "DELEGATION"
+  | "KR_GRADUATE";
 
 export type RuleResult = {
   code: RuleCode;
@@ -50,7 +51,17 @@ export type CandidateFacts = {
   studyLevels?: string[];
   /** 현재 보유한 한국 체류 자격 (없으면 비움) */
   currentVisa?: string | null;
+  /** 한국 대학(전문학사 이상) 졸업 또는 6개월 안 졸업 예정 — 본인 입력 */
+  krGraduate?: boolean;
 };
+
+/** 한국 대학 졸업(예정) 여부: 학위가 있고 졸업 시점이 오늘부터 6개월 안이거나 지났으면 true */
+export function isKrGraduate(level: string | null | undefined, gradDate: string | null | undefined, now = new Date()) {
+  if (!level || !gradDate || !/^\d{4}-(0[1-9]|1[0-2])$/.test(gradDate)) return false;
+  const [y, m] = gradDate.split("-").map(Number);
+  const limit = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 6, 1));
+  return Date.UTC(y, m - 1, 1) <= limit.getTime();
+}
 
 export type JobFacts = {
   workCountry: string;
@@ -122,6 +133,10 @@ export function evaluateJob(c: CandidateFacts, job: JobFacts): Verdict {
       const current = normalizeVisa(c.currentVisa);
       results.push(check("VISA_STATUS", "HARD", accepted.includes(current), { required: job.visaTypes.join(", "), current }));
     }
+    // 국내 대학 졸업(예정)자: D-10(구직)·E-7 전환 경로 안내 (F4/F5 → F1)
+    if (c.krGraduate && job.visaTypes.some((v) => isE7(v) || v === "D-10")) {
+      results.push(check("KR_GRADUATE", "SOFT", true, { visa: job.visaTypes.filter((v) => isE7(v) || v === "D-10").join(", ") }));
+    }
   }
 
   if (c.workCountries && c.workCountries.length > 0) {
@@ -136,8 +151,10 @@ export function evaluateJob(c: CandidateFacts, job: JobFacts): Verdict {
 
   if (has(job.minExperienceMonths) && (job.minExperienceMonths as number) > 0) {
     const required = job.minExperienceMonths as number;
+    // E-7 공고: 국내 학위(전문학사 이상) 소지자는 경력 요건을 면제받는 경우가 많다 → 충족으로 본다
+    const waived = !!c.krGraduate && job.workCountry === "KR" && job.visaTypes.some(isE7);
     results.push(
-      check("MIN_EXPERIENCE", "SOFT", has(c.experienceMonths) ? (c.experienceMonths as number) >= required : null, {
+      check("MIN_EXPERIENCE", "SOFT", waived ? true : has(c.experienceMonths) ? (c.experienceMonths as number) >= required : null, {
         required,
         current: c.experienceMonths ?? 0,
       }),

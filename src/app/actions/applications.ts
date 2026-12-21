@@ -11,6 +11,7 @@ import { evaluate, getOpportunity, needsVisa } from "@/lib/opportunities";
 import { isOneOf, OPP_TYPES } from "@/lib/domain/catalog";
 import { canTransitionApplication, canTransitionEngagement, type Actor } from "@/lib/domain/workflow";
 import { notify, orgMemberIds } from "@/lib/notify";
+import { chargeApplication, chargeEngagement } from "@/lib/billing";
 
 export type ApplyState = { error?: "forbidden" | "invalid" | "consent" | "ineligible" | "duplicate"; done?: boolean } | undefined;
 
@@ -28,6 +29,10 @@ export async function applyToOpportunity(_prev: ApplyState, formData: FormData):
 
   const opp = await getOpportunity(type, id, true);
   if (!opp) return { error: "invalid" };
+  // Pathway 패키지로 지원: 패키지가 게시 중이고 이 과정이 어학 단계여야 한다
+  const pathwayRaw = String(formData.get("pathwayId") ?? "");
+  const pathway = pathwayRaw && type === "UNIV_PROGRAM" ? await db.pathway.findFirst({ where: { id: pathwayRaw, status: "OPEN", langProgramId: id } }) : null;
+  if (pathwayRaw && !pathway) return { error: "invalid" };
 
   // 규칙 엔진의 HARD 조건은 서버에서 다시 확인한다
   const profile = await getCandidateProfile(me.user.id);
@@ -57,7 +62,8 @@ export async function applyToOpportunity(_prev: ApplyState, formData: FormData):
             message,
             status: "SUBMITTED",
             submittedAt: new Date(),
-            events: { create: { from: "", to: "SUBMITTED", actorId: me.user.id } },
+            pathwayId: pathway?.id ?? null,
+            events: { create: { from: "", to: "SUBMITTED", actorId: me.user.id, note: pathway ? "PATHWAY" : null } },
           },
         });
       }
@@ -104,6 +110,7 @@ export async function transitionApplication(formData: FormData) {
   const updated = await db.application.updateMany({ where: { id, status: app.status }, data: { status: to } });
   if (updated.count === 0) return;
   await db.applicationEvent.create({ data: { applicationId: id, from: app.status, to, actorId: user.id, note } });
+  await chargeApplication(app, to);
   // 지원이 끝나면 열린 조건부 제안도 닫는다
   if (app.offer && ["OPEN", "ACCEPTED"].includes(app.offer.status) && ["REJECTED", "WITHDRAWN"].includes(to)) {
     await db.conditionalOffer.update({ where: { id: app.offer.id }, data: { status: to === "REJECTED" ? "WITHDRAWN" : "DECLINED" } });
@@ -117,6 +124,19 @@ export async function transitionApplication(formData: FormData) {
   }
   if (app.submittedByAgencyId && actor !== "AGENCY") {
     await notify(await orgMemberIds(app.submittedByAgencyId), "APP_STATUS", { title, status: to }, "/org/students");
+  }
+  // 송출 파트너가 있으면 한국 취업 진행도 알린다
+  if (app.oppType === "JOB") {
+    const agents = await db.consent.findMany({ where: { userId: app.candidate.userId, kind: { startsWith: "LABOR_DELEGATION:" }, revokedAt: null }, select: { kind: true } });
+    for (const c of agents) await notify(await orgMemberIds(c.kind.slice("LABOR_DELEGATION:".length)), "APP_STATUS", { title, status: to }, "/org/workers");
+  }
+  // 학위과정 등록 완료 → 졸업 후 한국 취업(D-10·E-7) 연결 안내
+  if (to === "COMPLETED" && opp?.type === "UNIV_PROGRAM" && opp.data.level !== "LANG") {
+    await notify([app.candidate.userId], "GRAD_JOBS", { title }, "/opportunities?tab=jobs&visa=grad");
+  }
+  // Pathway 어학 단계 등록 완료 → 학위 단계 진학 안내
+  if (to === "COMPLETED" && app.pathwayId && opp?.type === "UNIV_PROGRAM" && opp.data.level === "LANG") {
+    await notify([app.candidate.userId], "PATHWAY_NEXT", { title }, "/my/applications");
   }
   refresh();
 }
@@ -141,6 +161,7 @@ export async function transitionEngagement(formData: FormData) {
     data: { status: to, ...(actor === "ORG" && to === "ACCEPTED" ? { counselorId: user.id } : {}) },
   });
   if (updated.count === 0) return;
+  await chargeEngagement(eng, to);
   await db.auditLog.create({
     data: { actorId: user.id, action: `ENGAGEMENT_${to}`, target: `AgencyEngagement:${id}`, meta: { from: eng.status } },
   });

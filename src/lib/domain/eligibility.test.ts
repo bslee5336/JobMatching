@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateAgencyService, evaluateJob, evaluateProgram, evaluateProxy, summarize, type CandidateFacts } from "./eligibility";
+import { evaluateAgencyService, evaluateJob, evaluateProgram, evaluateProxy, summarize, type CandidateFacts, isKrGraduate } from "./eligibility";
 
 const base: CandidateFacts = { locale: "vi" };
 
@@ -153,5 +153,31 @@ describe("F5 proxy rules", () => {
     const v = evaluateProxy(empty, { ...ok, [key]: false });
     expect(v.status).toBe("INELIGIBLE");
     expect(v.results.find((r) => r.code === code)?.passed).toBe(false);
+  });
+});
+
+describe("Phase 4: 국내 대학 졸업생 → E-7·D-10", () => {
+  const now = new Date("2026-12-21T00:00:00Z");
+  it("졸업 예정 6개월 이내까지 졸업생으로 본다", () => {
+    expect(isKrGraduate("BACHELOR", "2026-02", now)).toBe(true);
+    expect(isKrGraduate("BACHELOR", "2027-06", now)).toBe(true);
+    expect(isKrGraduate("BACHELOR", "2027-08", now)).toBe(false);
+    expect(isKrGraduate(null, "2026-02", now)).toBe(false);
+    expect(isKrGraduate("MASTER", "2026-13", now)).toBe(false);
+  });
+
+  const e7 = { workCountry: "KR", visaTypes: ["E-7-1"], minEdu: "BACHELOR", minExperienceMonths: 24 };
+  it("E-7 공고: 국내 학위 소지자는 경력 요건 면제 + 안내 규칙", () => {
+    const base = { locale: "vi", highestEdu: "BACHELOR", experienceMonths: 0 };
+    expect(evaluateJob(base, e7).status).toBe("NEEDS_ACTION");
+    const grad = evaluateJob({ ...base, krGraduate: true }, e7);
+    expect(grad.status).toBe("ELIGIBLE");
+    expect(grad.results.find((r) => r.code === "KR_GRADUATE")?.passed).toBe(true);
+  });
+
+  it("D-10 전용 공고: D-2 유학생도 지원 가능", () => {
+    const d10 = { workCountry: "KR", visaTypes: ["D-10"] };
+    expect(evaluateJob({ locale: "vi", currentVisa: "D-2" }, d10).status).not.toBe("INELIGIBLE");
+    expect(evaluateJob({ locale: "vi", currentVisa: "" }, d10).status).toBe("INELIGIBLE");
   });
 });

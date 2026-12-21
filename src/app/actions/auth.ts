@@ -114,7 +114,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   if (!parsed.success) return { error: "invalid" };
 
   const user = await db.user.findUnique({ where: { email: parsed.data.email } });
-  if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
+  if (!user || user.status !== "ACTIVE" || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
     return { error: "credentials" };
   }
 

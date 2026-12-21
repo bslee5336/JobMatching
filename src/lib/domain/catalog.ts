@@ -36,7 +36,8 @@ export const STATUS_ONLY_VISAS: Record<string, readonly string[]> = {
   "F-5": ["F-5"],
   "F-6": ["F-6"],
   "H-2": ["H-2"],
-  "D-10": ["D-10"],
+  // 국내 대학 졸업(예정) 유학생(D-2)은 졸업 후 D-10(구직)으로 바꿀 수 있다
+  "D-10": ["D-10", "D-2"],
   "E-7-4": ["E-7-4", "E-9", "E-10", "H-2"],
 };
 /** 사용자가 입력한 비자 표기 정규화: "f4", "F 4", "F-4" → "F-4" */
@@ -57,6 +58,10 @@ export type EduLevel = (typeof EDU_LEVELS)[number];
 export const eduRank = (e: string | null | undefined) => (e ? EDU_LEVELS.indexOf(e as EduLevel) : -1);
 
 export const STUDY_LEVELS = ["LANG", "BACHELOR", "MASTER", "PHD"] as const;
+/** 한국 대학 졸업 학위 (전문학사 이상) */
+export const KR_GRAD_LEVELS = ["COLLEGE", "BACHELOR", "MASTER", "PHD"] as const;
+/** 졸업생 취업 연결 필터: D-10(구직)과 E-7 전문·준전문 */
+export const GRAD_VISAS = ["D-10", "E-7-1", "E-7-2", "E-7-3"] as const;
 export type StudyLevel = (typeof STUDY_LEVELS)[number];
 
 /** 대학 과정별 최소 학력 기본값 (프로그램에 minEdu가 없을 때) */

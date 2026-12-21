@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { requireOrg } from "@/lib/auth/org";
 import { aiConfigured } from "@/lib/ai/claude";
+import { aiToolsAllowed } from "@/lib/billing";
+import { PlanNotice } from "@/components/PlanNotice";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { date } from "@/lib/format";
@@ -34,6 +36,7 @@ async function Assistant({ lang, dict, searchParams }: { lang: Locale; dict: Dic
   if (!persona) return <EmptyState>{dict.orgOpp.unsupported}</EmptyState>;
   if (org.verifyStatus !== "VERIFIED") return <Alert tone="info">{t.notVerified}</Alert>;
   if (!aiConfigured()) return <Alert tone="info">{dict.chat.unavailable}</Alert>;
+  if (!aiToolsAllowed(org)) return <PlanNotice lang={lang} dict={dict} text={dict.billing.aiLocked} />;
 
   const sp = await searchParams;
   const selected = typeof sp.c === "string" ? sp.c : null;

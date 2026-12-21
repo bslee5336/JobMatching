@@ -1,4 +1,4 @@
-// K-Bridge VN — Phase 0 스키마
+// K-Bridge VN 스키마 (Phase 0~4)
 // 설계 기준: docs/03-data-model.md
 // 임베딩(pgvector) 컬럼은 Phase 2(AI 매칭)에서 추가한다.
 
@@ -61,16 +61,19 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  sessions     Session[]
-  candidate    CandidateProfile?
-  memberships  OrgMember[]
-  consents     Consent[]
-  auditLogs    AuditLog[]         @relation("AuditActor")
-  reviewedOrgs Organization[]     @relation("OrgReviewer")
-  chats        ChatConversation[]
-  emailNotify   Boolean        @default(true)
+  sessions      Session[]
+  candidate     CandidateProfile?
+  memberships   OrgMember[]
+  consents      Consent[]
+  auditLogs     AuditLog[]         @relation("AuditActor")
+  reviewedOrgs  Organization[]     @relation("OrgReviewer")
+  chats         ChatConversation[]
+  emailNotify   Boolean            @default(true)
   notifications Notification[]
   messages      Message[]
+  /// ACTIVE | PENDING_CLAIM (송출기관이 대리 등록, 본인이 확인 코드로 계정을 열기 전 — 로그인 불가)
+  status        String             @default("ACTIVE")
+  registration  ProxyRegistration?
 }
 
 model Session {
@@ -114,6 +117,14 @@ model Organization {
   partnershipsAsUniv   AgencyPartnership[] @relation("PartnerUniversity")
   engagements          AgencyEngagement[]
   applications         Application[]
+  /// 요금제 (FREE | BASIC | PRO). planUntil이 지나면 FREE로 본다
+  plan                 String              @default("FREE")
+  planUntil            DateTime?
+  invoices             Invoice[]
+  feeCharges           FeeCharge[]
+  pathways             Pathway[]
+  registrations        ProxyRegistration[]
+  deployments          Deployment[]
 
   @@index([type, verifyStatus])
 }
@@ -146,6 +157,15 @@ model CandidateProfile {
   summary          String?
   summaryLang      Locale?
   completeness     Int       @default(0)
+  /// 영상 자기소개 (CA-06): DATA_DIR/videos 아래 파일 이름
+  videoFile        String?
+  videoMime        String?
+  videoSize        Int?
+  videoUploadedAt  DateTime?
+  /// 한국 대학 졸업(예정) — 본인 입력, 미검증 (F4/F5 → F1 연결)
+  krGradUniversity String?
+  krGradLevel      String? // COLLEGE | BACHELOR | MASTER | PHD
+  krGradDate       String? // YYYY-MM
   updatedAt        DateTime  @updatedAt
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -313,6 +333,8 @@ model Application {
   draftedByAi         Boolean            @default(false)
   submittedByAgencyId String?
   studentConfirmedAt  DateTime?
+  /// Pathway 패키지로 지원한 경우 (어학 단계·학위 단계 모두)
+  pathwayId           String?
   submittedAt         DateTime?
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
@@ -321,6 +343,8 @@ model Application {
   events              ApplicationEvent[]
   offer               ConditionalOffer?
   messages            Message[]
+  deployment          Deployment?
+  pathway             Pathway?           @relation(fields: [pathwayId], references: [id], onDelete: SetNull)
 
   @@unique([candidateId, oppType, oppId])
   @@index([orgId, status])
@@ -532,4 +556,113 @@ model Message {
 
   @@index([applicationId, createdAt])
   @@index([engagementId, createdAt])
+}
+
+// ───────── Phase 4: 수익화·확장 ─────────
+
+/// 청구서 (AD-07). 결제사 연동 없이 계좌이체 후 운영자가 입금을 확인한다.
+model Invoice {
+  id            String       @id @default(cuid())
+  /// 송금 메모에 적는 번호 (KB-YYYYMM-XXXXXX)
+  number        String       @unique
+  orgId         String
+  kind          String // SUBSCRIPTION | FEES
+  plan          String? // SUBSCRIPTION: BASIC | PRO
+  months        Int?
+  amount        Int
+  currency      String
+  /// ISSUED(발행) | PAID(입금 확인) | VOID(취소)
+  status        String       @default("ISSUED")
+  /// 기관이 남긴 입금자명·송금 메모
+  payerNote     String?
+  reportedAt    DateTime?
+  dueAt         DateTime
+  paidAt        DateTime?
+  confirmedById String?
+  createdById   String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  org           Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  fees          FeeCharge[]
+
+  @@index([orgId, status])
+  @@index([status, createdAt])
+}
+
+/// 성과·리드·모집 수수료 원장. 후보자에게는 받지 않는다 (docs/01 §6).
+model FeeCharge {
+  id        String       @id @default(cuid())
+  orgId     String
+  /// PLACEMENT(기업 채용 확정) | LEAD(유학원 상담 계약) | RECRUIT(대학 직접 지원 등록)
+  kind      String
+  /// APP:<applicationId> | ENG:<engagementId>
+  source    String
+  amount    Int
+  currency  String
+  /// 계산 근거 {rate, base, title}
+  basis     Json         @default("{}")
+  /// PENDING | INVOICED | WAIVED
+  status    String       @default("PENDING")
+  invoiceId String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  invoice   Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@unique([kind, source])
+  @@index([orgId, status])
+}
+
+/// 송출기관의 후보자 대리 등록 (LA-02). 본인이 이메일로 받은 코드로 계정을 열어야 활성화된다.
+model ProxyRegistration {
+  id          String       @id @default(cuid())
+  orgId       String
+  userId      String       @unique
+  codeHash    String
+  attempts    Int          @default(0)
+  expiresAt   DateTime
+  sentAt      DateTime     @default(now())
+  claimedAt   DateTime?
+  createdById String
+  createdAt   DateTime     @default(now())
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+}
+
+/// 한국 취업 확정 후 송출 절차 (LA-03). steps: {단계 코드: 완료 시각 ISO}
+model Deployment {
+  id            String       @id @default(cuid())
+  applicationId String       @unique
+  agentOrgId    String
+  steps         Json         @default("{}")
+  /// IN_PROGRESS | DEPARTED | CANCELLED
+  status        String       @default("IN_PROGRESS")
+  note          String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  agent         Organization @relation(fields: [agentOrgId], references: [id], onDelete: Cascade)
+
+  @@index([agentOrgId, status])
+}
+
+/// 어학당 → 학위과정 연계 패키지 (UN-06). 어학 과정에 등록한 뒤 minTopik을 넘으면 학위과정에 이어서 지원한다.
+model Pathway {
+  id              String        @id @default(cuid())
+  orgId           String
+  title           String
+  langProgramId   String
+  degreeProgramId String
+  /// 학위과정 진학 조건 (학위과정 자체 TOPIK 요건 대신 적용). 비우면 학위과정 요건을 따른다
+  minTopik        Int?
+  description     String        @default("")
+  status          String        @default("DRAFT") // DRAFT | OPEN | CLOSED
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  org             Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  applications    Application[]
+
+  @@index([status])
 }

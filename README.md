@@ -21,7 +21,7 @@ cp .env.example .env        # 처음 한 번
 npm run db:start            # 터미널 1: 개발 DB (Ctrl+C로 종료)
 npm run db:migrate          # 터미널 2: 마이그레이션
 npm run db:seed             # 관리자 계정 생성 (.env의 ADMIN_EMAIL / ADMIN_PASSWORD)
-npm run db:seed:demo        # (선택) 인증된 데모 기관 4곳 + 공고·과정 + 데모 후보자 (.env의 DEMO_PASSWORD)
+npm run db:seed:demo        # (선택) 인증된 데모 기관 5곳(PRO 요금제) + 공고·과정 + 데모 후보자 (.env의 DEMO_PASSWORD)
 npm run db:seed:samples     # (선택) 샘플: 채용 공고·유학원 서비스·대학 과정·후보자 각 30개 (가상 데이터)
 npm run db:seed:knowledge   # 상담 챗봇 안내 문서 (비자·TOPIK·사기 주의 등, 공식 출처 링크)
 npm run dev                 # http://localhost:3000 → /vi, /ko, /en
@@ -33,9 +33,19 @@ AI 기능(추천 재순위·자기소개 구조화·상담 챗봇)은 `.env`에 
 
 운영: https://chaohan.bzcom.vn (devsrv-2, systemd). 재배포 `deploy/devsrv2/deploy.sh`, 절차는 [deploy/README.md](deploy/README.md)
 
-데모 계정 (db:seed:demo): `demo.candidate`, `demo.company.kr`, `demo.company.vn`, `demo.agency`, `demo.university` — 모두 `@example.com`
+데모 계정 (db:seed:demo): `demo.candidate`, `demo.company.kr`, `demo.company.vn`, `demo.agency`, `demo.university`, `demo.labor` — 모두 `@example.com`. 데모 시드는 개발용이며 운영 DB에는 넣지 않습니다.
 
 ## 구현 범위
+
+### Phase 4 — 수익화·확장
+- 구독 요금제 FREE / BASIC / PRO (`/[lang]/org/billing`): 동시 게시 한도 2·10·50건, 송출기관 근로자 한도 10·100·1000명, AI 공고 작성·기관 AI 도우미는 BASIC 이상, PRO는 목록 상단 노출·추천 기관 배지. 기간 1개월·12개월(2개월 할인), 기관 국가별 통화(KRW·VND·USD)
+- 결제는 결제사 연동 없이 청구서 + 계좌이체: 기관이 청구서 받기 → 입금 후 '입금 알림' → 운영자가 `/[lang]/admin/billing`에서 입금 확인 → 요금제 적용(같은 요금제 갱신은 남은 기간에 더함). 입금 안내 문구는 `.env`의 `BILLING_BANK_INFO`
+- 성과 수수료 자동 적립(기관만, 후보자에게는 받지 않음): 기업 채용 확정 = 최소 월급 × 12 × 7%, 대학 직접 지원 등록 확정 = 학기 등록금 × 10%(유학원 경유 제외), 유학원 상담 계약 1건 = 정액. 운영자가 기관·통화별로 묶어 청구서 발행, 면제 가능. **요율·금액은 안 — 법무 검토 후 확정 (docs/05 §6 1-1)**
+- 인력송출 파트너 LABOR_AGENT (`/[lang]/org/workers`): 인가 송출기관이 근로자를 대리 등록 → 근로자 본인 이메일로 6자리 코드(7일, 5회) → 본인이 `/[lang]/claim`에서 비밀번호 설정·동의해야 계정 활성화(그 전에는 로그인·추천·기업 노출 없음). 기존 후보자는 '지원 현황'에서 송출기관에 위임·철회. 한국 근무 공고 합격 후 송출 절차(계약·교육·건강검진·비자 서류·비자 발급·항공권·출국) 진행 — 후보자·기업은 읽기 전용으로 확인. **대리 등록은 SMTP 설정 필수**
+- 영상 자기소개: 프로필에서 MP4·WebM·MOV 최대 60MB·2분 30초, 4MB 조각 업로드(nginx 10MB 제한 안쪽), 파일 형식은 서버가 바이트로 확인. 본인·운영자·지원받은(공유 동의) 기관·위임받은 송출기관만 재생(그 외 404). 저장 위치 `.env`의 `DATA_DIR`(운영은 릴리스 폴더 밖)
+- Pathway 패키지(UN-06): 대학이 부설 어학당 과정 + 학위과정 + 진학 TOPIK 조건을 묶어 게시(`/[lang]/org/pathways`, 공개 `/[lang]/pathways`). 학생이 패키지로 어학 과정 지원 → 등록 완료 후 TOPIK 조건을 넘으면 '학위과정에 이어서 지원'(학위과정의 다른 필수 요건은 그대로 판정)
+- 졸업생 → E-7 취업 연결: 프로필에 한국 대학 졸업(예정) 정보(6개월 이내 졸업 예정 포함) → D-10·E-7 공고에서 국내 학위 소지자로 판정(경력 요건 완화, 추천 가점), 공고 목록 '국내 대학 졸업생 지원 가능' 필터, 대시보드 안내, 기관에 졸업생 배지. 학위과정 등록 완료 시 졸업 후 취업 안내 알림
+- 아직 없음: 결제사(PG) 연동, 세금계산서·VAT 처리, 영상 자동 자막·압축, 송출기관 허가 자동 조회
 
 ### Phase 3 — 연계·운영
 - F5 유학원 대행 지원: 유학원 → 대학 제휴 요청·승인(`/[lang]/org/partners`), 학생이 상담 중인 유학원에 지원 대행 위임(언제든 철회, 철회하면 확인 전 초안 취소), 유학원이 규칙 엔진으로 걸러진 과정에 지원서 초안(`/[lang]/org/students`) → 학생이 확인·프로필 공유 동의 후 제출 → 대학 접수. 학생 확인 전 초안(`PENDING_STUDENT`)은 대학에 보이지 않음

@@ -166,3 +166,35 @@ export const canMessage = (kind: "app" | "eng", status: string) => (kind === "ap
 
 /** 유학원이 대행 지원·위임을 받을 수 있는 상담 단계 */
 export const DELEGABLE_ENG = ["ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS"];
+
+// ───────── Phase 4: 송출 절차 (LA-03) ─────────
+
+/** 한국 취업 확정 후 베트남 측 송출 단계 (Law 69/2020/QH14: 인가 송출기관이 담당) */
+export const DEPLOYMENT_STEPS = ["CONTRACT", "TRAINING", "HEALTH_CHECK", "VISA_DOCS", "VISA_ISSUED", "FLIGHT", "DEPARTED"] as const;
+export type DeploymentStep = (typeof DEPLOYMENT_STEPS)[number];
+
+/** 송출 절차를 시작할 수 있는 지원: 한국 근무 공고에 채용 확정 이후 */
+export const DEPLOYABLE_APP = ["ACCEPTED", "VISA_PROCESSING", "COMPLETED"];
+
+/** 단계 완료 표시를 바꾼 결과. 출국(DEPARTED)이 끝나면 상태도 DEPARTED */
+export function toggleDeploymentStep(steps: Record<string, string>, step: string, done: boolean, at = new Date()) {
+  if (!(DEPLOYMENT_STEPS as readonly string[]).includes(step)) return null;
+  const next = { ...steps };
+  if (done) next[step] = next[step] ?? at.toISOString();
+  else delete next[step];
+  return { steps: next, status: next.DEPARTED ? "DEPARTED" : "IN_PROGRESS" };
+}
+
+export const deploymentProgress = (steps: Record<string, string>) => DEPLOYMENT_STEPS.filter((s) => steps[s]).length;
+
+// ───────── Phase 4: Pathway (UN-06) ─────────
+
+/** 어학 단계 지원이 이 상태면 학위 단계로 이어서 지원할 수 있다 (어학당 등록 완료) */
+export const PATHWAY_LANG_DONE = "COMPLETED";
+
+/** 학위 단계 진학 가능 여부: 어학 단계 등록 완료 + 진학 TOPIK 충족 */
+export function pathwayNextStep(p: { minTopik: number | null }, langStatus: string, topikLevel: number | null | undefined) {
+  if (langStatus !== PATHWAY_LANG_DONE) return { ready: false as const, reason: "LANG_NOT_DONE" as const };
+  if ((p.minTopik ?? 0) > 0 && (topikLevel ?? 0) < (p.minTopik as number)) return { ready: false as const, reason: "TOPIK" as const };
+  return { ready: true as const };
+}

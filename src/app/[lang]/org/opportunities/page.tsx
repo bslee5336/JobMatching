@@ -6,9 +6,11 @@ import { listOrgOpportunities, oppKindOf } from "@/lib/org-opportunities";
 import { setOpportunityStatus } from "@/app/actions/opportunities";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
-import { date } from "@/lib/format";
+import { date, fill } from "@/lib/format";
 import { OPP_SLUG } from "@/lib/domain/catalog";
 import { Alert } from "@/components/form";
+import { PlanNotice } from "@/components/PlanNotice";
+import { limitsOf } from "@/lib/domain/billing";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { Pill, statusTone } from "@/components/Pill";
 import { Card, Icon, btn } from "@/components/ui";
@@ -44,6 +46,9 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
 
   const rows = await listOrgOpportunities(org.id, kind);
   const verified = org.verifyStatus === "VERIFIED";
+  const limit = limitsOf(org).openOpportunities;
+  const openCount = rows.filter((r) => r.status === "OPEN").length;
+  const full = openCount >= limit;
 
   return (
     <>
@@ -59,6 +64,15 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
       {!verified && (
         <div className="mb-5">
           <Alert tone="info">{t.notVerified}</Alert>
+        </div>
+      )}
+      {verified && (
+        <div className="mb-5">
+          {full ? (
+            <PlanNotice lang={lang} dict={dict} text={fill(dict.billing.openLimitReached, { n: openCount, limit })} />
+          ) : (
+            <p className="text-xs text-slate-500">{fill(dict.billing.openUsage, { n: openCount, limit })}</p>
+          )}
         </div>
       )}
       {rows.length === 0 ? (
@@ -95,9 +109,9 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
                 <Link href={`/${lang}/org/opportunities/${r.id}/edit`} className={`${btn.base} ${btn.ghost} h-8 px-3 text-xs`}>
                   {t.edit}
                 </Link>
-                {r.status === "DRAFT" && verified && <StatusButton id={r.id} status="OPEN" label={t.publish} primary />}
+                {r.status === "DRAFT" && verified && !full && <StatusButton id={r.id} status="OPEN" label={t.publish} primary />}
                 {r.status === "OPEN" && <StatusButton id={r.id} status="CLOSED" label={t.close} />}
-                {r.status === "CLOSED" && verified && <StatusButton id={r.id} status="OPEN" label={t.reopen} />}
+                {r.status === "CLOSED" && verified && !full && <StatusButton id={r.id} status="OPEN" label={t.reopen} />}
                 {r.status === "CLOSED" && <StatusButton id={r.id} status="DRAFT" label={t.toDraft} />}
               </div>
             </div>

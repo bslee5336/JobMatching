@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Verdict } from "@/lib/domain/eligibility";
 import type { AnyOpportunity } from "@/lib/opportunities";
-import { orgName } from "@/lib/opportunities";
+import { isFeatured, orgName } from "@/lib/opportunities";
 import { OPP_SLUG } from "@/lib/domain/catalog";
 import { money, moneyRange } from "@/lib/format";
 import { VerdictBadge } from "./EligibilityPanel";
@@ -90,7 +90,10 @@ export function OpportunityCard({
         <span className="text-xs font-medium text-slate-500">
           {orgName(opp.data.org, lang)} · {opp.data.org.region}
         </span>
-        {verdict && <VerdictBadge status={verdict.status} dict={dict} />}
+        <span className="flex shrink-0 items-center gap-1.5">
+          {isFeatured(opp.data.org) && <Pill tone="violet">{dict.billing.featured}</Pill>}
+          {verdict && <VerdictBadge status={verdict.status} dict={dict} />}
+        </span>
       </div>
       <h3 className="mt-2 line-clamp-2 text-base leading-snug font-semibold text-slate-900 group-hover:text-brand-700">{opp.data.title}</h3>
       <div className="mt-4 flex flex-col gap-1.5">

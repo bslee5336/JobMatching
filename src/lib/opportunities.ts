@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
-import type { OppTypeCode } from "@/lib/domain/catalog";
+import { GRAD_VISAS, type OppTypeCode } from "@/lib/domain/catalog";
+import { limitsOf } from "@/lib/domain/billing";
 import {
   evaluateAgencyService,
   evaluateJob,
@@ -9,9 +10,17 @@ import {
   type Verdict,
 } from "@/lib/domain/eligibility";
 
-const orgSelect = { select: { id: true, nameKo: true, nameVi: true, nameEn: true, country: true, region: true, verifyStatus: true, type: true } } as const;
+const orgSelect = { select: { id: true, nameKo: true, nameVi: true, nameEn: true, country: true, region: true, verifyStatus: true, type: true, plan: true, planUntil: true } } as const;
 
-export type OrgBrief = { id: string; nameKo: string; nameVi: string | null; nameEn: string | null; country: string; region: string; verifyStatus: string; type: string };
+export type OrgBrief = { id: string; nameKo: string; nameVi: string | null; nameEn: string | null; country: string; region: string; verifyStatus: string; type: string; plan: string; planUntil: Date | null };
+
+/** PRO 요금제 기관(추천 기관): 목록 상단 노출 + 배지 */
+export const isFeatured = (org: { plan: string; planUntil: Date | null }) => limitsOf(org).featured;
+
+/** 추천 기관을 먼저, 나머지는 원래 순서 */
+function featuredFirst<T extends { org: { plan: string; planUntil: Date | null } }>(rows: T[]) {
+  return [...rows.filter((r) => isFeatured(r.org)), ...rows.filter((r) => !isFeatured(r.org))];
+}
 
 export function orgName(org: Pick<OrgBrief, "nameKo" | "nameVi" | "nameEn">, lang: string) {
   if (lang === "vi" && org.nameVi) return org.nameVi;
@@ -22,13 +31,14 @@ export function orgName(org: Pick<OrgBrief, "nameKo" | "nameVi" | "nameEn">, lan
 /** 후보자에게 공개되는 기회: 기관이 인증됐고 상태가 OPEN */
 const publicWhere = { status: "OPEN", org: { verifyStatus: "VERIFIED" as const } };
 
-export type JobFilters = { country?: string; category?: string; q?: string };
+/** grad: 국내 대학 졸업생이 지원할 수 있는 D-10·E-7 공고만 */
+export type JobFilters = { country?: string; category?: string; q?: string; grad?: boolean };
 
 export async function listPublicJobs(f: JobFilters) {
-  return db.jobPosting.findMany({
+  const rows = await db.jobPosting.findMany({
     where: {
       ...publicWhere,
-      ...(f.country ? { workCountry: f.country } : {}),
+      ...(f.grad ? { workCountry: "KR", visaTypes: { hasSome: [...GRAD_VISAS] } } : f.country ? { workCountry: f.country } : {}),
       ...(f.category ? { category: f.category } : {}),
       ...(f.q ? { OR: [{ title: { contains: f.q, mode: "insensitive" } }, { region: { contains: f.q, mode: "insensitive" } }] } : {}),
     },
@@ -36,19 +46,21 @@ export async function listPublicJobs(f: JobFilters) {
     orderBy: { createdAt: "desc" },
     take: 60,
   });
+  return featuredFirst(rows);
 }
 
 export async function listPublicAgencyServices(q?: string) {
-  return db.agencyService.findMany({
+  const rows = await db.agencyService.findMany({
     where: { ...publicWhere, ...(q ? { title: { contains: q, mode: "insensitive" } } : {}) },
     include: { org: orgSelect },
     orderBy: { createdAt: "desc" },
     take: 60,
   });
+  return featuredFirst(rows);
 }
 
 export async function listPublicPrograms(f: { level?: string; q?: string }) {
-  return db.universityProgram.findMany({
+  const rows = await db.universityProgram.findMany({
     where: {
       ...publicWhere,
       ...(f.level ? { level: f.level } : {}),
@@ -58,6 +70,7 @@ export async function listPublicPrograms(f: { level?: string; q?: string }) {
     orderBy: { createdAt: "desc" },
     take: 60,
   });
+  return featuredFirst(rows);
 }
 
 export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>[number];

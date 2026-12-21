@@ -37,7 +37,7 @@ async function candidateInput(ctx: ToolContext) {
 }
 
 const publicWhere = { status: "OPEN", org: { verifyStatus: "VERIFIED" as const } };
-const orgSelect = { select: { id: true, nameKo: true, nameVi: true, nameEn: true, country: true, region: true, verifyStatus: true, type: true } } as const;
+const orgSelect = { select: { id: true, nameKo: true, nameVi: true, nameEn: true, country: true, region: true, verifyStatus: true, type: true, plan: true, planUntil: true } } as const;
 
 export const TOOLS: Record<string, ToolDef> = {
   get_my_profile: {

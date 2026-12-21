@@ -7,6 +7,8 @@ import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { PostingAssistant } from "@/components/PostingAssistant";
 import { aiConfigured } from "@/lib/ai/claude";
+import { aiToolsAllowed } from "@/lib/billing";
+import { PlanNotice } from "@/components/PlanNotice";
 
 export default async function NewOpportunityPage({ params }: PageProps<"/[lang]/org/opportunities/new">) {
   const { lang } = await params;
@@ -28,7 +30,12 @@ async function NewOpportunity({ lang, dict }: { lang: Locale; dict: Dictionary }
   return (
     <>
       <PageHeader title={dict.orgOpp.newTitle[kind]} subtitle={org.nameKo} />
-      <PostingAssistant kind={kind} lang={lang} dict={dict} values={org.type === "COMPANY" ? { workCountry: org.country } : {}} aiEnabled={aiConfigured() && org.verifyStatus === "VERIFIED"} />
+      {aiConfigured() && org.verifyStatus === "VERIFIED" && !aiToolsAllowed(org) && (
+        <div className="mb-5">
+          <PlanNotice lang={lang} dict={dict} text={dict.billing.aiLocked} />
+        </div>
+      )}
+      <PostingAssistant kind={kind} lang={lang} dict={dict} values={org.type === "COMPANY" ? { workCountry: org.country } : {}} aiEnabled={aiConfigured() && org.verifyStatus === "VERIFIED" && aiToolsAllowed(org)} />
     </>
   );
 }

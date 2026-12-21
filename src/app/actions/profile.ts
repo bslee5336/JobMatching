@@ -7,7 +7,8 @@ import { db } from "@/lib/db";
 import { currentCandidate } from "@/lib/auth/org";
 import { refreshCompleteness } from "@/lib/candidate";
 import { runCandidateMatching } from "@/lib/matching/engine";
-import { CURRENCIES, EDU_LEVELS, GOALS, JOB_CATEGORIES, LANGUAGE_TESTS, STUDY_LEVELS, COUNTRIES, isOneOf } from "@/lib/domain/catalog";
+import { CURRENCIES, EDU_LEVELS, GOALS, JOB_CATEGORIES, KR_GRAD_LEVELS, LANGUAGE_TESTS, STUDY_LEVELS, COUNTRIES, isOneOf } from "@/lib/domain/catalog";
+import { removeVideoFile } from "@/lib/video";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
 
@@ -60,6 +61,16 @@ const profileSchema = z.object({
   budgetKrwPerYear: optInt(1_000_000_000),
   provableFundsUsd: optInt(10_000_000),
   gpa: optFloat(4.5),
+  krGradUniversity: optText(200),
+  krGradLevel: z
+    .string()
+    .transform((v) => v || null)
+    .refine((v) => v === null || isOneOf(KR_GRAD_LEVELS, v)),
+  krGradDate: z
+    .string()
+    .trim()
+    .transform((v) => v || null)
+    .refine((v) => v === null || /^\d{4}-(0[1-9]|1[0-2])$/.test(v)),
 });
 
 export async function saveProfile(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -101,6 +112,10 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
         experienceMonths: v.experienceMonths,
         skills: csv(formData.get("skills")),
         goals,
+        // 학위와 졸업 시기가 모두 있어야 졸업생으로 본다
+        krGradUniversity: v.krGradUniversity,
+        krGradLevel: v.krGradLevel,
+        krGradDate: v.krGradDate,
       },
     }),
     db.jobPreference.upsert({ where: { candidateId: id }, create: { candidateId: id, ...job }, update: job }),
@@ -149,5 +164,15 @@ export async function removeLanguageScore(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   await db.languageScore.deleteMany({ where: { id, candidateId: me.profile.id } });
   await refreshCompleteness(me.profile.id);
+  refresh();
+}
+
+/** 영상 자기소개 삭제 */
+export async function removeVideo() {
+  const me = await currentCandidate();
+  if (!me || !me.profile.videoFile) return;
+  const file = me.profile.videoFile;
+  await db.candidateProfile.update({ where: { id: me.profile.id }, data: { videoFile: null, videoMime: null, videoSize: null, videoUploadedAt: null } });
+  await removeVideoFile(file);
   refresh();
 }

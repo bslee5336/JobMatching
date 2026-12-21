@@ -8,6 +8,13 @@ import { transitionApplication, transitionEngagement } from "@/app/actions/appli
 import { respondOffer, setDelegation } from "@/app/actions/linkage";
 import { delegationKind } from "@/lib/linkage";
 import { ProxyConfirmForm } from "@/components/LinkageForms";
+import { LaborDelegationForm } from "@/components/LaborForms";
+import { PathwayProgressForm } from "@/components/PathwayForms";
+import { DeploymentTracker } from "@/components/DeploymentTracker";
+import { revokeLaborDelegation } from "@/app/actions/labor";
+import { LABOR_PREFIX } from "@/lib/labor";
+import { DEPLOYABLE_APP, pathwayNextStep } from "@/lib/domain/workflow";
+import { toCandidateFacts, getCandidateProfile } from "@/lib/candidate";
 import { APPLICATION_PIPELINE, DELEGABLE_ENG, ENGAGEMENT_PIPELINE, canMessage, nextApplicationStatuses, nextEngagementStatuses, nextOfferStatuses } from "@/lib/domain/workflow";
 import { OPP_SLUG } from "@/lib/domain/catalog";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -54,7 +61,7 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
   const e = dict.enums;
 
   const [apps, engagements] = await Promise.all([
-    db.application.findMany({ where: { candidateId: profile.id }, orderBy: { updatedAt: "desc" }, include: { offer: true } }),
+    db.application.findMany({ where: { candidateId: profile.id }, orderBy: { updatedAt: "desc" }, include: { offer: true, pathway: true, deployment: true } }),
     db.agencyEngagement.findMany({
       where: { candidateId: profile.id },
       orderBy: { updatedAt: "desc" },
@@ -68,6 +75,13 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
   const l = dict.linkage;
   const agencyIds = [...new Set(apps.map((a) => a.submittedByAgencyId).filter((x): x is string => !!x))];
   const agencies = new Map((await db.organization.findMany({ where: { id: { in: agencyIds } }, select: { id: true, nameKo: true, nameVi: true, nameEn: true } })).map((o) => [o.id, o]));
+  // 송출 파트너 (LA): 위임한 기관과 위임할 수 있는 인가 기관
+  const laborIds = (await db.consent.findMany({ where: { userId: user.id, kind: { startsWith: LABOR_PREFIX }, revokedAt: null }, select: { kind: true } })).map((c) => c.kind.slice(LABOR_PREFIX.length));
+  const laborAgents = await db.organization.findMany({ where: { type: "LABOR_AGENT", verifyStatus: "VERIFIED" }, select: { id: true, nameKo: true, nameVi: true, nameEn: true, region: true }, orderBy: { nameKo: "asc" } });
+  const agentName = new Map(laborAgents.map((o) => [o.id, orgName(o, lang)]));
+  const full = await getCandidateProfile(user.id);
+  const topik = full ? toCandidateFacts(full, user.locale).topikLevel : null;
+  const appByOpp = new Map(apps.map((a) => [a.oppId, a]));
 
   if (apps.length === 0 && engagements.length === 0) {
     return (
@@ -85,6 +99,23 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
 
   return (
     <div className="space-y-8">
+      {laborIds.length > 0 && (
+        <Card className="space-y-2 p-5 text-sm">
+          <p className="font-semibold">{dict.labor.myAgents}</p>
+          <ul className="space-y-2">
+            {laborIds.map((id) => (
+              <li key={id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2">
+                <span>{agentName.get(id) ?? "—"}</span>
+                <form action={revokeLaborDelegation}>
+                  <input type="hidden" name="orgId" value={id} />
+                  <button className="text-xs text-red-600 hover:underline">{dict.labor.revoke}</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-slate-500">{dict.labor.myAgentsHelp}</p>
+        </Card>
+      )}
       {apps.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">{t.applications}</h2>
@@ -114,6 +145,11 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
                     {l.viaAgency}: {orgName(agencies.get(a.submittedByAgencyId)!, lang)}
                   </p>
                 )}
+                {a.pathway && (
+                  <p className="text-xs text-violet-700">
+                    {dict.pathway.label}: {a.pathway.title} · {a.oppId === a.pathway.langProgramId ? dict.pathway.step1 : dict.pathway.step2}
+                  </p>
+                )}
                 {a.status === "PENDING_STUDENT" ? (
                   <ProxyConfirmForm id={a.id} dict={dict} />
                 ) : (
@@ -139,6 +175,35 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
                       </div>
                     )}
                   </div>
+                )}
+                {a.pathway && a.oppId === a.pathway.langProgramId && (() => {
+                  const pw = a.pathway;
+                  const degreeApp = appByOpp.get(pw.degreeProgramId);
+                  if (degreeApp) return null;
+                  const step = pathwayNextStep(pw, a.status, topik);
+                  return (
+                    <div className="space-y-2 rounded-xl border border-violet-100 bg-violet-50/60 p-3 text-sm">
+                      <p className="font-medium text-violet-900">{dict.pathway.nextTitle}</p>
+                      {step.ready ? (
+                        <PathwayProgressForm applicationId={a.id} orgName={opp ? orgName(opp.data.org, lang) : ""} dict={dict} />
+                      ) : (
+                        <p className="text-xs text-slate-600">{step.reason === "TOPIK" ? fill(dict.pathway.needTopik, { n: pw.minTopik ?? 0, current: topik ?? 0 }) : dict.pathway.needLangDone}</p>
+                      )}
+                    </div>
+                  );
+                })()}
+                {opp?.type === "JOB" && opp.data.workCountry === "KR" && DEPLOYABLE_APP.includes(a.status) && (
+                  a.deployment && a.deployment.status !== "CANCELLED" ? (
+                    <DeploymentTracker dep={a.deployment} agentName={agentName.get(a.deployment.agentOrgId)} dict={dict} lang={lang} />
+                  ) : laborIds.length > 0 ? (
+                    <p className="rounded-xl bg-sky-50 p-3 text-xs text-sky-900">{fill(dict.labor.waitingAgent, { agent: laborIds.map((id) => agentName.get(id) ?? "").join(", ") })}</p>
+                  ) : (
+                    <div className="space-y-2 rounded-xl border border-sky-100 bg-sky-50/60 p-3 text-sm">
+                      <p className="font-medium text-sky-900">{dict.labor.needAgentTitle}</p>
+                      <p className="text-xs text-slate-600">{dict.labor.needAgentHelp}</p>
+                      <LaborDelegationForm agents={laborAgents.map((o) => ({ id: o.id, label: `${orgName(o, lang)} · ${o.region}` }))} dict={dict} />
+                    </div>
+                  )
                 )}
                 <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
                   <span>

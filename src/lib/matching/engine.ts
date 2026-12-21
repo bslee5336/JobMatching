@@ -28,7 +28,7 @@ export const TOP_K_CANDIDATE = 15;
 export const TOP_K_ORG = 20;
 const MIN_PASS_RATE = 0.7; // 이보다 낮으면 한 번 다시 요청
 
-const orgSelect = { select: { id: true, nameKo: true, nameVi: true, nameEn: true, country: true, region: true, verifyStatus: true, type: true } } as const;
+const orgSelect = { select: { id: true, nameKo: true, nameVi: true, nameEn: true, country: true, region: true, verifyStatus: true, type: true, plan: true, planUntil: true } } as const;
 const publicWhere = { status: "OPEN", org: { verifyStatus: "VERIFIED" as const } };
 
 export async function hasAiConsent(userId: string) {
@@ -209,6 +209,8 @@ export async function runOrgMatching(opp: AnyOpportunity, reranker: Reranker = c
   const run = await startRun("RERANK_ORG", opp.data.id);
   const oppInput = toOppInput(opp);
   const profiles = await db.candidateProfile.findMany({
+    // 대리 등록 후 본인 확인 전 계정은 추천하지 않는다
+    where: { user: { status: "ACTIVE" } },
     take: 1000,
     include: {
       jobPreference: true,

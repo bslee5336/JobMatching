@@ -14,6 +14,7 @@
 | `~/apps/chaohan/releases/<시각>-<커밋>/` | 빌드된 릴리스 (최근 3개 보관) |
 | `~/apps/chaohan/current` | 실행 중인 릴리스 링크 |
 | `~/apps/chaohan/pg`, `pgdata` | PostgreSQL 실행 파일·데이터 |
+| `~/apps/chaohan/data/videos` | 영상 자기소개 파일 (`.env`의 `DATA_DIR`, 릴리스와 따로 보관 — 백업 대상) |
 | `~/.config/systemd/user/chaohan-{db,app}.service` | 서비스 (원본: `deploy/devsrv2/`, linger로 재부팅 후 자동 시작) |
 
 ### 재배포
@@ -29,6 +30,7 @@ systemctl --user status chaohan-app chaohan-db
 journalctl --user -u chaohan-app -f                       # 로그
 systemctl --user restart chaohan-app                      # .env 변경(예: ANTHROPIC_API_KEY) 후
 ~/apps/chaohan/pg/bin/pg_dump -h 127.0.0.1 -p 54330 -U kbridge kbridge > backup-$(date +%F).sql   # 백업 (비밀번호: .env의 DATABASE_URL)
+tar czf videos-$(date +%F).tgz -C ~/apps/chaohan data           # 영상 파일 백업
 ```
 
 ### 처음 설치할 때 (기록)

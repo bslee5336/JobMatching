@@ -54,10 +54,12 @@ async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
   const country = isOneOf(["KR", "VN"] as const, sp.country) ? sp.country : "";
   const category = isOneOf(JOB_CATEGORIES, sp.category) ? sp.category : "";
   const level = isOneOf(STUDY_LEVELS, sp.level) ? sp.level : "";
+  // ?visa=grad: 국내 대학 졸업생용 D-10·E-7 공고 (F4/F5 → F1)
+  const grad = sp.visa === "grad";
   const t = dict.opp;
 
   let items: AnyOpportunity[];
-  if (tab === "jobs") items = (await listPublicJobs({ country, category, q })).map((data) => ({ type: "JOB", data }));
+  if (tab === "jobs") items = (await listPublicJobs({ country, category, q, grad })).map((data) => ({ type: "JOB", data }));
   else if (tab === "agencies") items = (await listPublicAgencyServices(q)).map((data) => ({ type: "AGENCY_SERVICE", data }));
   else items = (await listPublicPrograms({ level, q })).map((data) => ({ type: "UNIV_PROGRAM", data }));
 
@@ -95,6 +97,19 @@ async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
               <Select name="category" options={optionsOf(JOB_CATEGORIES, dict.enums.jobCategory)} defaultValue={category} placeholder={t.filters.all} />
             </label>
           </>
+        )}
+        {tab === "jobs" && (
+          <label className="flex items-center gap-2 text-sm sm:col-span-4">
+            <input type="checkbox" name="visa" value="grad" defaultChecked={grad} className="size-4 accent-brand-600" />
+            <span className="text-slate-700">{dict.grad.filter}</span>
+          </label>
+        )}
+        {tab === "programs" && (
+          <div className="sm:col-span-4">
+            <Link href={`/${lang}/pathways`} className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">
+              {dict.pathway.browseLink} →
+            </Link>
+          </div>
         )}
         {tab === "programs" && (
           <label className="space-y-1.5 text-sm sm:col-span-2">

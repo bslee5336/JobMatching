@@ -12,7 +12,7 @@ type OrgSeed = {
   name: string;
   locale: "ko" | "vi" | "en";
   org: {
-    type: "COMPANY" | "STUDY_AGENCY" | "UNIVERSITY";
+    type: "COMPANY" | "STUDY_AGENCY" | "UNIVERSITY" | "LABOR_AGENT";
     nameKo: string;
     nameVi?: string;
     country: string;
@@ -74,7 +74,25 @@ const ORGS: OrgSeed[] = [
       description: "교육국제화역량 인증대학 (IEQAS)",
     },
   },
+  {
+    email: "demo.labor@example.com",
+    name: "Trần Văn Minh",
+    locale: "vi",
+    org: {
+      type: "LABOR_AGENT",
+      nameKo: "VN-KR 인력송출(주)",
+      nameVi: "Công ty Phái cử Lao động VN-KR",
+      country: "VN",
+      region: "Hà Nội",
+      bizRegNo: "0108888888",
+      agencyLicenseNo: "GP-123/LĐTBXH",
+      description: "해외취업 송출 허가 기관 (데모)",
+    },
+  },
 ];
+
+// 데모 기관은 PRO 요금제로 시작 (AI 도우미·게시 한도 확인용). 데모 전용 — 운영 DB에는 시드하지 않는다.
+const DEMO_PLAN = { plan: "PRO", planUntil: new Date(Date.now() + 365 * 86400_000) };
 
 async function main() {
   const password = process.env.DEMO_PASSWORD;
@@ -86,6 +104,7 @@ async function main() {
     const existing = await db.user.findUnique({ where: { email: s.email }, include: { memberships: true } });
     if (existing) {
       orgIds[s.org.type + s.org.country] = existing.memberships[0].orgId;
+      await db.organization.update({ where: { id: existing.memberships[0].orgId }, data: DEMO_PLAN });
       continue;
     }
     const user = await db.user.create({
@@ -96,7 +115,7 @@ async function main() {
         role: "ORG_MEMBER",
         passwordHash,
         memberships: {
-          create: { role: "OWNER", org: { create: { ...s.org, verifyStatus: "VERIFIED", reviewedAt: new Date() } } },
+          create: { role: "OWNER", org: { create: { ...s.org, ...DEMO_PLAN, verifyStatus: "VERIFIED", reviewedAt: new Date() } } },
         },
       },
       include: { memberships: true },

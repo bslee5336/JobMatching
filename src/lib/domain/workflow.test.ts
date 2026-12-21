@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canMessage, canTransitionApplication, canTransitionEngagement, nextApplicationStatuses, nextOfferStatuses, nextPartnershipStatuses, offerConditionMet, visibleToOrg } from "./workflow";
+import { canMessage, canTransitionApplication, canTransitionEngagement, nextApplicationStatuses, nextOfferStatuses, nextPartnershipStatuses, offerConditionMet, visibleToOrg, toggleDeploymentStep, deploymentProgress, pathwayNextStep } from "./workflow";
 import { profileCompleteness } from "./completeness";
 
 describe("지원 상태 전이", () => {
@@ -97,5 +97,27 @@ describe("Phase 3 workflow", () => {
     expect(canMessage("app", "SCREENING")).toBe(true);
     expect(canMessage("eng", "REQUESTED")).toBe(false);
     expect(canMessage("eng", "ACCEPTED")).toBe(true);
+  });
+});
+
+describe("Phase 4: 송출 절차·Pathway", () => {
+  it("단계 완료·취소, 출국 시 DEPARTED", () => {
+    const a = toggleDeploymentStep({}, "CONTRACT", true, new Date("2026-12-01T00:00:00Z"))!;
+    expect(a.steps.CONTRACT).toBe("2026-12-01T00:00:00.000Z");
+    expect(a.status).toBe("IN_PROGRESS");
+    // 이미 완료된 단계의 시각은 바꾸지 않는다
+    expect(toggleDeploymentStep(a.steps, "CONTRACT", true)!.steps.CONTRACT).toBe("2026-12-01T00:00:00.000Z");
+    const b = toggleDeploymentStep(a.steps, "DEPARTED", true)!;
+    expect(b.status).toBe("DEPARTED");
+    expect(deploymentProgress(b.steps)).toBe(2);
+    expect(toggleDeploymentStep(b.steps, "DEPARTED", false)!.status).toBe("IN_PROGRESS");
+    expect(toggleDeploymentStep({}, "NOPE", true)).toBeNull();
+  });
+
+  it("학위 단계 진학: 어학 등록 완료 + TOPIK", () => {
+    expect(pathwayNextStep({ minTopik: 3 }, "ACCEPTED", 5)).toEqual({ ready: false, reason: "LANG_NOT_DONE" });
+    expect(pathwayNextStep({ minTopik: 3 }, "COMPLETED", 2)).toEqual({ ready: false, reason: "TOPIK" });
+    expect(pathwayNextStep({ minTopik: 3 }, "COMPLETED", 3)).toEqual({ ready: true });
+    expect(pathwayNextStep({ minTopik: null }, "COMPLETED", null)).toEqual({ ready: true });
   });
 });

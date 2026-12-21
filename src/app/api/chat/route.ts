@@ -5,6 +5,7 @@ import { hasAiConsent } from "@/lib/matching/engine";
 import { ensureConversation, runChatTurn, type ChatEvent, type Persona } from "@/lib/chat/agent";
 import { getMyOrg } from "@/lib/auth/org";
 import { isLocale } from "@/lib/i18n/config";
+import { aiToolsAllowed } from "@/lib/billing";
 
 // 상담 챗봇 스트리밍 API. 응답은 NDJSON (한 줄에 이벤트 하나).
 export async function POST(req: Request) {
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
     else if (org.type === "COMPANY" || org.type === "UNIVERSITY") persona = "ORG_ASSISTANT";
     else return Response.json({ error: "forbidden" }, { status: 403 });
     if (!aiConfigured()) return Response.json({ error: "unavailable" }, { status: 503 });
+    if (!aiToolsAllowed(org)) return Response.json({ error: "planRequired" }, { status: 402 });
     orgId = org.id;
   } else {
     return Response.json({ error: "forbidden" }, { status: 403 });

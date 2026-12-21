@@ -23,6 +23,7 @@ import {
 import { aiConfigured } from "@/lib/ai/claude";
 import { translateAll, type Lang } from "@/lib/ai/translate";
 import { draftPosting, type PostingValues, type PostingWarning } from "@/lib/ai/posting";
+import { aiToolsAllowed, canOpenAnother } from "@/lib/billing";
 
 export type OppFormState = { error?: string } | undefined;
 
@@ -58,6 +59,7 @@ export async function draftPostingAction(_prev: DraftState, formData: FormData):
   const me = await currentOrgMember();
   if (!me || me.org.verifyStatus !== "VERIFIED") return { error: "forbidden" };
   if (!aiConfigured()) return { error: "unavailable" };
+  if (!aiToolsAllowed(me.org)) return { error: "planRequired" };
   const kind = ORG_OPP_TYPE[me.org.type as keyof typeof ORG_OPP_TYPE];
   if (!kind) return { error: "unsupported" };
   const notes = String(formData.get("notes") ?? "").trim();
@@ -224,6 +226,12 @@ export async function setOpportunityStatus(formData: FormData) {
 
   const where = { id, orgId: me.org.id };
   const kind = ORG_OPP_TYPE[me.org.type as keyof typeof ORG_OPP_TYPE];
+  // 요금제 한도: 이미 게시 중인 것을 다시 게시하는 경우는 세지 않는다
+  if (status === "OPEN") {
+    const current =
+      kind === "JOB" ? await db.jobPosting.findFirst({ where, select: { status: true } }) : kind === "AGENCY_SERVICE" ? await db.agencyService.findFirst({ where, select: { status: true } }) : await db.universityProgram.findFirst({ where, select: { status: true } });
+    if (!current || (current.status !== "OPEN" && !(await canOpenAnother(me.org)))) return;
+  }
   if (kind === "JOB") {
     // 게시 직전에 E-9 금지 규칙을 한 번 더 확인 (과거 데이터 방어)
     if (status === "OPEN") {

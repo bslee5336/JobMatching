@@ -152,6 +152,8 @@ export function prefilterScore(c: CandidateMatchInput, o: OppMatchInput, verdict
     if (c.minSalary && o.salaryMax && c.salaryCurrency === o.currency) parts.conditions += o.salaryMax >= c.minSalary ? 5 : 0;
     else parts.conditions += 3;
     parts.growth = o.workCountry === "KR" && o.visaTypes.some(isE7) ? 10 : o.workCountry === "KR" ? 7 : 5;
+    // 국내 대학 졸업(예정)자 × D-10·E-7 공고: 유학 → 취업 연결 경로 (F4/F5 → F1)
+    if (c.krGraduate && o.workCountry === "KR" && o.visaTypes.some((v) => isE7(v) || v === "D-10")) parts.growth += 6;
   } else if (o.type === "UNIV_PROGRAM") {
     const levels = c.studyLevels ?? [];
     parts.fit = levels.includes(o.level) ? 32 : levels.length === 0 ? 12 : 4;

@@ -71,7 +71,7 @@ export function ChatPanel({
       if (!res.ok || !res.body) {
         const err = (await res.json().catch(() => ({}))) as { error?: string };
         rollback();
-        setNotice({ tone: "error", text: err.error === "consent" ? t.needConsent : err.error === "unavailable" ? t.unavailable : t.error });
+        setNotice({ tone: "error", text: err.error === "consent" ? t.needConsent : err.error === "unavailable" ? t.unavailable : err.error === "planRequired" ? t.planRequired : t.error });
         return;
       }
       const reader = res.body.getReader();
