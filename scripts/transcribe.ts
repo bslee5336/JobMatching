@@ -42,7 +42,7 @@ async function transcribe(tool: NonNullable<Awaited<ReturnType<typeof ready>>>, 
     const wav = path.join(dir, "a.wav");
     await run(tool.ffmpeg, ["-nostdin", "-loglevel", "error", "-i", path.join(dataDir(), "videos", videoFile), "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "-t", "180", wav], { timeout: 120_000 });
     const base = path.join(dir, "out");
-    await run(tool.bin, ["-m", tool.model, "-f", wav, "-l", "auto", "-t", String(Number(process.env.WHISPER_THREADS) || 4), "-oj", "-of", base, "-np"], { timeout: 900_000, maxBuffer: 16 * 1024 * 1024 });
+    await run(tool.bin, ["-m", tool.model, "-f", wav, "-l", "auto", "-t", String(Number(process.env.WHISPER_THREADS) || 4), "-oj", "-of", base, "-np", "-ml", "80", "-sow"], { timeout: 900_000, maxBuffer: 16 * 1024 * 1024 });
     return parseWhisperJson(JSON.parse(await readFile(`${base}.json`, "utf8")));
   } finally {
     await rm(dir, { recursive: true, force: true });
