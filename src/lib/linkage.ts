@@ -1,4 +1,5 @@
 import "server-only";
+import { policy } from "@/lib/rules";
 import { db } from "@/lib/db";
 import { evaluateProgram, evaluateProxy, type CandidateFacts } from "@/lib/domain/eligibility";
 
@@ -25,7 +26,7 @@ type ProgramLike = Parameters<typeof evaluateProgram>[1] & { orgId: string; acce
 
 /** 학생 × 과정 대행 지원 판정: 과정 규칙 + 대행 허용·제휴·위임 HARD 규칙 */
 export function proxyVerdict(facts: CandidateFacts, program: ProgramLike, partners: Set<string>, delegated: boolean) {
-  return evaluateProxy(evaluateProgram(facts, program), {
+  return evaluateProxy(evaluateProgram(facts, program, policy()), {
     acceptsAgencyApplications: program.acceptsAgencyApplications,
     partnershipActive: partners.has(program.orgId),
     delegated,

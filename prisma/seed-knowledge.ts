@@ -78,9 +78,16 @@ const ARTICLES: Article[] = [
 
 async function main() {
   let n = 0;
+  let kept = 0;
   for (const a of ARTICLES) {
     for (const locale of ["ko", "vi", "en"] as const) {
       const [title, body] = a[locale];
+      // 운영자가 화면에서 고친 문서(editedAt)는 덮어쓰지 않는다 (AD-04)
+      const cur = await db.knowledgeArticle.findUnique({ where: { slug_locale: { slug: a.slug, locale } }, select: { editedAt: true } });
+      if (cur?.editedAt) {
+        kept++;
+        continue;
+      }
       await db.knowledgeArticle.upsert({
         where: { slug_locale: { slug: a.slug, locale } },
         create: { slug: a.slug, locale, title, body, sourceUrl: a.sourceUrl, tags: a.tags },
@@ -89,7 +96,7 @@ async function main() {
       n++;
     }
   }
-  console.log(`[seed:knowledge] ${n} articles`);
+  console.log(`[seed:knowledge] ${n} articles, ${kept} kept (edited by staff)`);
 }
 
 main().finally(() => db.$disconnect());

@@ -14,3 +14,14 @@ export const onRequestError: Instrumentation.onRequestError = async (err, reques
     console.error("[instrumentation] could not record error", e instanceof Error ? e.message : e);
   }
 };
+
+// 서버 시작 때 적격성 정책(AD-03)을 읽어 둔다
+export async function register() {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  try {
+    const { ensurePolicy } = await import("@/lib/rules");
+    await ensurePolicy(true);
+  } catch (e) {
+    console.error("[instrumentation] could not load rule policy", e instanceof Error ? e.message : e);
+  }
+}

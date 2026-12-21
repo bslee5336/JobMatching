@@ -17,8 +17,8 @@ export function Pill({ tone = "slate", children, className = "" }: { tone?: Tone
 
 export function statusTone(status: string): Tone {
   if (["COMPLETED", "ACCEPTED", "OPEN", "ELIGIBLE", "CONTRACTED"].includes(status)) return "emerald";
-  if (["REJECTED", "WITHDRAWN", "VISA_DENIED", "DECLINED", "CANCELLED", "INELIGIBLE", "CLOSED"].includes(status)) return status === "CLOSED" ? "slate" : "red";
+  if (["REJECTED", "WITHDRAWN", "VISA_DENIED", "DECLINED", "CANCELLED", "INELIGIBLE", "CLOSED", "REMOVED", "SUSPENDED", "DISMISSED"].includes(status)) return status === "CLOSED" ? "slate" : "red";
   if (["OFFERED", "VISA_PROCESSING", "IN_PROGRESS"].includes(status)) return "violet";
-  if (["NEEDS_ACTION", "DRAFT"].includes(status)) return "amber";
+  if (["NEEDS_ACTION", "DRAFT", "REVIEW", "PENDING"].includes(status)) return "amber";
   return "brand";
 }

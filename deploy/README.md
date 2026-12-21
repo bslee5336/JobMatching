@@ -28,6 +28,11 @@ deploy/devsrv2/deploy.sh          # HEAD 배포 (다른 커밋·태그: deploy.s
 ```
 새 릴리스 빌드 → `prisma migrate deploy` → 안내 문서 갱신 → 전환 → 재시작 → `/vi` 응답 확인. 실패하면 이전 릴리스로 자동 복구합니다(DB 마이그레이션은 되돌리지 않음). 커밋 안 된 변경은 배포되지 않습니다.
 
+### 운영 화면 (Phase 6)
+- 안내 문서: 배포 때 `db:seed:knowledge`가 코드의 문서로 덮어쓰지만, 운영자가 `/ko/admin/knowledge`에서 고친 문서(수정 표시 ✎)는 그대로 둡니다. 코드 버전으로 되돌리려면 그 문서의 `editedAt`을 비운 뒤 다시 배포합니다
+- 적격성 규칙: `/ko/admin/rules`에서 저장하면 바로 적용됩니다(서버가 60초마다 다시 읽음). 설정이 하나도 없으면 코드 기본값(v0)
+- 신고·공고 심사: `/ko/admin/reports`, `/ko/admin/moderation`. AI 심사는 `ANTHROPIC_API_KEY`가 있을 때만 돌고, 없으면 규칙 검사만 합니다
+
 ### 운영 명령
 ```bash
 systemctl --user status chaohan-app chaohan-db

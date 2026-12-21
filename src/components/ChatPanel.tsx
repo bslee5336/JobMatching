@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { fill } from "@/lib/format";
+import { rateConversation } from "@/app/actions/chatReview";
 import { Alert } from "./form";
 import { Icon, btn } from "./ui";
 
@@ -31,6 +32,7 @@ export function ChatPanel({
   conversationId,
   basePath = "/chat",
   suggestions,
+  initialRating = null,
 }: {
   lang: Locale;
   dict: Dictionary;
@@ -39,6 +41,8 @@ export function ChatPanel({
   /** 대화 주소 (언어 제외), 예: "/chat", "/org/assistant" */
   basePath?: string;
   suggestions?: string[];
+  /** 이 대화에 남긴 평가 (1 / -1) */
+  initialRating?: number | null;
 }) {
   const t = dict.chat;
   const chips = suggestions ?? t.suggestions;
@@ -48,6 +52,13 @@ export function ChatPanel({
   const [tool, setTool] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "error" | "info"; text: string } | null>(null);
   const [input, setInput] = useState("");
+  const [rating, setRating] = useState<number | null>(initialRating);
+  const rate = async (r: 1 | -1) => {
+    if (!convId) return;
+    setRating(r);
+    const res = await rateConversation(convId, r);
+    if (!res.ok) setRating(null);
+  };
   const endRef = useRef<HTMLDivElement>(null);
   const scroll = () => requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end" }));
 
@@ -171,9 +182,28 @@ export function ChatPanel({
             <span className="max-sm:hidden">{t.send}</span>
           </button>
         </form>
-        <p className="text-[11px] leading-relaxed text-slate-400">
-          {t.disclaimer} {t.retention}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[11px] leading-relaxed text-slate-400">
+            {t.disclaimer} {t.retention}
+          </p>
+          {convId && !busy && lines.some((l) => l.role === "assistant" && l.text) && (
+            <div className="flex items-center gap-1 text-xs text-slate-500" role="group" aria-label={t.rateLabel}>
+              <span>{rating ? t.rateThanks : t.rateLabel}</span>
+              {([1, -1] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => rate(r)}
+                  aria-pressed={rating === r}
+                  aria-label={r === 1 ? t.rateUp : t.rateDown}
+                  className={`rounded-lg px-1.5 py-0.5 text-base transition-colors ${rating === r ? "bg-brand-50 ring-1 ring-brand-300" : "opacity-60 hover:bg-slate-100 hover:opacity-100"}`}
+                >
+                  {r === 1 ? "👍" : "👎"}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

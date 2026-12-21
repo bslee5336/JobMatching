@@ -13,14 +13,16 @@ import {
   COUNTRIES,
   CURRENCIES,
   EDU_LEVELS,
-  FORBIDDEN_VISA_TYPES,
   JOB_CATEGORIES,
   KR_VISA_TYPES,
   ORG_OPP_TYPE,
   STUDY_LEVELS,
   isOneOf,
+  type OppTypeCode,
 } from "@/lib/domain/catalog";
 import { aiConfigured } from "@/lib/ai/claude";
+import { policy } from "@/lib/rules";
+import { loadOppRow, rescreenAfterEdit, screenForPublish, setOppStatus } from "@/lib/moderation";
 import { translateAll, type Lang } from "@/lib/ai/translate";
 import { draftPosting, type PostingValues, type PostingWarning } from "@/lib/ai/posting";
 import { aiToolsAllowed, canOpenAnother } from "@/lib/billing";
@@ -159,7 +161,7 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
     if (!p.success) return { error: "invalid" };
     const d = p.data;
     const visaRaw = formData.getAll("visaTypes").map(String);
-    if (visaRaw.some((v) => (FORBIDDEN_VISA_TYPES as readonly string[]).includes(v))) return { error: "forbiddenVisa" };
+    if (visaRaw.some((v) => policy().forbiddenVisas.includes(v))) return { error: "forbiddenVisa" };
     const visaTypes = d.workCountry === "KR" ? many(formData, "visaTypes", KR_VISA_TYPES) : [];
     if (d.workCountry === "KR" && visaTypes.length === 0) return { error: "visaRequired" };
     if (d.salaryMax !== null && d.salaryMax < d.salaryMin) return { error: "salaryRange" };
@@ -167,7 +169,7 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
     const data = { ...d, visaTypes, housing: raw.housing === "on", translations };
     let savedId = id;
     if (id) {
-      const r = await db.jobPosting.updateMany({ where: { id, orgId }, data });
+      const r = await db.jobPosting.updateMany({ where: { id, orgId, status: { not: "REMOVED" } }, data });
       if (r.count === 0) return { error: "forbidden" };
     } else {
       savedId = (await db.jobPosting.create({ data: { ...data, orgId, status: "DRAFT" } })).id;
@@ -191,7 +193,7 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
     };
     let savedId = id;
     if (id) {
-      const r = await db.agencyService.updateMany({ where: { id, orgId }, data });
+      const r = await db.agencyService.updateMany({ where: { id, orgId, status: { not: "REMOVED" } }, data });
       if (r.count === 0) return { error: "forbidden" };
     } else {
       savedId = (await db.agencyService.create({ data: { ...data, orgId, status: "DRAFT" } })).id;
@@ -204,18 +206,21 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
     const data = { ...p.data, acceptsAgencyApplications: raw.acceptsAgencyApplications === "on", translations };
     let savedId = id;
     if (id) {
-      const r = await db.universityProgram.updateMany({ where: { id, orgId }, data });
+      const r = await db.universityProgram.updateMany({ where: { id, orgId, status: { not: "REMOVED" } }, data });
       if (r.count === 0) return { error: "forbidden" };
     } else {
       savedId = (await db.universityProgram.create({ data: { ...data, orgId, status: "DRAFT" } })).id;
     }
     scheduleTranslation(kind, savedId!, p.data.description, p.data.descLang, translations);
   }
+  // 게시 중인 글을 고쳤으면 다시 심사 (AD-02)
+  if (id) await rescreenAfterEdit(kind, id);
 
   redirect(`/${lang}/org/opportunities`);
 }
 
-/** 게시(OPEN) · 마감(CLOSED) · 임시저장(DRAFT) 전환. 게시는 인증된 기관만. */
+/** 게시(OPEN) · 마감(CLOSED) · 임시저장(DRAFT) 전환. 게시는 인증된 기관만, 게시 전 심사(AD-02).
+ *  REVIEW(심사 중)에서는 고친 뒤 다시 게시하거나 내릴 수만 있고, REMOVED(운영자 삭제)는 바꿀 수 없다. */
 export async function setOpportunityStatus(formData: FormData) {
   const me = await currentOrgMember();
   if (!me) return;
@@ -225,25 +230,20 @@ export async function setOpportunityStatus(formData: FormData) {
   if (status === "OPEN" && me.org.verifyStatus !== "VERIFIED") return;
 
   const where = { id, orgId: me.org.id };
-  const kind = ORG_OPP_TYPE[me.org.type as keyof typeof ORG_OPP_TYPE];
+  const kind = ORG_OPP_TYPE[me.org.type as keyof typeof ORG_OPP_TYPE] as OppTypeCode | undefined;
+  if (!kind) return;
+  const current = await loadOppRow(kind, id);
+  if (!current || current.orgId !== me.org.id || current.status === "REMOVED") return;
   // 요금제 한도: 이미 게시 중인 것을 다시 게시하는 경우는 세지 않는다
-  if (status === "OPEN") {
-    const current =
-      kind === "JOB" ? await db.jobPosting.findFirst({ where, select: { status: true } }) : kind === "AGENCY_SERVICE" ? await db.agencyService.findFirst({ where, select: { status: true } }) : await db.universityProgram.findFirst({ where, select: { status: true } });
-    if (!current || (current.status !== "OPEN" && !(await canOpenAnother(me.org)))) return;
+  if (status === "OPEN" && current.status !== "OPEN" && !(await canOpenAnother(me.org))) return;
+  // 게시 직전에 금지 비자 규칙을 한 번 더 확인 (과거 데이터 방어)
+  if (kind === "JOB" && status === "OPEN") {
+    const job = await db.jobPosting.findFirst({ where });
+    if (!job || (job.workCountry === "KR" && (job.visaTypes.length === 0 || job.visaTypes.some((v) => policy().forbiddenVisas.includes(v))))) return;
   }
-  if (kind === "JOB") {
-    // 게시 직전에 E-9 금지 규칙을 한 번 더 확인 (과거 데이터 방어)
-    if (status === "OPEN") {
-      const job = await db.jobPosting.findFirst({ where });
-      if (!job || (job.workCountry === "KR" && (job.visaTypes.length === 0 || job.visaTypes.includes("E-9")))) return;
-    }
-    await db.jobPosting.updateMany({ where, data: { status } });
-  } else if (kind === "AGENCY_SERVICE") {
-    await db.agencyService.updateMany({ where, data: { status } });
-  } else if (kind === "UNIV_PROGRAM") {
-    await db.universityProgram.updateMany({ where, data: { status } });
-  }
-  await db.auditLog.create({ data: { actorId: me.user.id, action: `OPP_${status}`, target: `${kind}:${id}` } });
+  let next = status;
+  if (status === "OPEN" && current.status !== "OPEN") next = await screenForPublish(kind, id);
+  await setOppStatus(kind, id, next, [current.status]);
+  await db.auditLog.create({ data: { actorId: me.user.id, action: `OPP_${next}`, target: `${kind}:${id}` } });
   refresh();
 }

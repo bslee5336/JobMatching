@@ -35,7 +35,7 @@ async function Chat({ lang, dict, searchParams }: { lang: Locale; dict: Dictiona
   const selected = typeof sp.c === "string" ? sp.c : null;
   const [consent, conversations] = await Promise.all([
     hasAiConsent(user.id),
-    db.chatConversation.findMany({ where: { userId: user.id, expiresAt: { gt: new Date() } }, orderBy: { updatedAt: "desc" }, take: 20, select: { id: true, title: true, updatedAt: true } }),
+    db.chatConversation.findMany({ where: { userId: user.id, expiresAt: { gt: new Date() } }, orderBy: { updatedAt: "desc" }, take: 20, select: { id: true, title: true, updatedAt: true, rating: true } }),
   ]);
   const configured = aiConfigured();
   const current = selected ? conversations.find((c) => c.id === selected) : undefined;
@@ -81,7 +81,7 @@ async function Chat({ lang, dict, searchParams }: { lang: Locale; dict: Dictiona
         )}
       </Card>
       {/* 대화를 바꾸면 패널 상태를 새로 시작한다 */}
-      <ChatPanel key={current?.id ?? "new"} lang={lang} dict={dict} initial={lines} conversationId={current?.id ?? null} />
+      <ChatPanel key={current?.id ?? "new"} lang={lang} dict={dict} initial={lines} conversationId={current?.id ?? null} initialRating={current?.rating ?? null} />
     </div>
   );
 }

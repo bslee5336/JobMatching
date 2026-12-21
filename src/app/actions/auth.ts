@@ -9,7 +9,7 @@ import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n/config";
 
-export type AuthErrorKey = "invalid" | "credentials" | "emailTaken" | "consent" | "licenseRequired" | "rate";
+export type AuthErrorKey = "invalid" | "credentials" | "emailTaken" | "consent" | "licenseRequired" | "rate" | "suspended";
 export type AuthState = { error?: AuthErrorKey } | undefined;
 
 const CONSENT_VERSION = "2026-12";
@@ -121,9 +121,10 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   if (!(await allow(`login:u:${email}`, 10, 900)) || !(await allow(`login:ip:${ip}`, 50, 900))) return { error: "rate" };
 
   const user = await db.user.findUnique({ where: { email: parsed.data.email } });
-  if (!user || user.status !== "ACTIVE" || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
-    return { error: "credentials" };
-  }
+  if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) return { error: "credentials" };
+  // 비밀번호가 맞을 때만 정지 사실을 알린다 (계정 상태를 남에게 흘리지 않게)
+  if (user.status === "SUSPENDED") return { error: "suspended" };
+  if (user.status !== "ACTIVE") return { error: "credentials" };
 
   await createSession(user.id);
   redirect(`/${lang}/dashboard`);

@@ -48,6 +48,11 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
       {(!user || user.role === "CANDIDATE") && <NavLink href={`/${lang}/opportunities`}>{n.opportunities}</NavLink>}
       {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/matches`}>{n.matches}</NavLink>}
       {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/chat`}>{n.chat}</NavLink>}
+      {user?.role === "CANDIDATE" && (
+        <NavLink href={`/${lang}/study-path`} wide>
+          {n.studyPath}
+        </NavLink>
+      )}
       {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/my/applications`}>{n.myApplications}</NavLink>}
       {user?.role === "ORG_MEMBER" && org?.type === "LABOR_AGENT" && <NavLink href={`/${lang}/org/workers`}>{n.workers}</NavLink>}
       {user?.role === "ORG_MEMBER" && org?.type !== "LABOR_AGENT" && (
@@ -83,18 +88,34 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
               <Link href={`/${lang}/admin/orgs`} className={`${btn.base} ${btn.ghost} ${btn.md} max-sm:hidden`}>
                 {t.admin}
               </Link>
-              <Link href={`/${lang}/admin/stats`} className={`${btn.base} ${btn.ghost} ${btn.md} max-md:hidden`}>
-                {n.stats}
-              </Link>
-              <Link href={`/${lang}/admin/billing`} className={`${btn.base} ${btn.ghost} ${btn.md} max-md:hidden`}>
-                {n.billing}
-              </Link>
-              <Link href={`/${lang}/admin/documents`} className={`${btn.base} ${btn.ghost} ${btn.md} max-lg:hidden`}>
-                {n.documents}
-              </Link>
-              <Link href={`/${lang}/admin/system`} className={`${btn.base} ${btn.ghost} ${btn.md} max-lg:hidden`}>
-                {n.system}
-              </Link>
+              <details className="relative max-sm:hidden">
+                <summary className={`${btn.base} ${btn.ghost} ${btn.md} cursor-pointer list-none`}>
+                  {n.adminMenu}
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </summary>
+                <div className="absolute right-0 z-50 mt-1 grid w-56 gap-0.5 rounded-xl border bg-white p-1.5 shadow-lg">
+                  {(
+                    [
+                      ["reports", n.reports],
+                      ["moderation", n.moderation],
+                      ["documents", n.documents],
+                      ["rules", n.rules],
+                      ["ai", n.aiAdmin],
+                      ["knowledge", n.knowledge],
+                      ["conversations", n.conversations],
+                      ["billing", n.billing],
+                      ["stats", n.stats],
+                      ["system", n.system],
+                    ] as const
+                  ).map(([path, label]) => (
+                    <Link key={path} href={`/${lang}/admin/${path}`} className="rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
             </>
           )}
           <Link href={`/${lang}/notifications`} aria-label={n.notifications} title={n.notifications} className={`${btn.base} ${btn.ghost} relative size-9 p-0`}>

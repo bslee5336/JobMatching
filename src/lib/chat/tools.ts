@@ -2,6 +2,9 @@ import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { adminIds } from "@/lib/billing";
+import { notify } from "@/lib/notify";
+import { planForAi, studyPlanFor } from "@/lib/studyPath";
 import { getCandidateProfile } from "@/lib/candidate";
 import { evaluate, getOpportunity, loadOpportunityMap, orgName, type AnyOpportunity } from "@/lib/opportunities";
 import { latestMatches, toMatchInput, toOppInput } from "@/lib/matching/engine";
@@ -176,12 +179,29 @@ export const TOOLS: Record<string, ToolDef> = {
     },
   },
 
+  plan_study_path: {
+    tool: tool(
+      "plan_study_path",
+      "Plan study routes to Korean degree programs for the signed-in candidate: programs they can apply to now, programs reachable through a Korean language course first (with estimated terms to the required TOPIK level), and programs not possible now and why. Uses the rule engine and open programs only.",
+      {},
+      [],
+    ),
+    input: z.object({}),
+    run: async (_: never, ctx) => {
+      const p = await getCandidateProfile(ctx.userId);
+      if (!p) return { error: "no candidate profile" };
+      const { plan } = await studyPlanFor(p, ctx.locale, ctx.locale);
+      return { ...planForAi(plan, ctx.baseUrl, ctx.locale), pageUrl: `${ctx.baseUrl}/${ctx.locale}/study-path` };
+    },
+  },
+
   escalate_to_human: {
     tool: tool("escalate_to_human", "Ask platform staff to review this conversation, for example for legal or visa questions without a guide, suspected broker fraud, complaints, or when the candidate asks for a person.", { reason: { type: "string" } }, ["reason"]),
     input: z.object({ reason: z.string().max(500) }),
     run: async (q: { reason: string }, ctx) => {
       await db.chatConversation.update({ where: { id: ctx.conversationId }, data: { escalated: true } });
       await db.auditLog.create({ data: { actorId: ctx.userId, action: "CHAT_ESCALATED", target: `ChatConversation:${ctx.conversationId}`, meta: { reason: q.reason } } });
+      await notify(await adminIds(), "CHAT_ESCALATED", { title: q.reason.slice(0, 120) }, `/admin/conversations/${ctx.conversationId}`);
       return { ok: true, message: "Staff will review this conversation." };
     },
   },
@@ -198,7 +218,7 @@ export async function searchKnowledge(query: string, locale: string) {
     .slice(0, 8);
   if (!words.length) return { results: [] };
   const rows = await db.knowledgeArticle.findMany({
-    where: { OR: words.flatMap((w) => [{ title: { contains: w, mode: "insensitive" as const } }, { body: { contains: w, mode: "insensitive" as const } }, { tags: { has: w } }]) },
+    where: { active: true, OR: words.flatMap((w) => [{ title: { contains: w, mode: "insensitive" as const } }, { body: { contains: w, mode: "insensitive" as const } }, { tags: { has: w } }]) },
     take: 50,
   });
   const scored = rows

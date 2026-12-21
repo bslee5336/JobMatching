@@ -70,7 +70,7 @@ export function toOppInput(o: AnyOpportunity): OppMatchInput {
   };
 }
 
-async function allPublicOpportunities(): Promise<AnyOpportunity[]> {
+export async function allPublicOpportunities(): Promise<AnyOpportunity[]> {
   const [jobs, services, programs] = await Promise.all([
     db.jobPosting.findMany({ where: publicWhere, include: { org: orgSelect }, take: 500 }),
     db.agencyService.findMany({ where: publicWhere, include: { org: orgSelect }, take: 500 }),

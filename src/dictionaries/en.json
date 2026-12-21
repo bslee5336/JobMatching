@@ -122,7 +122,8 @@
       "emailTaken": "This email is already registered.",
       "consent": "Please accept the required consents.",
       "licenseRequired": "Study-abroad and labor-sending agencies must enter a license / registration number.",
-      "rate": "Too many attempts. Please try again in a few minutes."
+      "rate": "Too many attempts. Please try again in a few minutes.",
+      "suspended": "This account has been suspended for breaking platform rules. Contact: www.bzcom.vn"
     }
   },
   "countries": {
@@ -138,7 +139,8 @@
     "status": {
       "PENDING": "Pending review",
       "VERIFIED": "Verified",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "SUSPENDED": "Suspended"
     },
     "pendingNote": "An admin is reviewing the organization details you submitted.",
     "verifiedNote": "Your organization is verified. Posting jobs and programs opens in the next phase.",
@@ -217,7 +219,15 @@
     "pathways": "Pathways",
     "billing": "Billing",
     "documents": "Documents",
-    "system": "System"
+    "system": "System",
+    "reports": "Reports",
+    "moderation": "Listing review",
+    "rules": "Eligibility rules",
+    "aiAdmin": "AI bot",
+    "knowledge": "Guides",
+    "conversations": "Conversation review",
+    "adminMenu": "Admin menu",
+    "studyPath": "Study path"
   },
   "enums": {
     "jobCategory": {
@@ -276,7 +286,9 @@
     "oppStatus": {
       "DRAFT": "Draft",
       "OPEN": "Published",
-      "CLOSED": "Closed"
+      "CLOSED": "Closed",
+      "REVIEW": "Under review",
+      "REMOVED": "Removed by staff"
     },
     "appStatus": {
       "SUBMITTED": "Submitted",
@@ -587,7 +599,10 @@
       "minFundsUsd": "Proof of funds (USD)",
       "acceptsAgencyApplications": "Accept applications via agencies (Phase 3)",
       "none": "No requirement"
-    }
+    },
+    "resubmit": "Fix and resubmit",
+    "reviewNote": "Staff are checking this. Fix the points below and resubmit, or wait for their decision.",
+    "removedNote": "Removed under platform rules. It can't be published again."
   },
   "orgApps": {
     "title": "Manage applicants",
@@ -731,7 +746,11 @@
       "What should I prepare to apply for a job that needs TOPIK 3?"
     ],
     "goProfile": "Go to profile",
-    "planRequired": "The AI assistant is available on BASIC or higher."
+    "planRequired": "The AI assistant is available on BASIC or higher.",
+    "rateLabel": "Was this helpful?",
+    "rateThanks": "Thanks for rating",
+    "rateUp": "Helpful",
+    "rateDown": "Not helpful"
   },
   "notif": {
     "title": "Notifications",
@@ -775,7 +794,18 @@
       "GRAD_JOBS": "Enrolled in '{title}' — also check jobs in Korea after graduation (D-10 · E-7)",
       "DOC_VERIFIED": "Your document '{title}' was verified",
       "DOC_REJECTED": "Your document '{title}' was rejected: {note}",
-      "SYSTEM_ALERT": "System alert: {title}"
+      "SYSTEM_ALERT": "System alert: {title}",
+      "MOD_HOLD": "'{title}' needs a staff check and is not public yet",
+      "MOD_APPROVED": "'{title}' passed review and is now public",
+      "MOD_REMOVED": "'{title}' was removed under platform rules: {note}",
+      "MOD_QUEUE": "A listing needs review: {title}",
+      "REPORT_NEW": "New report: {title}",
+      "REPORT_DONE": "Staff reviewed and handled your report. Thank you",
+      "SANCTION_ORG": "Your organization has been suspended: {note}",
+      "SANCTION_LIFTED": "Your organization's suspension has been lifted",
+      "SANCTION_WARN": "Warning from staff: {note}",
+      "CHAT_ESCALATED": "AI chat asks for a staff check: {title}",
+      "CHAT_RESOLVED": "Staff answered your AI chat question: {note}"
     }
   },
   "messages": {
@@ -1320,5 +1350,264 @@
     "noErrors": "No errors recorded.",
     "clear": "Clear",
     "clearAll": "Clear all"
+  },
+  "sanction": {
+    "orgSuspended": "Your organization has been suspended for breaking platform rules. Your listings are hidden and you can't publish new ones."
+  },
+  "moderation": {
+    "title": "Listing review",
+    "subtitle": "Listings flagged by rules and AI. Held listings (under review) come first. AI only shows evidence; staff decide.",
+    "kinds": {
+      "BROKER_FEE": "Asks job seekers for money (deposit, broker fee)",
+      "E9_OR_BROKER": "Possible private E-9 brokering",
+      "DISCRIMINATION": "Discriminatory conditions (age, gender, marital status...)",
+      "CONTACT_OFFPLATFORM": "Pushes contact off the platform",
+      "UNREALISTIC": "Unrealistic terms or guarantees",
+      "FALSE_INFO": "Possibly false",
+      "OTHER": "Other"
+    },
+    "adminNote": "Staff note",
+    "queue": "To review",
+    "empty": "Nothing to review.",
+    "risk": {
+      "HIGH": "High risk",
+      "MEDIUM": "Caution",
+      "LOW": "Low"
+    },
+    "aiPending": "AI check pending",
+    "notePlaceholder": "Note (required to remove — the organization sees it)",
+    "approve": "Approve (publish)",
+    "remove": "Remove",
+    "recent": "Recent decisions",
+    "decided": {
+      "APPROVED": "Approved",
+      "REMOVED": "Removed"
+    }
+  },
+  "report": {
+    "button": "Report",
+    "reason": "Reason",
+    "reasons": {
+      "FRAUD": "Possible fraud",
+      "BROKER_FEE": "Asks for deposit / broker fee",
+      "DISCRIMINATION": "Discrimination",
+      "FALSE_INFO": "False information",
+      "HARASSMENT": "Harassment / inappropriate contact",
+      "SPAM": "Spam",
+      "OTHER": "Other"
+    },
+    "detail": "Details (optional)",
+    "detailHint": "Describe what happened. Don't include passport or bank numbers.",
+    "privacy": "The other side won't know who reported.",
+    "thanks": "Report received. Staff will review it.",
+    "sending": "Sending…",
+    "submit": "Send report",
+    "errors": {
+      "login": "Sign in to report.",
+      "invalid": "This can't be reported.",
+      "rate": "You've sent too many reports today. Try again tomorrow.",
+      "self": "You can't report yourself or your own organization."
+    }
+  },
+  "reportsAdmin": {
+    "title": "Reports",
+    "subtitle": "Reports grouped by target. Choose an action and give a reason; open reports on the same target are handled together. The reason is shown to whoever is acted on.",
+    "open": "Open reports",
+    "empty": "No open reports.",
+    "count": "{n} reports",
+    "targets": {
+      "JOB": "Job posting",
+      "AGENCY_SERVICE": "Agency service",
+      "UNIV_PROGRAM": "University program",
+      "ORG": "Organization",
+      "THREAD": "Message counterpart"
+    },
+    "view": "View",
+    "org": "Organization",
+    "user": "User",
+    "actions": {
+      "NONE": "No action (dismiss)",
+      "WARN": "Send warning",
+      "HIDE_OPP": "Remove listing",
+      "SUSPEND_ORG": "Suspend organization",
+      "SUSPEND_USER": "Suspend user"
+    },
+    "notePlaceholder": "Reason (required for actions)",
+    "apply": "Apply",
+    "suspended": "Suspended",
+    "noneSuspended": "No suspended organizations or users.",
+    "lift": "Lift suspension",
+    "done": "Recently handled"
+  },
+  "rulesAdmin": {
+    "title": "Eligibility rules",
+    "subtitle": "Policy values used for eligible / ineligible decisions. Preview the effect on current candidates and listings, then save a new version with a note. Changes apply immediately.",
+    "hard": "Required (not met = can't apply)",
+    "soft": "Recommended (shown as needs action)",
+    "visaSection": "Visas and residence status",
+    "forbiddenHelp": "Selected visas can't be used for jobs in Korea. E-9 (EPS) only goes through the government channel.",
+    "statusOnlyHelp": "One per line: 'visa: accepted current status' (e.g. D-10: D-10, D-2). Jobs offering only these visas accept only people who already hold a matching status.",
+    "severitySection": "Strength of each rule",
+    "severityHelp": "Forbidden visas, residence status and agency proxy rules are legal requirements and always required.",
+    "studySection": "Study programs",
+    "minEduFor": "Default minimum education — {level}",
+    "estimateHelp": "Only used for the estimated terms on the study path page.",
+    "preview": "Preview impact",
+    "previewing": "Calculating…",
+    "impactTitle": "Decisions that change",
+    "changed": "Changed values",
+    "blocked": "Eligible → can't apply",
+    "unblocked": "Can't apply → eligible",
+    "softened": "Eligible ↔ needs action",
+    "pairs": "Based on {n} candidate × public listing pairs",
+    "note": "Change note",
+    "noteHelp": "Why you're changing it (kept in history)",
+    "saving": "Saving…",
+    "save": "Save and apply new version",
+    "saved": "Saved as v{v}. It applies now.",
+    "history": "Versions",
+    "active": "Active",
+    "revert": "Revert to this version",
+    "defaults": "Code defaults",
+    "current": "Active version",
+    "fields": {
+      "forbiddenVisas": "Forbidden visas",
+      "statusOnlyVisas": "Visas needing a current status",
+      "e7MinEduHard": "Education is required for E-7-only jobs",
+      "krGradExperienceWaiver": "Korean university graduates (or soon) skip the experience requirement for E-7 jobs",
+      "krGradWindowMonths": "Months counted as about to graduate",
+      "termsPerTopikLevel": "Language terms per TOPIK level",
+      "monthsPerTerm": "Months per language term",
+      "defaultMinEdu": "Default minimum education",
+      "severity": "Strength"
+    },
+    "rules": {
+      "JOB_MIN_EDU": "Jobs: education (except E-7-only)",
+      "MIN_EXPERIENCE": "Jobs: experience",
+      "MIN_TOPIK": "Jobs: TOPIK",
+      "WORK_COUNTRY": "Jobs: preferred work country",
+      "PROGRAM_MIN_EDU": "Universities: education",
+      "LEVEL_MATCH": "Universities: preferred level",
+      "LANGUAGE_REQ": "Universities: language",
+      "MIN_GPA": "Universities: GPA",
+      "MIN_FUNDS": "Universities: proof of funds",
+      "AGENCY_LEVEL": "Agencies: service level",
+      "CONSULT_LANG": "Agencies: consulting language",
+      "BRANCH": "Agencies: branch"
+    },
+    "errors": {
+      "field": "Check this value: {field}",
+      "noChange": "Nothing changed.",
+      "invalid": "Invalid values. Preview again.",
+      "note": "Write a change note of at least 3 characters.",
+      "forbidden": "Not allowed."
+    }
+  },
+  "aiAdmin": {
+    "title": "AI bot",
+    "subtitle": "AI cost and satisfaction, chatbot prompt versions, guides and conversation review in one place.",
+    "cost30": "Cost, last 30 days (estimate)",
+    "costUnknown": "Some models have no price yet — estimated with the default price",
+    "costHint": "Based on public list prices",
+    "runs30": "AI calls (30 days)",
+    "failed": "{n} failed or refused",
+    "satisfaction": "Satisfaction (30 days)",
+    "escalated": "Staff checks requested (open)",
+    "toConversations": "Conversation review →",
+    "notConfigured": "ANTHROPIC_API_KEY is not set, so AI features are off (rules only).",
+    "byKind": "By feature",
+    "kind": "Feature",
+    "runs": "Calls",
+    "tokens": "Input/output tokens",
+    "cost": "Cost",
+    "noRuns": "No calls in the last 30 days.",
+    "byDay": "Cost per day",
+    "pricesNote": "Default model {model}. Cost = tokens × public list price, an estimate that may differ from your bill.",
+    "knowledge": "Guides",
+    "knowledgeLink": "{n} guides ({edited} edited by staff)",
+    "prompts": "System prompt versions",
+    "promptsHelp": "Read only. Prompts are reviewed and deployed with the code (a new #hash means a new version).",
+    "personas": {
+      "CANDIDATE_ADVISOR": "Job seeker / student advisor",
+      "ORG_ASSISTANT": "Company / university assistant",
+      "AGENCY_ASSISTANT": "Study agency assistant"
+    },
+    "kinds": {
+      "RERANK_CANDIDATE": "Recommendations (candidates)",
+      "RERANK_ORG": "Recommendations (organizations)",
+      "EXTRACT_PROFILE": "Profile extraction",
+      "CHAT": "Chatbot",
+      "TRANSLATE": "Translation",
+      "DRAFT_POSTING": "Listing writer",
+      "VIDEO_SUMMARY": "Video summary",
+      "MODERATION": "Listing review"
+    }
+  },
+  "kbAdmin": {
+    "title": "Guides",
+    "subtitle": "The chatbot searches these guides to answer visa and procedure questions. Guides edited here are not overwritten on deploy.",
+    "new": "New guide",
+    "off": "off",
+    "inactive": "Some languages off",
+    "slug": "Topic key",
+    "slugHint": "Lowercase letters, digits, hyphens (same key across languages)",
+    "locale": "Language",
+    "titleField": "Title",
+    "body": "Content",
+    "bodyHint": "Short and accurate, matching official sources. The chatbot quotes it.",
+    "sourceUrl": "Source URL",
+    "sourceHint": "Official site https://… or a site path /…",
+    "tags": "Keywords",
+    "tagsHint": "Comma separated (e.g. d-4, topik)",
+    "active": "Use in chatbot search",
+    "errDuplicate": "A guide with this topic and language already exists.",
+    "errField": "Check the value",
+    "errInvalid": "Couldn't save.",
+    "saving": "Saving…",
+    "save": "Save",
+    "saved": "Saved. The previous content is kept in history.",
+    "history": "History",
+    "noHistory": "No history yet.",
+    "restore": "Restore this content"
+  },
+  "convAdmin": {
+    "title": "Conversation review",
+    "subtitle": "Review AI chat conversations. Opening one is logged. For staff-check requests, your answer is sent to the user as a notification.",
+    "tabs": {
+      "escalated": "Staff checks",
+      "down": "👎 rated",
+      "recent": "Recent"
+    },
+    "empty": "No conversations.",
+    "resolved": "Resolved",
+    "escalatedPill": "Needs check",
+    "reason": "Reason given",
+    "reviewedAt": "Reviewed",
+    "note": "Review note / answer to the user",
+    "reply": "Send this to the user as a notification",
+    "resolve": "Mark resolved",
+    "markReviewed": "Mark reviewed"
+  },
+  "studyPath": {
+    "title": "Study path",
+    "subtitle": "Based on your education and language scores: Korean degree programs you can apply to now, and routes through a Korean language course.",
+    "candidateOnly": "Available for job seeker / student accounts.",
+    "basis": "Based on: education {edu} · TOPIK level {topik}",
+    "updateProfile": "Edit profile",
+    "forStudent": "Study path for {name}",
+    "open": "Study path",
+    "empty": "There are no public degree programs right now, or none at your preferred level.",
+    "direct": "Programs you can apply to now",
+    "viaLanguage": "Programs reachable through a language course",
+    "step1": "Language course",
+    "step2": "Degree program",
+    "noLangCourse": "No language course you can apply to right now.",
+    "package": "Package",
+    "sameSchool": "Same school",
+    "topikGoal": "TOPIK level {from} → {to}",
+    "estimate": "about {terms} terms ({months} months)",
+    "ieltsOnly": "This program only asks for IELTS.",
+    "estimateNote": "Estimated terms are a rough guide at an average pace, not a promise of admission or a visa.",
+    "blocked": "Programs that are hard to apply to now"
   }
 }

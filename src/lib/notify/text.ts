@@ -34,6 +34,17 @@ export const NOTIFY_KINDS = [
   "DOC_VERIFIED",
   "DOC_REJECTED",
   "SYSTEM_ALERT",
+  "MOD_HOLD",
+  "MOD_APPROVED",
+  "MOD_REMOVED",
+  "MOD_QUEUE",
+  "REPORT_NEW",
+  "REPORT_DONE",
+  "SANCTION_ORG",
+  "SANCTION_LIFTED",
+  "SANCTION_WARN",
+  "CHAT_ESCALATED",
+  "CHAT_RESOLVED",
 ] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 

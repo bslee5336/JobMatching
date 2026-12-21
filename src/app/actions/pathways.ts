@@ -1,5 +1,6 @@
 "use server";
 
+import { policy } from "@/lib/rules";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -77,7 +78,7 @@ export async function applyPathwayDegree(_prev: PathwayState, formData: FormData
   const step = pathwayNextStep(pw, langApp.status, facts.topikLevel);
   if (!step.ready) return { error: step.reason === "TOPIK" ? "topik" : "notReady" };
   // 학위과정의 다른 요건(학력·GPA·재정)은 그대로 본다
-  const verdict = evaluateProgram(facts, { ...degree, minTopik: pw.minTopik ?? degree.minTopik, minIelts: pw.minTopik ? null : degree.minIelts });
+  const verdict = evaluateProgram(facts, { ...degree, minTopik: pw.minTopik ?? degree.minTopik, minIelts: pw.minTopik ? null : degree.minIelts }, policy());
   if (verdict.status === "INELIGIBLE") return { error: "ineligible" };
 
   const shareKind = `SHARE_WITH_ORG:${degree.orgId}`;

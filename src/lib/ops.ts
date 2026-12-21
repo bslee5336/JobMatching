@@ -106,3 +106,8 @@ async function missingEmbeddings() {
 export function recentErrorCount() {
   return db.errorLog.count({ where: { lastAt: { gt: new Date(Date.now() - 86400_000) } } });
 }
+
+/** n일 전 시각 (서버 컴포넌트에서 Date.now를 직접 쓰지 않도록) */
+export function daysAgo(n: number) {
+  return new Date(Date.now() - n * 86400_000);
+}

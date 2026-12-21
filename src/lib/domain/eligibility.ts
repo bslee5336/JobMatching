@@ -2,8 +2,10 @@
 // 설계: docs/04-matching-engine.md §3-②
 // HARD 미충족 → INELIGIBLE (지원 불가), SOFT 미충족·정보 없음 → NEEDS_ACTION (보완 필요, 지원 가능)
 // AI 매칭(Phase 2)은 이 결과를 뒤집을 수 없다.
+// 정책 값(금지 비자·HARD/SOFT 등)은 policy 인자로 받는다 — 운영자가 AD-03 화면에서 바꾼다 (기본값 = 기존 판정).
 
-import { DEFAULT_MIN_EDU, eduRank, isE7, FORBIDDEN_VISA_TYPES, normalizeVisa, STATUS_ONLY_VISAS, type StudyLevel } from "./catalog";
+import { eduRank, isE7, normalizeVisa, type StudyLevel } from "./catalog";
+import { DEFAULT_POLICY, type RulePolicy } from "./rulePolicy";
 
 export type Severity = "HARD" | "SOFT";
 export type Eligibility = "ELIGIBLE" | "NEEDS_ACTION" | "INELIGIBLE";
@@ -56,10 +58,10 @@ export type CandidateFacts = {
 };
 
 /** 한국 대학 졸업(예정) 여부: 학위가 있고 졸업 시점이 오늘부터 6개월 안이거나 지났으면 true */
-export function isKrGraduate(level: string | null | undefined, gradDate: string | null | undefined, now = new Date()) {
+export function isKrGraduate(level: string | null | undefined, gradDate: string | null | undefined, now = new Date(), windowMonths = DEFAULT_POLICY.krGradWindowMonths) {
   if (!level || !gradDate || !/^\d{4}-(0[1-9]|1[0-2])$/.test(gradDate)) return false;
   const [y, m] = gradDate.split("-").map(Number);
-  const limit = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 6, 1));
+  const limit = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + windowMonths, 1));
   return Date.UTC(y, m - 1, 1) <= limit.getTime();
 }
 
@@ -114,18 +116,20 @@ function minEduRule(required: string, current: string | null | undefined, severi
   });
 }
 
-function topikRule(required: number, current: number | null | undefined) {
-  return check("MIN_TOPIK", "SOFT", has(current) ? (current as number) >= required : null, {
+function topikRule(required: number, current: number | null | undefined, severity: Severity) {
+  return check("MIN_TOPIK", severity, has(current) ? (current as number) >= required : null, {
     required,
     current: current ?? 0,
   });
 }
 
-export function evaluateJob(c: CandidateFacts, job: JobFacts): Verdict {
+export function evaluateJob(c: CandidateFacts, job: JobFacts, policy: RulePolicy = DEFAULT_POLICY): Verdict {
   const results: RuleResult[] = [];
+  const sev = policy.severity;
+  const STATUS_ONLY_VISAS = policy.statusOnlyVisas;
 
   if (job.workCountry === "KR") {
-    const forbidden = job.visaTypes.filter((v) => (FORBIDDEN_VISA_TYPES as readonly string[]).includes(v));
+    const forbidden = job.visaTypes.filter((v) => policy.forbiddenVisas.includes(v));
     results.push(check("VISA_ALLOWED", "HARD", forbidden.length === 0 && job.visaTypes.length > 0, { visa: forbidden.join(", ") }));
     // 모든 비자가 '기존 체류 자격 필요' 유형이면 해당 자격을 가진 사람만 지원할 수 있다
     if (job.visaTypes.length > 0 && job.visaTypes.every((v) => v in STATUS_ONLY_VISAS)) {
@@ -140,41 +144,42 @@ export function evaluateJob(c: CandidateFacts, job: JobFacts): Verdict {
   }
 
   if (c.workCountries && c.workCountries.length > 0) {
-    results.push(check("WORK_COUNTRY", "SOFT", c.workCountries.includes(job.workCountry), { required: job.workCountry }));
+    results.push(check("WORK_COUNTRY", sev.WORK_COUNTRY, c.workCountries.includes(job.workCountry), { required: job.workCountry }));
   }
 
   if (has(job.minEdu)) {
     // 한국 근무 E-7 전용 공고(모든 비자가 E-7 계열)는 학력 요건을 HARD로 본다
-    const e7Only = job.workCountry === "KR" && job.visaTypes.length > 0 && job.visaTypes.every(isE7);
-    results.push(minEduRule(job.minEdu as string, c.highestEdu, e7Only ? "HARD" : "SOFT"));
+    const e7Only = policy.e7MinEduHard && job.workCountry === "KR" && job.visaTypes.length > 0 && job.visaTypes.every(isE7);
+    results.push(minEduRule(job.minEdu as string, c.highestEdu, e7Only ? "HARD" : sev.JOB_MIN_EDU));
   }
 
   if (has(job.minExperienceMonths) && (job.minExperienceMonths as number) > 0) {
     const required = job.minExperienceMonths as number;
     // E-7 공고: 국내 학위(전문학사 이상) 소지자는 경력 요건을 면제받는 경우가 많다 → 충족으로 본다
-    const waived = !!c.krGraduate && job.workCountry === "KR" && job.visaTypes.some(isE7);
+    const waived = policy.krGradExperienceWaiver && !!c.krGraduate && job.workCountry === "KR" && job.visaTypes.some(isE7);
     results.push(
-      check("MIN_EXPERIENCE", "SOFT", waived ? true : has(c.experienceMonths) ? (c.experienceMonths as number) >= required : null, {
+      check("MIN_EXPERIENCE", sev.MIN_EXPERIENCE, waived ? true : has(c.experienceMonths) ? (c.experienceMonths as number) >= required : null, {
         required,
         current: c.experienceMonths ?? 0,
       }),
     );
   }
 
-  if (has(job.minTopik) && (job.minTopik as number) > 0) results.push(topikRule(job.minTopik as number, c.topikLevel));
+  if (has(job.minTopik) && (job.minTopik as number) > 0) results.push(topikRule(job.minTopik as number, c.topikLevel, sev.MIN_TOPIK));
 
   return summarize(results);
 }
 
-export function evaluateProgram(c: CandidateFacts, p: ProgramFacts): Verdict {
+export function evaluateProgram(c: CandidateFacts, p: ProgramFacts, policy: RulePolicy = DEFAULT_POLICY): Verdict {
   const results: RuleResult[] = [];
   const level = p.level as StudyLevel;
+  const sev = policy.severity;
 
   if (c.studyLevels && c.studyLevels.length > 0) {
-    results.push(check("LEVEL_MATCH", "SOFT", c.studyLevels.includes(level), { required: level }));
+    results.push(check("LEVEL_MATCH", sev.LEVEL_MATCH, c.studyLevels.includes(level), { required: level }));
   }
 
-  results.push(minEduRule((p.minEdu as string) || DEFAULT_MIN_EDU[level] || "HIGH_SCHOOL", c.highestEdu, "HARD"));
+  results.push(minEduRule((p.minEdu as string) || policy.defaultMinEdu[level] || "HIGH_SCHOOL", c.highestEdu, sev.PROGRAM_MIN_EDU));
 
   // 어학 요건: TOPIK 또는 IELTS 중 하나만 충족하면 된다
   const needTopik = has(p.minTopik) && (p.minTopik as number) > 0;
@@ -184,7 +189,7 @@ export function evaluateProgram(c: CandidateFacts, p: ProgramFacts): Verdict {
     const ieltsOk = needIelts && has(c.ieltsScore) ? (c.ieltsScore as number) >= (p.minIelts as number) : null;
     const passed = topikOk === true || ieltsOk === true ? true : topikOk === null && ieltsOk === null ? null : false;
     results.push(
-      check("LANGUAGE_REQ", "SOFT", passed, {
+      check("LANGUAGE_REQ", sev.LANGUAGE_REQ, passed, {
         required: [needTopik ? `TOPIK ${p.minTopik}` : "", needIelts ? `IELTS ${p.minIelts}` : ""].filter(Boolean).join(" / "),
       }),
     );
@@ -192,7 +197,7 @@ export function evaluateProgram(c: CandidateFacts, p: ProgramFacts): Verdict {
 
   if (has(p.minGpa) && (p.minGpa as number) > 0) {
     results.push(
-      check("MIN_GPA", "SOFT", has(c.gpa) ? (c.gpa as number) >= (p.minGpa as number) : null, {
+      check("MIN_GPA", sev.MIN_GPA, has(c.gpa) ? (c.gpa as number) >= (p.minGpa as number) : null, {
         required: p.minGpa as number,
         current: c.gpa ?? 0,
       }),
@@ -201,7 +206,7 @@ export function evaluateProgram(c: CandidateFacts, p: ProgramFacts): Verdict {
 
   if (has(p.minFundsUsd) && (p.minFundsUsd as number) > 0) {
     results.push(
-      check("MIN_FUNDS", "SOFT", has(c.provableFundsUsd) ? (c.provableFundsUsd as number) >= (p.minFundsUsd as number) : null, {
+      check("MIN_FUNDS", sev.MIN_FUNDS, has(c.provableFundsUsd) ? (c.provableFundsUsd as number) >= (p.minFundsUsd as number) : null, {
         required: p.minFundsUsd as number,
         current: c.provableFundsUsd ?? 0,
       }),
@@ -211,18 +216,19 @@ export function evaluateProgram(c: CandidateFacts, p: ProgramFacts): Verdict {
   return summarize(results);
 }
 
-export function evaluateAgencyService(c: CandidateFacts, s: AgencyServiceFacts): Verdict {
+export function evaluateAgencyService(c: CandidateFacts, s: AgencyServiceFacts, policy: RulePolicy = DEFAULT_POLICY): Verdict {
   const results: RuleResult[] = [];
+  const sev = policy.severity;
 
   const levelPassed = c.studyLevels && c.studyLevels.length > 0 ? s.levels.some((l) => c.studyLevels!.includes(l)) : null;
-  results.push(check("LEVEL_MATCH", "HARD", levelPassed, { required: s.levels.join(", ") }));
+  results.push(check("LEVEL_MATCH", sev.AGENCY_LEVEL, levelPassed, { required: s.levels.join(", ") }));
 
-  results.push(check("CONSULT_LANG", "SOFT", s.consultLangs.includes(c.locale), { required: s.consultLangs.join(", ") }));
+  results.push(check("CONSULT_LANG", sev.CONSULT_LANG, s.consultLangs.includes(c.locale), { required: s.consultLangs.join(", ") }));
 
   if (!s.online && s.branches.length > 0) {
     const residence = (c.residence ?? "").trim().toLowerCase();
     const passed = residence ? s.branches.some((b) => b.trim().toLowerCase() === residence) : null;
-    results.push(check("BRANCH", "SOFT", passed, { required: s.branches.join(", ") }));
+    results.push(check("BRANCH", sev.BRANCH, passed, { required: s.branches.join(", ") }));
   }
 
   return summarize(results);

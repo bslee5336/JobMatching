@@ -1,3 +1,5 @@
+import { policy } from "@/lib/rules";
+import { ReportButton } from "@/components/ReportButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -5,7 +7,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
 import { evaluate, getOpportunity, orgName, type AnyOpportunity } from "@/lib/opportunities";
-import { DEFAULT_MIN_EDU, SLUG_OPP, type StudyLevel } from "@/lib/domain/catalog";
+import { SLUG_OPP, type StudyLevel } from "@/lib/domain/catalog";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { fill, money } from "@/lib/format";
@@ -70,7 +72,7 @@ function Requirements({ opp, dict, lang }: { opp: AnyOpportunity; dict: Dictiona
   const scholarships = Array.isArray(p.scholarships) ? (p.scholarships as { name?: string }[]).map((x) => x?.name).filter(Boolean) : [];
   return (
     <dl className="divide-y">
-      <Row label={t.minEdu}>{e.edu[(p.minEdu || DEFAULT_MIN_EDU[p.level as StudyLevel]) as keyof typeof e.edu]}</Row>
+      <Row label={t.minEdu}>{e.edu[(p.minEdu || policy().defaultMinEdu[p.level as StudyLevel]) as keyof typeof e.edu]}</Row>
       {!!(p.minTopik || p.minIelts) && (
         <Row label={`${t.minTopik} / ${t.minIelts}`}>{[p.minTopik ? `TOPIK ${p.minTopik}` : "", p.minIelts ? `IELTS ${p.minIelts}` : ""].filter(Boolean).join(" / ")}</Row>
       )}
@@ -263,6 +265,7 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
             {profile && !existing && verdict?.status === "INELIGIBLE" && <p className="text-sm text-red-700">{dict.apply.ineligible}</p>}
             {profile && !existing && verdict && verdict.status !== "INELIGIBLE" && <ApplyForm type={type} id={id} orgName={name} lang={lang} dict={dict} pathways={startable} />}
           </Card>
+          {user && user.role !== "ADMIN" && <ReportButton targetType={type} targetId={id} dict={dict} />}
         </aside>
       </div>
     </div>

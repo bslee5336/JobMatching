@@ -8,6 +8,7 @@ import { loadOpportunityMap } from "@/lib/opportunities";
 import { activePartnerUniversities, delegableEngagementWhere, hasDelegation, proxyVerdict } from "@/lib/linkage";
 import { ORG_OPP_TYPE, type OppTypeCode } from "@/lib/domain/catalog";
 import { searchKnowledge, tool, type ToolContext, type ToolDef } from "./tools";
+import { planForAi, studyPlanFor } from "@/lib/studyPath";
 
 // 기관(AI-05)·유학원(AI-11) 도우미 도구.
 // - 기관 id는 서버가 주입한다. 모델은 다른 기관의 데이터를 지정할 수 없다.
@@ -205,6 +206,25 @@ export const AGENCY_TOOLS: Record<string, ToolDef> = {
         students.push({ engagementId: g.id, label: `Student ${i + 1}`, service: g.service.title, consultationStage: g.status, delegated, aiConsent: !!facts, facts, proxyApplications: proxy.map((p) => p.status), studentsPageUrl: `${ctx.baseUrl}/${ctx.locale}/org/students` });
       }
       return { total: engs.length, withoutAiConsent: withheld, students };
+    },
+  },
+
+  student_study_path: {
+    tool: tool(
+      "student_study_path",
+      "For one student (engagementId from list_my_students), plan study routes: degree programs they can apply to now, programs reachable through a language course first (with estimated terms to the required TOPIK level, Pathway packages first), and programs not possible now and why. Needs the student's AI consent.",
+      { engagementId: { type: "string", description: "engagementId from list_my_students" } },
+      ["engagementId"],
+    ),
+    input: z.object({ engagementId: z.string().min(1) }),
+    run: async (q: { engagementId: string }, ctx) => {
+      const g = await db.agencyEngagement.findFirst({ where: { id: q.engagementId, ...delegableEngagementWhere(ctx.orgId) }, include: { candidate: { select: { id: true, userId: true, user: { select: { locale: true } } } } } });
+      if (!g) return { error: "not your student" };
+      if (!(await hasAiConsent(g.candidate.userId))) return { error: "this student has not consented to AI processing; open the student's study path page instead", url: `${ctx.baseUrl}/${ctx.locale}/org/students/${g.candidate.id}` };
+      const p = await getCandidateProfile(g.candidate.userId);
+      if (!p) return { error: "no profile" };
+      const { plan } = await studyPlanFor(p, g.candidate.user.locale, ctx.locale);
+      return { ...planForAi(plan, ctx.baseUrl, ctx.locale), pageUrl: `${ctx.baseUrl}/${ctx.locale}/org/students/${g.candidate.id}` };
     },
   },
 

@@ -81,6 +81,10 @@ async function Students({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               </div>
               <div className="flex items-center gap-2">
                 <Pill tone={isDelegated ? "emerald" : "slate"}>{isDelegated ? t.delegated : t.notDelegated}</Pill>
+                <Link href={`/${lang}/org/students/${g.candidate.id}`} className={`${btn.base} ${btn.secondary} h-8 px-3 text-xs`}>
+                  <Icon name="sparkles" className="size-3.5 text-violet-600" />
+                  {dict.studyPath.open}
+                </Link>
                 <Link href={`/${lang}/messages/eng/${g.id}`} className={`${btn.base} ${btn.secondary} h-8 px-3 text-xs`}>
                   <Icon name="chat" className="size-3.5" />
                   {dict.messages.open}

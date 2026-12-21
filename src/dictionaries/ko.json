@@ -122,7 +122,8 @@
       "emailTaken": "이미 가입된 이메일입니다.",
       "consent": "필수 동의 항목에 동의해 주세요.",
       "licenseRequired": "유학원·송출기관은 인가·등록 번호가 필요합니다.",
-      "rate": "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요."
+      "rate": "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+      "suspended": "운영 정책 위반으로 이용이 정지된 계정입니다. 문의: www.bzcom.vn"
     }
   },
   "countries": {
@@ -138,7 +139,8 @@
     "status": {
       "PENDING": "심사 대기",
       "VERIFIED": "승인됨",
-      "REJECTED": "반려됨"
+      "REJECTED": "반려됨",
+      "SUSPENDED": "이용 정지"
     },
     "pendingNote": "운영자가 제출한 기관 정보를 확인하고 있습니다.",
     "verifiedNote": "기관 인증이 완료되었습니다. 공고·프로그램 등록은 다음 단계에서 열립니다.",
@@ -217,7 +219,15 @@
     "pathways": "Pathway",
     "billing": "정산",
     "documents": "서류 검증",
-    "system": "운영 상태"
+    "system": "운영 상태",
+    "reports": "신고 처리",
+    "moderation": "공고 심사",
+    "rules": "적격성 규칙",
+    "aiAdmin": "AI 봇 관리",
+    "knowledge": "안내 문서",
+    "conversations": "대화 검토",
+    "adminMenu": "운영 메뉴",
+    "studyPath": "진학 경로"
   },
   "enums": {
     "jobCategory": {
@@ -276,7 +286,9 @@
     "oppStatus": {
       "DRAFT": "임시저장",
       "OPEN": "게시 중",
-      "CLOSED": "마감"
+      "CLOSED": "마감",
+      "REVIEW": "심사 중",
+      "REMOVED": "운영자 삭제"
     },
     "appStatus": {
       "SUBMITTED": "지원 완료",
@@ -587,7 +599,10 @@
       "minFundsUsd": "재정 증빙 기준 (USD)",
       "acceptsAgencyApplications": "유학원 대행 지원 허용 (Phase 3)",
       "none": "요건 없음"
-    }
+    },
+    "resubmit": "고친 뒤 다시 게시 요청",
+    "reviewNote": "운영자 확인 중입니다. 아래 내용을 고친 뒤 다시 게시를 요청하거나, 운영자 결정을 기다려 주세요.",
+    "removedNote": "운영 정책에 따라 내려진 글입니다. 다시 게시할 수 없습니다."
   },
   "orgApps": {
     "title": "지원자 관리",
@@ -731,7 +746,11 @@
       "TOPIK 3급이 필요한 공고에 지원하려면 뭘 준비해야 해?"
     ],
     "goProfile": "프로필로 이동",
-    "planRequired": "AI 도우미는 BASIC 이상 요금제에서 쓸 수 있습니다."
+    "planRequired": "AI 도우미는 BASIC 이상 요금제에서 쓸 수 있습니다.",
+    "rateLabel": "이 상담이 도움이 됐나요?",
+    "rateThanks": "평가 고맙습니다",
+    "rateUp": "도움이 됐어요",
+    "rateDown": "도움이 안 됐어요"
   },
   "notif": {
     "title": "알림",
@@ -775,7 +794,18 @@
       "GRAD_JOBS": "'{title}' 등록 완료 — 졸업 후 한국 취업(D-10·E-7) 공고도 확인해 보세요",
       "DOC_VERIFIED": "서류 '{title}'이(가) 검증되었습니다",
       "DOC_REJECTED": "서류 '{title}'이(가) 반려되었습니다: {note}",
-      "SYSTEM_ALERT": "운영 경고: {title}"
+      "SYSTEM_ALERT": "운영 경고: {title}",
+      "MOD_HOLD": "'{title}'은(는) 운영자 확인이 필요해 공개가 보류되었습니다",
+      "MOD_APPROVED": "'{title}'이(가) 심사를 통과해 공개되었습니다",
+      "MOD_REMOVED": "'{title}'이(가) 운영 정책에 따라 내려졌습니다: {note}",
+      "MOD_QUEUE": "심사할 공고가 있습니다: {title}",
+      "REPORT_NEW": "새 신고: {title}",
+      "REPORT_DONE": "신고하신 내용을 운영자가 확인하고 처리했습니다. 감사합니다",
+      "SANCTION_ORG": "기관 이용이 정지되었습니다: {note}",
+      "SANCTION_LIFTED": "기관 이용 정지가 풀렸습니다",
+      "SANCTION_WARN": "운영자 경고: {note}",
+      "CHAT_ESCALATED": "AI 상담에서 사람 확인 요청: {title}",
+      "CHAT_RESOLVED": "AI 상담 문의에 운영자가 답했습니다: {note}"
     }
   },
   "messages": {
@@ -1320,5 +1350,264 @@
     "noErrors": "기록된 오류가 없습니다.",
     "clear": "지우기",
     "clearAll": "모두 지우기"
+  },
+  "sanction": {
+    "orgSuspended": "운영 정책 위반으로 기관 이용이 정지되었습니다. 공고는 공개되지 않으며 새로 게시할 수 없습니다."
+  },
+  "moderation": {
+    "title": "공고 심사",
+    "subtitle": "규칙과 AI가 표시한 공고·과정입니다. 공개가 보류된(심사 중) 글이 먼저 나옵니다. AI는 근거를 보여 줄 뿐, 결정은 운영자가 합니다.",
+    "kinds": {
+      "BROKER_FEE": "구직자에게 돈 요구 (보증금·알선료)",
+      "E9_OR_BROKER": "E-9 민간 알선 의심",
+      "DISCRIMINATION": "차별 조건 (나이·성별·혼인 등)",
+      "CONTACT_OFFPLATFORM": "외부 연락처로 유도",
+      "UNREALISTIC": "비현실적인 조건·보장",
+      "FALSE_INFO": "허위 의심",
+      "OTHER": "기타"
+    },
+    "adminNote": "운영자 메모",
+    "queue": "확인할 글",
+    "empty": "확인할 글이 없습니다.",
+    "risk": {
+      "HIGH": "위험 높음",
+      "MEDIUM": "주의",
+      "LOW": "낮음"
+    },
+    "aiPending": "AI 검사 전",
+    "notePlaceholder": "메모 (내릴 때는 기관에 보이는 사유 필수)",
+    "approve": "승인 (공개)",
+    "remove": "내리기",
+    "recent": "최근 결정",
+    "decided": {
+      "APPROVED": "승인",
+      "REMOVED": "내림"
+    }
+  },
+  "report": {
+    "button": "신고하기",
+    "reason": "신고 사유",
+    "reasons": {
+      "FRAUD": "사기 의심",
+      "BROKER_FEE": "보증금·알선료 요구",
+      "DISCRIMINATION": "차별",
+      "FALSE_INFO": "허위 정보",
+      "HARASSMENT": "괴롭힘·부적절한 연락",
+      "SPAM": "스팸",
+      "OTHER": "기타"
+    },
+    "detail": "자세한 내용 (선택)",
+    "detailHint": "무슨 일이 있었는지 적어 주세요. 여권·계좌번호 같은 정보는 적지 마세요.",
+    "privacy": "신고한 사람은 상대방에게 알려지지 않습니다.",
+    "thanks": "신고가 접수되었습니다. 운영자가 확인합니다.",
+    "sending": "보내는 중…",
+    "submit": "신고 보내기",
+    "errors": {
+      "login": "로그인 후 신고할 수 있습니다.",
+      "invalid": "신고할 수 없는 대상입니다.",
+      "rate": "오늘 신고 횟수를 넘었습니다. 내일 다시 시도해 주세요.",
+      "self": "자기 기관·자신은 신고할 수 없습니다."
+    }
+  },
+  "reportsAdmin": {
+    "title": "신고 처리",
+    "subtitle": "대상별로 묶은 신고입니다. 조치를 고르고 사유를 남기면 같은 대상의 열린 신고가 함께 처리됩니다. 사유는 조치 받는 쪽에 보입니다.",
+    "open": "처리할 신고",
+    "empty": "처리할 신고가 없습니다.",
+    "count": "신고 {n}건",
+    "targets": {
+      "JOB": "채용 공고",
+      "AGENCY_SERVICE": "유학원 서비스",
+      "UNIV_PROGRAM": "대학 과정",
+      "ORG": "기관",
+      "THREAD": "메시지 상대"
+    },
+    "view": "보기",
+    "org": "기관",
+    "user": "사용자",
+    "actions": {
+      "NONE": "조치 없음 (기각)",
+      "WARN": "경고 알림",
+      "HIDE_OPP": "게시물 내리기",
+      "SUSPEND_ORG": "기관 정지",
+      "SUSPEND_USER": "사용자 정지"
+    },
+    "notePlaceholder": "사유 (조치할 때 필수)",
+    "apply": "처리",
+    "suspended": "정지 중",
+    "noneSuspended": "정지된 기관·사용자가 없습니다.",
+    "lift": "정지 풀기",
+    "done": "최근 처리"
+  },
+  "rulesAdmin": {
+    "title": "적격성 규칙",
+    "subtitle": "지원 가능/불가 판정에 쓰는 정책 값입니다. 바꾸기 전에 지금 후보자·공고에 미치는 영향을 미리 보고, 메모와 함께 새 버전으로 저장합니다. 저장하면 바로 적용됩니다.",
+    "hard": "필수 (못 미치면 지원 불가)",
+    "soft": "권장 (보완 필요로 표시)",
+    "visaSection": "비자·체류 자격",
+    "forbiddenHelp": "고른 비자는 한국 근무 공고에 쓸 수 없습니다. E-9(고용허가제)는 정부 간 경로로만 알선됩니다.",
+    "statusOnlyHelp": "한 줄에 하나: '비자: 인정되는 현재 체류 자격' (예: D-10: D-10, D-2). 이 비자만 받는 공고는 해당 자격이 있는 사람만 지원할 수 있습니다.",
+    "severitySection": "규칙별 판정 강도",
+    "severityHelp": "비자 금지·체류 자격·유학원 대행 규칙은 법적 요건이라 항상 필수입니다.",
+    "studySection": "유학 과정",
+    "minEduFor": "{level} 기본 최소 학력",
+    "estimateHelp": "진학 경로 화면의 '예상 학기'에만 쓰는 안내용 값입니다.",
+    "preview": "영향 미리보기",
+    "previewing": "계산 중…",
+    "impactTitle": "바뀌는 판정",
+    "changed": "바뀌는 값",
+    "blocked": "지원 가능 → 불가",
+    "unblocked": "불가 → 지원 가능",
+    "softened": "가능 ↔ 보완 필요",
+    "pairs": "후보자 × 공개 공고 {n}쌍 기준",
+    "note": "변경 메모",
+    "noteHelp": "왜 바꾸는지 (이력에 남습니다)",
+    "saving": "저장 중…",
+    "save": "새 버전으로 저장·적용",
+    "saved": "v{v}로 저장했습니다. 바로 적용됩니다.",
+    "history": "버전 이력",
+    "active": "적용 중",
+    "revert": "이 버전으로 되돌리기",
+    "defaults": "코드 기본값",
+    "current": "적용 중인 버전",
+    "fields": {
+      "forbiddenVisas": "금지 비자",
+      "statusOnlyVisas": "체류 자격이 필요한 비자",
+      "e7MinEduHard": "E-7 전용 공고의 학력 요건은 필수",
+      "krGradExperienceWaiver": "국내 대학 졸업(예정)자는 E-7 공고 경력 요건 면제",
+      "krGradWindowMonths": "졸업 예정 인정 기간 (개월)",
+      "termsPerTopikLevel": "TOPIK 1급 올리는 데 걸리는 어학당 학기 수",
+      "monthsPerTerm": "어학당 1학기 (개월)",
+      "defaultMinEdu": "과정 기본 최소 학력",
+      "severity": "판정 강도"
+    },
+    "rules": {
+      "JOB_MIN_EDU": "채용: 최소 학력 (E-7 전용 공고 제외)",
+      "MIN_EXPERIENCE": "채용: 경력",
+      "MIN_TOPIK": "채용: TOPIK",
+      "WORK_COUNTRY": "채용: 희망 근무 국가",
+      "PROGRAM_MIN_EDU": "대학: 최소 학력",
+      "LEVEL_MATCH": "대학: 희망 과정 일치",
+      "LANGUAGE_REQ": "대학: 어학 요건",
+      "MIN_GPA": "대학: GPA",
+      "MIN_FUNDS": "대학: 재정 증빙",
+      "AGENCY_LEVEL": "유학원: 서비스 과정 일치",
+      "CONSULT_LANG": "유학원: 상담 언어",
+      "BRANCH": "유학원: 지점"
+    },
+    "errors": {
+      "field": "값을 확인해 주세요: {field}",
+      "noChange": "바뀐 값이 없습니다.",
+      "invalid": "값이 올바르지 않습니다. 다시 미리보기 해 주세요.",
+      "note": "변경 메모를 3자 이상 적어 주세요.",
+      "forbidden": "권한이 없습니다."
+    }
+  },
+  "aiAdmin": {
+    "title": "AI 봇 관리",
+    "subtitle": "AI 비용·만족도, 상담 챗봇 프롬프트 버전, 안내 문서와 대화 검토를 한곳에서 봅니다.",
+    "cost30": "최근 30일 비용 (추정)",
+    "costUnknown": "일부 모델 단가 미등록 — 기본 단가로 어림",
+    "costHint": "공개 표준 단가 기준",
+    "runs30": "AI 호출 (30일)",
+    "failed": "실패·거절 {n}건",
+    "satisfaction": "만족도 (30일)",
+    "escalated": "사람 확인 요청 (미처리)",
+    "toConversations": "대화 검토로 →",
+    "notConfigured": "ANTHROPIC_API_KEY가 설정되지 않아 AI 기능이 꺼져 있습니다 (규칙 기반으로 동작).",
+    "byKind": "기능별",
+    "kind": "기능",
+    "runs": "호출",
+    "tokens": "입력/출력 토큰",
+    "cost": "비용",
+    "noRuns": "최근 30일 호출이 없습니다.",
+    "byDay": "일별 비용",
+    "pricesNote": "기본 모델 {model}. 비용은 토큰 수 × 공개 단가로 계산한 추정치이며 실제 청구액과 다를 수 있습니다.",
+    "knowledge": "안내 문서",
+    "knowledgeLink": "문서 {n}개 (운영자 수정 {edited}개)",
+    "prompts": "시스템 프롬프트 버전",
+    "promptsHelp": "읽기 전용입니다. 프롬프트는 코드와 함께 검토·배포합니다 (#해시가 바뀌면 새 버전).",
+    "personas": {
+      "CANDIDATE_ADVISOR": "구직자·학생 상담",
+      "ORG_ASSISTANT": "기업·대학 도우미",
+      "AGENCY_ASSISTANT": "유학원 도우미"
+    },
+    "kinds": {
+      "RERANK_CANDIDATE": "추천 (구직자)",
+      "RERANK_ORG": "추천 (기관)",
+      "EXTRACT_PROFILE": "프로필 추출",
+      "CHAT": "상담 챗봇",
+      "TRANSLATE": "번역",
+      "DRAFT_POSTING": "공고 작성 도우미",
+      "VIDEO_SUMMARY": "영상 요약",
+      "MODERATION": "공고 심사"
+    }
+  },
+  "kbAdmin": {
+    "title": "안내 문서",
+    "subtitle": "상담 챗봇이 비자·절차 질문에 답할 때 찾아보는 문서입니다. 화면에서 고친 문서는 배포 때 덮어쓰지 않습니다.",
+    "new": "새 문서",
+    "off": "꺼짐",
+    "inactive": "꺼진 언어 있음",
+    "slug": "주제 키",
+    "slugHint": "영문 소문자·숫자·하이픈 (언어별로 같은 키)",
+    "locale": "언어",
+    "titleField": "제목",
+    "body": "내용",
+    "bodyHint": "공식 근거에 맞게, 짧고 정확하게. 챗봇이 이 내용을 그대로 인용합니다.",
+    "sourceUrl": "근거 주소",
+    "sourceHint": "공식 사이트 https://… 또는 사이트 안 경로 /…",
+    "tags": "검색어",
+    "tagsHint": "쉼표로 구분 (예: d-4, topik)",
+    "active": "챗봇 검색에 사용",
+    "errDuplicate": "같은 주제·언어의 문서가 이미 있습니다.",
+    "errField": "값을 확인해 주세요",
+    "errInvalid": "저장할 수 없습니다.",
+    "saving": "저장 중…",
+    "save": "저장",
+    "saved": "저장했습니다. 이전 내용은 이력에 남았습니다.",
+    "history": "변경 이력",
+    "noHistory": "이력이 없습니다.",
+    "restore": "이 내용으로 되돌리기"
+  },
+  "convAdmin": {
+    "title": "대화 검토",
+    "subtitle": "AI 상담 대화를 검토합니다. 대화를 열면 열람 기록이 남습니다. 사람 확인 요청은 답을 남기면 사용자에게 알림이 갑니다.",
+    "tabs": {
+      "escalated": "사람 확인 요청",
+      "down": "👎 평가",
+      "recent": "최근 대화"
+    },
+    "empty": "대화가 없습니다.",
+    "resolved": "처리됨",
+    "escalatedPill": "확인 요청",
+    "reason": "요청 사유",
+    "reviewedAt": "검토",
+    "note": "검토 메모 / 사용자에게 보낼 답",
+    "reply": "이 내용을 사용자에게 알림으로 보내기",
+    "resolve": "처리 완료",
+    "markReviewed": "검토 완료"
+  },
+  "studyPath": {
+    "title": "진학 경로",
+    "subtitle": "내 학력·어학 성적으로 지금 갈 수 있는 한국 학위과정과, 어학과정을 거쳐 갈 수 있는 경로를 보여 줍니다.",
+    "candidateOnly": "구직자·학생 계정에서 볼 수 있습니다.",
+    "basis": "기준: 최종 학력 {edu} · TOPIK {topik}급",
+    "updateProfile": "프로필 고치기",
+    "forStudent": "{name} 학생의 진학 경로",
+    "open": "진학 경로",
+    "empty": "지금 공개된 학위과정이 없거나, 희망 과정에 맞는 과정이 없습니다.",
+    "direct": "바로 지원할 수 있는 과정",
+    "viaLanguage": "어학과정을 거쳐 갈 수 있는 과정",
+    "step1": "어학과정",
+    "step2": "학위과정",
+    "noLangCourse": "지금 지원할 수 있는 어학과정이 없습니다.",
+    "package": "패키지",
+    "sameSchool": "같은 학교",
+    "topikGoal": "TOPIK {from}급 → {to}급",
+    "estimate": "약 {terms}학기 ({months}개월) 예상",
+    "ieltsOnly": "이 과정은 IELTS 요건만 있습니다.",
+    "estimateNote": "예상 학기는 평균적인 속도로 계산한 안내용 추정치입니다. 합격이나 비자를 보장하지 않습니다.",
+    "blocked": "지금은 지원하기 어려운 과정"
   }
 }

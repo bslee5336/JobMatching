@@ -19,27 +19,10 @@ export type JobCategory = (typeof JOB_CATEGORIES)[number];
 /**
  * 한국 근무 공고에 선택 가능한 비자.
  * E-9(고용허가제)는 정부 간(EPS) 경로로만 알선 가능하므로 목록에 없고, 서버에서도 거부한다.
+ * 금지 비자·체류 자격 전환·과정별 기본 학력은 운영자가 바꾸는 정책 값 → domain/rulePolicy.ts
  */
 export const KR_VISA_TYPES = ["E-7-1", "E-7-2", "E-7-3", "E-7-4", "D-10", "F-2", "F-4", "F-5", "F-6", "H-2"] as const;
 export type KrVisaType = (typeof KR_VISA_TYPES)[number];
-export const FORBIDDEN_VISA_TYPES = ["E-9"] as const;
-
-/**
- * 이미 해당 체류 자격이 있어야 받을 수 있는 비자 → 인정되는 현재 자격.
- * F-2·F-4·F-5·F-6·H-2·D-10은 본인 자격으로 취업하는 경우이고,
- * E-7-4(숙련기능인력)는 주로 한국에서 E-9·E-10·H-2로 일하던 사람이 전환한다.
- * 공고의 비자가 모두 이 목록이면 베트남에서 새로 지원할 수 있는 경로가 없다.
- */
-export const STATUS_ONLY_VISAS: Record<string, readonly string[]> = {
-  "F-2": ["F-2"],
-  "F-4": ["F-4"],
-  "F-5": ["F-5"],
-  "F-6": ["F-6"],
-  "H-2": ["H-2"],
-  // 국내 대학 졸업(예정) 유학생(D-2)은 졸업 후 D-10(구직)으로 바꿀 수 있다
-  "D-10": ["D-10", "D-2"],
-  "E-7-4": ["E-7-4", "E-9", "E-10", "H-2"],
-};
 /** 사용자가 입력한 비자 표기 정규화: "f4", "F 4", "F-4" → "F-4" */
 export function normalizeVisa(v: string | null | undefined) {
   const s = (v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -63,14 +46,6 @@ export const KR_GRAD_LEVELS = ["COLLEGE", "BACHELOR", "MASTER", "PHD"] as const;
 /** 졸업생 취업 연결 필터: D-10(구직)과 E-7 전문·준전문 */
 export const GRAD_VISAS = ["D-10", "E-7-1", "E-7-2", "E-7-3"] as const;
 export type StudyLevel = (typeof STUDY_LEVELS)[number];
-
-/** 대학 과정별 최소 학력 기본값 (프로그램에 minEdu가 없을 때) */
-export const DEFAULT_MIN_EDU: Record<StudyLevel, EduLevel> = {
-  LANG: "HIGH_SCHOOL",
-  BACHELOR: "HIGH_SCHOOL",
-  MASTER: "BACHELOR",
-  PHD: "MASTER",
-};
 
 export const AGENCY_SCOPES = ["CONSULT", "APPLY_PROXY", "TRANSLATION", "VISA", "DORM", "PICKUP"] as const;
 export type AgencyScope = (typeof AGENCY_SCOPES)[number];

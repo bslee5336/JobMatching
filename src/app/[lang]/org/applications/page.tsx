@@ -1,3 +1,4 @@
+import { policy } from "@/lib/rules";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -95,7 +96,7 @@ function ApplicantSummary({ c, dict, lang, showContact, hiddenNote }: { c: Candi
         {c.goals.map((g) => (
           <Pill key={g}>{e.goal[g as keyof typeof e.goal] ?? g}</Pill>
         ))}
-        {isKrGraduate(c.krGradLevel, c.krGradDate) && (
+        {isKrGraduate(c.krGradLevel, c.krGradDate, new Date(), policy().krGradWindowMonths) && (
           <Pill tone="violet">
             {dict.grad.badge}
             {c.krGradUniversity ? ` · ${c.krGradUniversity}` : ""}
@@ -191,7 +192,7 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
       <div className="space-y-4">
         {oppFilter && <ClearFilter lang={lang} label={t.filterAll} />}
         {rows.map((g) => {
-          const verdict = evaluateAgencyService(toCandidateFacts(g.candidate, g.candidate.user.locale), g.service);
+          const verdict = evaluateAgencyService(toCandidateFacts(g.candidate, g.candidate.user.locale), g.service, policy());
           return (
             <Card key={g.id} className="space-y-4 p-5">
               <Head title={g.service.title} label={t.for} status={e.engStatus[g.status as keyof typeof e.engStatus]} raw={g.status} date={date(g.createdAt, lang)} verdict={<VerdictBadge status={verdict.status} dict={dict} />} />

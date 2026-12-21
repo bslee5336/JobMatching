@@ -122,7 +122,8 @@
       "emailTaken": "Email này đã được đăng ký.",
       "consent": "Vui lòng đồng ý các mục bắt buộc.",
       "licenseRequired": "Trung tâm du học và đơn vị phái cử cần nhập số giấy phép / đăng ký.",
-      "rate": "Bạn thử quá nhiều lần. Vui lòng thử lại sau ít phút."
+      "rate": "Bạn thử quá nhiều lần. Vui lòng thử lại sau ít phút.",
+      "suspended": "Tài khoản đã bị tạm khóa do vi phạm chính sách. Liên hệ: www.bzcom.vn"
     }
   },
   "countries": {
@@ -138,7 +139,8 @@
     "status": {
       "PENDING": "Đang chờ duyệt",
       "VERIFIED": "Đã duyệt",
-      "REJECTED": "Bị từ chối"
+      "REJECTED": "Bị từ chối",
+      "SUSPENDED": "Bị tạm khóa"
     },
     "pendingNote": "Quản trị viên đang xem xét thông tin tổ chức bạn đã gửi.",
     "verifiedNote": "Tổ chức đã được xác minh. Chức năng đăng tin/chương trình sẽ mở ở giai đoạn tiếp theo.",
@@ -217,7 +219,15 @@
     "pathways": "Pathway",
     "billing": "Thanh toán",
     "documents": "Duyệt hồ sơ",
-    "system": "Hệ thống"
+    "system": "Hệ thống",
+    "reports": "Xử lý báo cáo",
+    "moderation": "Duyệt tin",
+    "rules": "Quy tắc điều kiện",
+    "aiAdmin": "Quản lý AI bot",
+    "knowledge": "Tài liệu hướng dẫn",
+    "conversations": "Xem lại hội thoại",
+    "adminMenu": "Menu quản trị",
+    "studyPath": "Lộ trình du học"
   },
   "enums": {
     "jobCategory": {
@@ -276,7 +286,9 @@
     "oppStatus": {
       "DRAFT": "Bản nháp",
       "OPEN": "Đang đăng",
-      "CLOSED": "Đã đóng"
+      "CLOSED": "Đã đóng",
+      "REVIEW": "Đang duyệt",
+      "REMOVED": "Bị gỡ bởi quản trị"
     },
     "appStatus": {
       "SUBMITTED": "Đã nộp",
@@ -587,7 +599,10 @@
       "minFundsUsd": "Mức chứng minh tài chính (USD)",
       "acceptsAgencyApplications": "Cho phép trung tâm nộp hồ sơ thay (Giai đoạn 3)",
       "none": "Không yêu cầu"
-    }
+    },
+    "resubmit": "Sửa xong, gửi đăng lại",
+    "reviewNote": "Quản trị viên đang kiểm tra. Hãy sửa các điểm dưới đây rồi gửi đăng lại, hoặc chờ quyết định.",
+    "removedNote": "Tin đã bị gỡ theo chính sách, không thể đăng lại."
   },
   "orgApps": {
     "title": "Quản lý ứng viên",
@@ -731,7 +746,11 @@
       "Muốn ứng tuyển tin yêu cầu TOPIK 3 thì cần chuẩn bị gì?"
     ],
     "goProfile": "Đến hồ sơ",
-    "planRequired": "Trợ lý AI dùng được từ gói BASIC trở lên."
+    "planRequired": "Trợ lý AI dùng được từ gói BASIC trở lên.",
+    "rateLabel": "Cuộc tư vấn có hữu ích không?",
+    "rateThanks": "Cảm ơn bạn đã đánh giá",
+    "rateUp": "Hữu ích",
+    "rateDown": "Không hữu ích"
   },
   "notif": {
     "title": "Thông báo",
@@ -775,7 +794,18 @@
       "GRAD_JOBS": "Đã nhập học '{title}' — hãy xem thêm việc làm tại Hàn Quốc sau tốt nghiệp (D-10·E-7)",
       "DOC_VERIFIED": "Giấy tờ '{title}' đã được xác minh",
       "DOC_REJECTED": "Giấy tờ '{title}' bị từ chối: {note}",
-      "SYSTEM_ALERT": "Cảnh báo hệ thống: {title}"
+      "SYSTEM_ALERT": "Cảnh báo hệ thống: {title}",
+      "MOD_HOLD": "'{title}' cần quản trị viên kiểm tra nên tạm chưa được hiển thị",
+      "MOD_APPROVED": "'{title}' đã được duyệt và hiển thị",
+      "MOD_REMOVED": "'{title}' đã bị gỡ theo chính sách: {note}",
+      "MOD_QUEUE": "Có tin cần duyệt: {title}",
+      "REPORT_NEW": "Báo cáo mới: {title}",
+      "REPORT_DONE": "Quản trị viên đã xem và xử lý báo cáo của bạn. Cảm ơn bạn",
+      "SANCTION_ORG": "Tổ chức của bạn đã bị tạm khóa: {note}",
+      "SANCTION_LIFTED": "Tổ chức của bạn đã được mở khóa",
+      "SANCTION_WARN": "Cảnh báo từ quản trị viên: {note}",
+      "CHAT_ESCALATED": "Yêu cầu người thật kiểm tra từ tư vấn AI: {title}",
+      "CHAT_RESOLVED": "Quản trị viên đã trả lời câu hỏi tư vấn AI của bạn: {note}"
     }
   },
   "messages": {
@@ -1320,5 +1350,264 @@
     "noErrors": "Không có lỗi nào.",
     "clear": "Xóa",
     "clearAll": "Xóa tất cả"
+  },
+  "sanction": {
+    "orgSuspended": "Tổ chức đã bị tạm khóa do vi phạm chính sách. Tin đăng không được hiển thị và không thể đăng tin mới."
+  },
+  "moderation": {
+    "title": "Duyệt tin",
+    "subtitle": "Tin và khóa học được quy tắc và AI đánh dấu. Tin đang bị tạm giữ (đang duyệt) hiện trước. AI chỉ đưa ra căn cứ, quản trị viên quyết định.",
+    "kinds": {
+      "BROKER_FEE": "Đòi tiền người tìm việc (đặt cọc, phí môi giới)",
+      "E9_OR_BROKER": "Nghi môi giới E-9 tư nhân",
+      "DISCRIMINATION": "Điều kiện phân biệt (tuổi, giới tính, hôn nhân...)",
+      "CONTACT_OFFPLATFORM": "Kéo liên hệ ra ngoài nền tảng",
+      "UNREALISTIC": "Điều kiện, cam kết phi thực tế",
+      "FALSE_INFO": "Nghi thông tin sai",
+      "OTHER": "Khác"
+    },
+    "adminNote": "Ghi chú của quản trị viên",
+    "queue": "Tin cần xem",
+    "empty": "Không có tin cần xem.",
+    "risk": {
+      "HIGH": "Rủi ro cao",
+      "MEDIUM": "Lưu ý",
+      "LOW": "Thấp"
+    },
+    "aiPending": "Chưa kiểm tra AI",
+    "notePlaceholder": "Ghi chú (bắt buộc khi gỡ — tổ chức sẽ thấy lý do)",
+    "approve": "Duyệt (hiển thị)",
+    "remove": "Gỡ tin",
+    "recent": "Quyết định gần đây",
+    "decided": {
+      "APPROVED": "Đã duyệt",
+      "REMOVED": "Đã gỡ"
+    }
+  },
+  "report": {
+    "button": "Báo cáo",
+    "reason": "Lý do báo cáo",
+    "reasons": {
+      "FRAUD": "Nghi lừa đảo",
+      "BROKER_FEE": "Đòi đặt cọc / phí môi giới",
+      "DISCRIMINATION": "Phân biệt đối xử",
+      "FALSE_INFO": "Thông tin sai",
+      "HARASSMENT": "Quấy rối / liên hệ không phù hợp",
+      "SPAM": "Spam",
+      "OTHER": "Khác"
+    },
+    "detail": "Chi tiết (không bắt buộc)",
+    "detailHint": "Mô tả chuyện gì đã xảy ra. Không ghi số hộ chiếu, số tài khoản.",
+    "privacy": "Người bị báo cáo sẽ không biết ai đã báo cáo.",
+    "thanks": "Đã nhận báo cáo. Quản trị viên sẽ kiểm tra.",
+    "sending": "Đang gửi…",
+    "submit": "Gửi báo cáo",
+    "errors": {
+      "login": "Hãy đăng nhập để báo cáo.",
+      "invalid": "Không thể báo cáo đối tượng này.",
+      "rate": "Bạn đã báo cáo quá nhiều trong hôm nay. Hãy thử lại vào ngày mai.",
+      "self": "Không thể báo cáo chính mình hoặc tổ chức của mình."
+    }
+  },
+  "reportsAdmin": {
+    "title": "Xử lý báo cáo",
+    "subtitle": "Báo cáo được gom theo đối tượng. Chọn biện pháp và ghi lý do — các báo cáo đang mở của cùng đối tượng sẽ được xử lý cùng lúc. Bên bị xử lý sẽ thấy lý do.",
+    "open": "Báo cáo cần xử lý",
+    "empty": "Không có báo cáo cần xử lý.",
+    "count": "{n} báo cáo",
+    "targets": {
+      "JOB": "Tin tuyển dụng",
+      "AGENCY_SERVICE": "Dịch vụ trung tâm du học",
+      "UNIV_PROGRAM": "Khóa học đại học",
+      "ORG": "Tổ chức",
+      "THREAD": "Người nhắn tin"
+    },
+    "view": "Xem",
+    "org": "Tổ chức",
+    "user": "Người dùng",
+    "actions": {
+      "NONE": "Không xử lý (bác bỏ)",
+      "WARN": "Gửi cảnh báo",
+      "HIDE_OPP": "Gỡ tin",
+      "SUSPEND_ORG": "Khóa tổ chức",
+      "SUSPEND_USER": "Khóa người dùng"
+    },
+    "notePlaceholder": "Lý do (bắt buộc khi xử lý)",
+    "apply": "Xử lý",
+    "suspended": "Đang bị khóa",
+    "noneSuspended": "Không có tổ chức hay người dùng nào bị khóa.",
+    "lift": "Mở khóa",
+    "done": "Xử lý gần đây"
+  },
+  "rulesAdmin": {
+    "title": "Quy tắc điều kiện",
+    "subtitle": "Các giá trị chính sách dùng để xét đủ / không đủ điều kiện. Xem trước ảnh hưởng tới ứng viên và tin hiện có, rồi lưu thành phiên bản mới kèm ghi chú. Áp dụng ngay khi lưu.",
+    "hard": "Bắt buộc (không đạt thì không thể ứng tuyển)",
+    "soft": "Khuyến nghị (hiện là cần bổ sung)",
+    "visaSection": "Visa và tư cách lưu trú",
+    "forbiddenHelp": "Visa được chọn không thể dùng cho tin làm việc tại Hàn Quốc. E-9 (EPS) chỉ qua kênh chính phủ.",
+    "statusOnlyHelp": "Mỗi dòng: 'visa: tư cách lưu trú hiện tại được chấp nhận' (vd. D-10: D-10, D-2). Tin chỉ nhận các visa này thì chỉ người đã có tư cách tương ứng mới ứng tuyển được.",
+    "severitySection": "Mức độ của từng quy tắc",
+    "severityHelp": "Quy tắc cấm visa, tư cách lưu trú và nộp hộ của trung tâm du học là yêu cầu pháp lý nên luôn bắt buộc.",
+    "studySection": "Khóa học du học",
+    "minEduFor": "Học vấn tối thiểu mặc định — {level}",
+    "estimateHelp": "Chỉ dùng để ước tính 'số kỳ' trên trang lộ trình du học.",
+    "preview": "Xem trước ảnh hưởng",
+    "previewing": "Đang tính…",
+    "impactTitle": "Kết quả xét thay đổi",
+    "changed": "Giá trị thay đổi",
+    "blocked": "Đủ điều kiện → không thể",
+    "unblocked": "Không thể → đủ điều kiện",
+    "softened": "Đủ ↔ cần bổ sung",
+    "pairs": "Tính trên {n} cặp ứng viên × tin công khai",
+    "note": "Ghi chú thay đổi",
+    "noteHelp": "Lý do thay đổi (lưu vào lịch sử)",
+    "saving": "Đang lưu…",
+    "save": "Lưu và áp dụng phiên bản mới",
+    "saved": "Đã lưu v{v}. Đã áp dụng ngay.",
+    "history": "Lịch sử phiên bản",
+    "active": "Đang áp dụng",
+    "revert": "Quay lại phiên bản này",
+    "defaults": "Mặc định trong mã",
+    "current": "Phiên bản đang áp dụng",
+    "fields": {
+      "forbiddenVisas": "Visa bị cấm",
+      "statusOnlyVisas": "Visa cần tư cách lưu trú",
+      "e7MinEduHard": "Học vấn là bắt buộc với tin chỉ E-7",
+      "krGradExperienceWaiver": "Người tốt nghiệp (sắp tốt nghiệp) ĐH Hàn được miễn kinh nghiệm cho tin E-7",
+      "krGradWindowMonths": "Thời gian coi là sắp tốt nghiệp (tháng)",
+      "termsPerTopikLevel": "Số kỳ tiếng để lên 1 cấp TOPIK",
+      "monthsPerTerm": "1 kỳ tiếng (tháng)",
+      "defaultMinEdu": "Học vấn tối thiểu mặc định",
+      "severity": "Mức độ"
+    },
+    "rules": {
+      "JOB_MIN_EDU": "Tuyển dụng: học vấn (trừ tin chỉ E-7)",
+      "MIN_EXPERIENCE": "Tuyển dụng: kinh nghiệm",
+      "MIN_TOPIK": "Tuyển dụng: TOPIK",
+      "WORK_COUNTRY": "Tuyển dụng: quốc gia muốn làm việc",
+      "PROGRAM_MIN_EDU": "Đại học: học vấn",
+      "LEVEL_MATCH": "Đại học: đúng bậc học mong muốn",
+      "LANGUAGE_REQ": "Đại học: yêu cầu ngoại ngữ",
+      "MIN_GPA": "Đại học: GPA",
+      "MIN_FUNDS": "Đại học: chứng minh tài chính",
+      "AGENCY_LEVEL": "Trung tâm: đúng bậc học dịch vụ",
+      "CONSULT_LANG": "Trung tâm: ngôn ngữ tư vấn",
+      "BRANCH": "Trung tâm: chi nhánh"
+    },
+    "errors": {
+      "field": "Hãy kiểm tra giá trị: {field}",
+      "noChange": "Không có giá trị nào thay đổi.",
+      "invalid": "Giá trị không hợp lệ. Hãy xem trước lại.",
+      "note": "Hãy ghi chú thay đổi ít nhất 3 ký tự.",
+      "forbidden": "Không có quyền."
+    }
+  },
+  "aiAdmin": {
+    "title": "Quản lý AI bot",
+    "subtitle": "Chi phí và mức hài lòng của AI, phiên bản prompt của chatbot, tài liệu hướng dẫn và xem lại hội thoại ở một nơi.",
+    "cost30": "Chi phí 30 ngày (ước tính)",
+    "costUnknown": "Một số model chưa có đơn giá — tạm tính theo đơn giá mặc định",
+    "costHint": "Theo đơn giá công khai",
+    "runs30": "Lượt gọi AI (30 ngày)",
+    "failed": "{n} lượt lỗi/từ chối",
+    "satisfaction": "Mức hài lòng (30 ngày)",
+    "escalated": "Yêu cầu người thật (chưa xử lý)",
+    "toConversations": "Xem lại hội thoại →",
+    "notConfigured": "Chưa cài ANTHROPIC_API_KEY nên các tính năng AI đang tắt (chạy theo quy tắc).",
+    "byKind": "Theo tính năng",
+    "kind": "Tính năng",
+    "runs": "Lượt",
+    "tokens": "Token vào/ra",
+    "cost": "Chi phí",
+    "noRuns": "Không có lượt gọi trong 30 ngày.",
+    "byDay": "Chi phí theo ngày",
+    "pricesNote": "Model mặc định {model}. Chi phí ước tính = số token × đơn giá công khai, có thể khác hóa đơn thực tế.",
+    "knowledge": "Tài liệu hướng dẫn",
+    "knowledgeLink": "{n} tài liệu ({edited} do quản trị viên sửa)",
+    "prompts": "Phiên bản system prompt",
+    "promptsHelp": "Chỉ xem. Prompt được duyệt và triển khai cùng mã nguồn (#hash đổi là phiên bản mới).",
+    "personas": {
+      "CANDIDATE_ADVISOR": "Tư vấn người tìm việc/du học sinh",
+      "ORG_ASSISTANT": "Trợ lý doanh nghiệp/đại học",
+      "AGENCY_ASSISTANT": "Trợ lý trung tâm du học"
+    },
+    "kinds": {
+      "RERANK_CANDIDATE": "Gợi ý (ứng viên)",
+      "RERANK_ORG": "Gợi ý (tổ chức)",
+      "EXTRACT_PROFILE": "Trích xuất hồ sơ",
+      "CHAT": "Chatbot tư vấn",
+      "TRANSLATE": "Dịch",
+      "DRAFT_POSTING": "Trợ lý viết tin",
+      "VIDEO_SUMMARY": "Tóm tắt video",
+      "MODERATION": "Duyệt tin"
+    }
+  },
+  "kbAdmin": {
+    "title": "Tài liệu hướng dẫn",
+    "subtitle": "Chatbot tra các tài liệu này khi trả lời câu hỏi về visa và thủ tục. Tài liệu sửa trên màn hình sẽ không bị ghi đè khi triển khai.",
+    "new": "Tài liệu mới",
+    "off": "tắt",
+    "inactive": "Có ngôn ngữ đang tắt",
+    "slug": "Khóa chủ đề",
+    "slugHint": "Chữ thường, số, gạch nối (giống nhau giữa các ngôn ngữ)",
+    "locale": "Ngôn ngữ",
+    "titleField": "Tiêu đề",
+    "body": "Nội dung",
+    "bodyHint": "Ngắn gọn, chính xác theo nguồn chính thức. Chatbot sẽ trích dẫn nguyên văn.",
+    "sourceUrl": "Địa chỉ nguồn",
+    "sourceHint": "Trang chính thức https://… hoặc đường dẫn trong trang /…",
+    "tags": "Từ khóa",
+    "tagsHint": "Cách nhau bằng dấu phẩy (vd. d-4, topik)",
+    "active": "Dùng cho tìm kiếm của chatbot",
+    "errDuplicate": "Đã có tài liệu cùng chủ đề và ngôn ngữ.",
+    "errField": "Hãy kiểm tra giá trị",
+    "errInvalid": "Không thể lưu.",
+    "saving": "Đang lưu…",
+    "save": "Lưu",
+    "saved": "Đã lưu. Nội dung cũ được giữ trong lịch sử.",
+    "history": "Lịch sử thay đổi",
+    "noHistory": "Chưa có lịch sử.",
+    "restore": "Quay lại nội dung này"
+  },
+  "convAdmin": {
+    "title": "Xem lại hội thoại",
+    "subtitle": "Xem lại hội thoại tư vấn AI. Mở hội thoại sẽ được ghi nhật ký. Với yêu cầu người thật, câu trả lời sẽ được gửi thông báo cho người dùng.",
+    "tabs": {
+      "escalated": "Yêu cầu người thật",
+      "down": "Đánh giá 👎",
+      "recent": "Gần đây"
+    },
+    "empty": "Không có hội thoại.",
+    "resolved": "Đã xử lý",
+    "escalatedPill": "Cần kiểm tra",
+    "reason": "Lý do yêu cầu",
+    "reviewedAt": "Đã xem",
+    "note": "Ghi chú / câu trả lời gửi người dùng",
+    "reply": "Gửi nội dung này cho người dùng qua thông báo",
+    "resolve": "Hoàn tất xử lý",
+    "markReviewed": "Đã xem xong"
+  },
+  "studyPath": {
+    "title": "Lộ trình du học",
+    "subtitle": "Dựa trên học vấn và điểm ngoại ngữ của bạn: các khóa học đại học Hàn Quốc có thể ứng tuyển ngay, và lộ trình đi qua khóa tiếng Hàn.",
+    "candidateOnly": "Chỉ xem được bằng tài khoản người tìm việc/du học sinh.",
+    "basis": "Căn cứ: học vấn {edu} · TOPIK cấp {topik}",
+    "updateProfile": "Sửa hồ sơ",
+    "forStudent": "Lộ trình du học của {name}",
+    "open": "Lộ trình du học",
+    "empty": "Hiện không có khóa học đại học công khai, hoặc không có khóa phù hợp với bậc học mong muốn.",
+    "direct": "Khóa học có thể ứng tuyển ngay",
+    "viaLanguage": "Khóa học đi qua khóa tiếng Hàn",
+    "step1": "Khóa tiếng",
+    "step2": "Khóa học chính",
+    "noLangCourse": "Hiện chưa có khóa tiếng nào bạn có thể ứng tuyển.",
+    "package": "Gói",
+    "sameSchool": "Cùng trường",
+    "topikGoal": "TOPIK cấp {from} → cấp {to}",
+    "estimate": "dự kiến khoảng {terms} kỳ ({months} tháng)",
+    "ieltsOnly": "Khóa học này chỉ yêu cầu IELTS.",
+    "estimateNote": "Số kỳ dự kiến là ước tính tham khảo theo tốc độ trung bình, không đảm bảo trúng tuyển hay visa.",
+    "blocked": "Khóa học hiện khó ứng tuyển"
   }
 }

@@ -1,3 +1,4 @@
+import { policy } from "@/lib/rules";
 import { recentErrorCount } from "@/lib/ops";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -84,7 +85,7 @@ async function CandidateHome({ user, lang, dict }: { user: CurrentUser; lang: Lo
   // 국내 대학 졸업(예정)자 또는 D-2·D-10 보유자: 졸업생 취업 연결 (F4/F5 → F1)
   const facts = profile ? toCandidateFacts(profile, user.locale) : null;
   const gradPath = !!facts && (facts.krGraduate || ["D-2", "D-10"].includes(normalizeVisa(facts.currentVisa)));
-  const gradJobs = gradPath && facts ? (await listPublicJobs({ grad: true })).filter((j) => evaluateJob(facts, j).status !== "INELIGIBLE").length : 0;
+  const gradJobs = gradPath && facts ? (await listPublicJobs({ grad: true })).filter((j) => evaluateJob(facts, j, policy()).status !== "INELIGIBLE").length : 0;
   const steps: { icon: IconName; label: string; href: string; done: boolean }[] = [
     { icon: "user", label: d.goProfile, href: `/${lang}/profile`, done: score >= 80 },
     { icon: "sparkles", label: d.goBrowse, href: `/${lang}/opportunities`, done: apps + engs > 0 },
@@ -171,6 +172,12 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
               </div>
               <StatusBadge status={org.verifyStatus} label={t.status[org.verifyStatus]} />
             </div>
+            {org.verifyStatus === "SUSPENDED" && (
+              <p role="alert" className="mt-4 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white">
+                {dict.sanction.orgSuspended}
+                {org.suspendReason && <span className="mt-1 block text-slate-300">{org.suspendReason}</span>}
+              </p>
+            )}
 
             <ol className="mt-6 grid grid-cols-3 gap-2">
               {x.timeline.map((label, i) => {
@@ -208,10 +215,14 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
 }
 
 async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const [pending, docsPending, errors24h] = await Promise.all([
+  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV] = await Promise.all([
     db.organization.count({ where: { verifyStatus: "PENDING" } }),
     db.candidateDocument.count({ where: { status: "PENDING" } }),
     recentErrorCount(),
+    db.report.count({ where: { status: "OPEN" } }),
+    db.moderationReview.count({ where: { status: "OPEN" } }),
+    db.chatConversation.count({ where: { escalated: true, reviewedAt: null } }),
+    db.rulePolicy.findFirst({ where: { active: true }, select: { version: true } }),
   ]);
   return (
     <div className="space-y-4">
@@ -233,6 +244,10 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     <Card className="grid gap-3 p-4 sm:grid-cols-2">
       <QuickLink href={`/${lang}/admin/documents`} label={dict.nav.documents} stat={dict.docsAdmin.pending} value={docsPending} icon="clipboard" />
       <QuickLink href={`/${lang}/admin/system`} label={dict.nav.system} stat={dict.system.errors24h} value={errors24h} icon="chart" />
+      <QuickLink href={`/${lang}/admin/reports`} label={dict.nav.reports} stat={dict.reportsAdmin.open} value={reportsOpen} icon="shield" />
+      <QuickLink href={`/${lang}/admin/moderation`} label={dict.nav.moderation} stat={dict.moderation.queue} value={modOpen} icon="clipboard" />
+      <QuickLink href={`/${lang}/admin/ai`} label={dict.nav.aiAdmin} stat={dict.aiAdmin.escalated} value={escalated} icon="sparkles" />
+      <QuickLink href={`/${lang}/admin/rules`} label={dict.nav.rules} stat={dict.rulesAdmin.current} value={`v${policyV?.version ?? 0}`} icon="check" />
     </Card>
     </div>
   );

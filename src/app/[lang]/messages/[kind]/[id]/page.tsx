@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { aiConfigured } from "@/lib/ai/claude";
 import { hasAiConsent } from "@/lib/matching/engine";
 import { isThreadKind, loadThread, threadWhere } from "@/lib/messages";
+import { ReportButton } from "@/components/ReportButton";
 import { translateMessage } from "@/app/actions/messages";
 import { orgName } from "@/lib/opportunities";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -54,6 +55,9 @@ async function ThreadView({ lang, dict, kind, id }: { lang: Locale; dict: Dictio
         </Link>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">{counterpart}</h1>
         <p className="text-sm text-slate-500">{t.title}</p>
+        <div className="mt-2">
+          <ReportButton targetType="THREAD" targetId={`${kind}:${id}`} dict={dict} />
+        </div>
       </div>
 
       <Card className="space-y-4 p-5">

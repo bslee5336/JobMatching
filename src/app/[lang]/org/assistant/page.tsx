@@ -44,7 +44,7 @@ async function Assistant({ lang, dict, searchParams }: { lang: Locale; dict: Dic
     where: { userId: user.id, persona, expiresAt: { gt: new Date() } },
     orderBy: { updatedAt: "desc" },
     take: 20,
-    select: { id: true, title: true, updatedAt: true },
+    select: { id: true, title: true, updatedAt: true, rating: true },
   });
   const current = selected ? conversations.find((c) => c.id === selected) : undefined;
   const lines: ChatLine[] = current
@@ -82,7 +82,7 @@ async function Assistant({ lang, dict, searchParams }: { lang: Locale; dict: Dic
             </>
           )}
         </Card>
-        <ChatPanel key={current?.id ?? "new"} lang={lang} dict={dict} initial={lines} conversationId={current?.id ?? null} basePath="/org/assistant" suggestions={suggestions} />
+        <ChatPanel key={current?.id ?? "new"} lang={lang} dict={dict} initial={lines} conversationId={current?.id ?? null} initialRating={current?.rating ?? null} basePath="/org/assistant" suggestions={suggestions} />
       </div>
     </div>
   );

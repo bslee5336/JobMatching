@@ -6,6 +6,7 @@ export const btn = {
   primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
   secondary: "border bg-white text-slate-800 hover:bg-slate-50",
   ghost: "text-slate-700 hover:bg-slate-100",
+  danger: "bg-red-600 text-white shadow-sm hover:bg-red-700",
   light: "bg-white text-brand-800 shadow-sm hover:bg-brand-50",
   md: "h-10 px-4 text-sm",
   lg: "h-12 px-6 text-base",

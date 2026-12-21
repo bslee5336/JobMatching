@@ -1,9 +1,10 @@
 import "server-only";
+import { policy } from "@/lib/rules";
 import { db } from "@/lib/db";
 import { isKrGraduate, type CandidateFacts } from "@/lib/domain/eligibility";
 import { profileCompleteness } from "@/lib/domain/completeness";
 
-const profileInclude = { jobPreference: true, studyPreference: true, languageScores: { orderBy: { takenAt: "desc" } } } as const;
+export const profileInclude = { jobPreference: true, studyPreference: true, languageScores: { orderBy: { takenAt: "desc" } } } as const;
 
 export async function getCandidateProfile(userId: string) {
   return db.candidateProfile.findUnique({ where: { userId }, include: profileInclude });
@@ -27,7 +28,7 @@ export function toCandidateFacts(p: CandidateProfileFull, locale: string): Candi
     workCountries: p.jobPreference?.workCountries ?? [],
     studyLevels: p.studyPreference?.levels ?? [],
     currentVisa: p.jobPreference?.currentVisa ?? null,
-    krGraduate: isKrGraduate(p.krGradLevel, p.krGradDate),
+    krGraduate: isKrGraduate(p.krGradLevel, p.krGradDate, new Date(), policy().krGradWindowMonths),
   };
 }
 

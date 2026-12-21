@@ -1,4 +1,5 @@
 import "server-only";
+import { policy } from "@/lib/rules";
 import { db } from "@/lib/db";
 import { GRAD_VISAS, type OppTypeCode } from "@/lib/domain/catalog";
 import { limitsOf } from "@/lib/domain/billing";
@@ -100,11 +101,11 @@ export async function getOpportunity(type: OppTypeCode, id: string, publicOnly =
 export function evaluate(c: CandidateFacts, opp: AnyOpportunity): Verdict {
   switch (opp.type) {
     case "JOB":
-      return evaluateJob(c, opp.data);
+      return evaluateJob(c, opp.data, policy());
     case "AGENCY_SERVICE":
-      return evaluateAgencyService(c, opp.data);
+      return evaluateAgencyService(c, opp.data, policy());
     case "UNIV_PROGRAM":
-      return evaluateProgram(c, opp.data);
+      return evaluateProgram(c, opp.data, policy());
   }
 }
 

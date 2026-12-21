@@ -14,6 +14,8 @@ import { limitsOf } from "@/lib/domain/billing";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { Pill, statusTone } from "@/components/Pill";
 import { Card, Icon, btn } from "@/components/ui";
+import { db } from "@/lib/db";
+import type { Flag } from "@/lib/domain/moderation";
 
 export default async function OrgOpportunitiesPage({ params }: PageProps<"/[lang]/org/opportunities">) {
   const { lang } = await params;
@@ -45,6 +47,11 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
   if (!kind) return <EmptyState>{t.unsupported}</EmptyState>;
 
   const rows = await listOrgOpportunities(org.id, kind);
+  // 심사 중(REVIEW)·운영자 삭제(REMOVED) 글은 사유를 보여 준다 (AD-02)
+  const held = rows.filter((r) => r.status === "REVIEW" || r.status === "REMOVED").map((r) => r.id);
+  const reviews = new Map(
+    held.length ? (await db.moderationReview.findMany({ where: { oppType: kind, oppId: { in: held } } })).map((m) => [m.oppId, m]) : [],
+  );
   const verified = org.verifyStatus === "VERIFIED";
   const limit = limitsOf(org).openOpportunities;
   const openCount = rows.filter((r) => r.status === "OPEN").length;
@@ -93,6 +100,7 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
                 ) : (
                   <p className="mt-1.5 truncate font-semibold">{r.title}</p>
                 )}
+                {reviews.has(r.id) && <HeldNote review={reviews.get(r.id)!} removed={r.status === "REMOVED"} lang={lang} dict={dict} />}
               </div>
               <Link
                 href={`/${lang}/org/applications?opp=${r.id}`}
@@ -106,9 +114,13 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
                   <Icon name="sparkles" className="size-3.5 text-violet-600" />
                   {dict.match.orgFind}
                 </Link>
-                <Link href={`/${lang}/org/opportunities/${r.id}/edit`} className={`${btn.base} ${btn.ghost} h-8 px-3 text-xs`}>
-                  {t.edit}
-                </Link>
+                {r.status !== "REMOVED" && (
+                  <Link href={`/${lang}/org/opportunities/${r.id}/edit`} className={`${btn.base} ${btn.ghost} h-8 px-3 text-xs`}>
+                    {t.edit}
+                  </Link>
+                )}
+                {r.status === "REVIEW" && verified && <StatusButton id={r.id} status="OPEN" label={t.resubmit} primary />}
+                {r.status === "REVIEW" && <StatusButton id={r.id} status="DRAFT" label={t.toDraft} />}
                 {r.status === "DRAFT" && verified && !full && <StatusButton id={r.id} status="OPEN" label={t.publish} primary />}
                 {r.status === "OPEN" && <StatusButton id={r.id} status="CLOSED" label={t.close} />}
                 {r.status === "CLOSED" && verified && !full && <StatusButton id={r.id} status="OPEN" label={t.reopen} />}
@@ -119,5 +131,26 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
         </Card>
       )}
     </>
+  );
+}
+
+function HeldNote({ review, removed, lang, dict }: { review: { flags: unknown; note: string | null }; removed: boolean; lang: Locale; dict: Dictionary }) {
+  const flags = (review.flags as Flag[]) ?? [];
+  const kinds = dict.moderation.kinds as Record<string, string>;
+  return (
+    <div className={`mt-2 rounded-lg px-3 py-2 text-xs ${removed ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"}`}>
+      <p className="font-medium">{removed ? dict.orgOpp.removedNote : dict.orgOpp.reviewNote}</p>
+      {flags.length > 0 && (
+        <ul className="mt-1 list-disc space-y-0.5 pl-4">
+          {flags.map((f, i) => (
+            <li key={i}>
+              {kinds[f.kind] ?? f.kind}
+              {(f[lang] || f.quote) && <span className="text-slate-600"> — {f[lang] || `“${f.quote}”`}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {review.note && <p className="mt-1">{dict.moderation.adminNote}: {review.note}</p>}
+    </div>
   );
 }
