@@ -1,5 +1,7 @@
 "use server";
 
+import { headers } from "next/headers";
+import { allow, clientIp } from "@/lib/ratelimit";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -175,6 +177,7 @@ export async function claimAccount(_prev: LaborState, formData: FormData): Promi
   const lang = isLocale(p.data.lang) ? p.data.lang : defaultLocale;
   if (formData.get("consentPrivacy") !== "on" || formData.get("consentCrossBorder") !== "on" || formData.get("consentLabor") !== "on") return { error: "consent" };
 
+  if (!(await allow(`claim:ip:${clientIp(await headers())}`, 20, 3600))) return { error: "rate" };
   const user = await db.user.findUnique({ where: { email: p.data.email }, include: { registration: true } });
   const reg = user?.registration;
   // 계정이 있는지 알려 주지 않도록 실패 사유는 하나로 묶는다

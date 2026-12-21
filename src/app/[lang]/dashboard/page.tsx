@@ -1,3 +1,4 @@
+import { recentErrorCount } from "@/lib/ops";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -207,8 +208,13 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
 }
 
 async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const pending = await db.organization.count({ where: { verifyStatus: "PENDING" } });
+  const [pending, docsPending, errors24h] = await Promise.all([
+    db.organization.count({ where: { verifyStatus: "PENDING" } }),
+    db.candidateDocument.count({ where: { status: "PENDING" } }),
+    recentErrorCount(),
+  ]);
   return (
+    <div className="space-y-4">
     <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
       <div className="flex items-center gap-4">
         <span className="grid size-12 place-items-center rounded-xl bg-amber-50 text-amber-600">
@@ -224,6 +230,11 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         <Icon name="arrow" className="size-4" />
       </Link>
     </Card>
+    <Card className="grid gap-3 p-4 sm:grid-cols-2">
+      <QuickLink href={`/${lang}/admin/documents`} label={dict.nav.documents} stat={dict.docsAdmin.pending} value={docsPending} icon="clipboard" />
+      <QuickLink href={`/${lang}/admin/system`} label={dict.nav.system} stat={dict.system.errors24h} value={errors24h} icon="chart" />
+    </Card>
+    </div>
   );
 }
 

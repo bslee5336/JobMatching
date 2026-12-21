@@ -1,0 +1,9 @@
+# ~/.config/systemd/user/ 에 복사 (chaohan-backup.timer와 함께)
+[Unit]
+Description=chaohan.bzcom.vn daily backup (DB + uploaded files)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash %h/apps/chaohan/current/deploy/devsrv2/backup.sh
+Nice=10
+IOSchedulingClass=idle

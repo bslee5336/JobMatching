@@ -1,0 +1,10 @@
+# systemctl --user daemon-reload && systemctl --user enable --now chaohan-ai.timer
+[Unit]
+Description=chaohan.bzcom.vn local AI jobs every 10 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=10min
+
+[Install]
+WantedBy=timers.target

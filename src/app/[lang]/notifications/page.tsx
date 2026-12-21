@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/auth/guards";
 import { markAllRead, openNotification, setEmailNotify } from "@/app/actions/notifications";
 import { notificationText, type NotifyParams } from "@/lib/notify/text";
 import { mailConfigured } from "@/lib/notify/mail";
+import { pushConfigured, vapidPublicKey } from "@/lib/notify/push";
+import { PushToggle } from "@/components/PushToggle";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { dateTime } from "@/lib/format";
@@ -54,6 +56,13 @@ async function Notifications({ lang, dict }: { lang: Locale; dict: Dictionary })
           )}
         </div>
       </Card>
+
+      {pushConfigured() && (
+        <Card className="space-y-1 p-4 text-sm">
+          <PushToggle publicKey={vapidPublicKey()} dict={dict} />
+          <p className="text-xs text-slate-500">{dict.push.help}</p>
+        </Card>
+      )}
 
       {rows.length === 0 ? (
         <EmptyState>{t.empty}</EmptyState>

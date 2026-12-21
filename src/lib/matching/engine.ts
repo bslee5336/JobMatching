@@ -18,6 +18,7 @@ import {
   type Reason,
   type StoredGap,
 } from "./features";
+import { similarities } from "./vectors";
 import { guardRankings, passRate, type AiRanking, type GuardItem } from "./guard";
 import { claudeReranker, DEFAULT_WEIGHTS, type Reranker, type RerankOutcome } from "./rerank";
 
@@ -133,11 +134,15 @@ export async function runCandidateMatching(userId: string, reranker: Reranker = 
   const input = toMatchInput(profile, user.locale);
 
   const scored: Scored<{ opp: AnyOpportunity; oppInput: OppMatchInput }>[] = [];
-  for (const opp of await allPublicOpportunities()) {
+  const opps = await allPublicOpportunities();
+  // 로컬 임베딩 의미 유사도 (없으면 가점 없음)
+  const sim = await similarities({ type: "CANDIDATE", id: profile.id }, opps.map((o) => ({ type: o.type, id: o.data.id })));
+  for (const opp of opps) {
     const verdict = evaluate(input, opp);
     if (verdict.status === "INELIGIBLE") continue; // 규칙 우선: 지원 불가는 추천하지 않는다
     const oppInput = toOppInput(opp);
-    scored.push({ key: opp.data.id, subject: { opp, oppInput }, verdict, prefilter: prefilterScore(input, oppInput, verdict).score, ruleReasons: ruleReasons(input, oppInput, verdict) });
+    const prefilter = prefilterScore(input, oppInput, verdict, sim.get(`${opp.type}:${opp.data.id}`) ?? null).score;
+    scored.push({ key: opp.data.id, subject: { opp, oppInput }, verdict, prefilter, ruleReasons: ruleReasons(input, oppInput, verdict) });
   }
   scored.sort((a, b) => b.prefilter - a.prefilter);
   const top = scored.slice(0, TOP_K_CANDIDATE);
@@ -221,11 +226,13 @@ export async function runOrgMatching(opp: AnyOpportunity, reranker: Reranker = c
   });
 
   const scored: Scored<{ profile: (typeof profiles)[number]; input: CandidateMatchInput; aiOk: boolean }>[] = [];
+  const sim = await similarities({ type: opp.type, id: opp.data.id }, profiles.map((p) => ({ type: "CANDIDATE" as const, id: p.id })));
   for (const p of profiles) {
     const input = toMatchInput(p, p.user.locale);
     const verdict = evaluate(input, opp);
     if (verdict.status === "INELIGIBLE") continue;
-    scored.push({ key: p.id, subject: { profile: p, input, aiOk: p.user.consents.length > 0 }, verdict, prefilter: prefilterScore(input, oppInput, verdict).score, ruleReasons: ruleReasons(input, oppInput, verdict) });
+    const prefilter = prefilterScore(input, oppInput, verdict, sim.get(`CANDIDATE:${p.id}`) ?? null).score;
+    scored.push({ key: p.id, subject: { profile: p, input, aiOk: p.user.consents.length > 0 }, verdict, prefilter, ruleReasons: ruleReasons(input, oppInput, verdict) });
   }
   scored.sort((a, b) => b.prefilter - a.prefilter);
   const top = scored.slice(0, TOP_K_ORG);

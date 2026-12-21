@@ -37,6 +37,18 @@ npx prisma migrate deploy
 npm run -s db:seed:knowledge
 
 ln -sfn "$REL" "$APP_DIR/current"
+
+# 백그라운드 작업 타이머 (백업·상태 점검·로컬 AI). 바뀐 유닛 파일만 복사하고 켠다
+UNITS=$HOME/.config/systemd/user
+mkdir -p "$UNITS"
+for u in chaohan-backup chaohan-health chaohan-ai; do
+  for ext in service timer; do
+    cmp -s "deploy/devsrv2/$u.$ext" "$UNITS/$u.$ext" || cp "deploy/devsrv2/$u.$ext" "$UNITS/$u.$ext"
+  done
+done
+systemctl --user daemon-reload
+systemctl --user enable --now chaohan-backup.timer chaohan-health.timer chaohan-ai.timer >/dev/null
+
 systemctl --user restart chaohan-app
 
 for _ in $(seq 1 30); do

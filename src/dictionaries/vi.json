@@ -121,7 +121,8 @@
       "credentials": "Email hoặc mật khẩu không đúng.",
       "emailTaken": "Email này đã được đăng ký.",
       "consent": "Vui lòng đồng ý các mục bắt buộc.",
-      "licenseRequired": "Trung tâm du học và đơn vị phái cử cần nhập số giấy phép / đăng ký."
+      "licenseRequired": "Trung tâm du học và đơn vị phái cử cần nhập số giấy phép / đăng ký.",
+      "rate": "Bạn thử quá nhiều lần. Vui lòng thử lại sau ít phút."
     }
   },
   "countries": {
@@ -214,7 +215,9 @@
     "notifications": "Thông báo",
     "workers": "Người lao động",
     "pathways": "Pathway",
-    "billing": "Thanh toán"
+    "billing": "Thanh toán",
+    "documents": "Duyệt hồ sơ",
+    "system": "Hệ thống"
   },
   "enums": {
     "jobCategory": {
@@ -769,7 +772,10 @@
       "LABOR_DELEGATED": "{title} đã ủy quyền thủ tục phái cử sang Hàn Quốc",
       "DEPLOY_UPDATE": "Thủ tục phái cử '{title}': {status} ({org})",
       "PATHWAY_NEXT": "Đã hoàn tất nhập học '{title}'. Hãy xem điều kiện học tiếp lên chương trình bằng cấp trong Pathway",
-      "GRAD_JOBS": "Đã nhập học '{title}' — hãy xem thêm việc làm tại Hàn Quốc sau tốt nghiệp (D-10·E-7)"
+      "GRAD_JOBS": "Đã nhập học '{title}' — hãy xem thêm việc làm tại Hàn Quốc sau tốt nghiệp (D-10·E-7)",
+      "DOC_VERIFIED": "Giấy tờ '{title}' đã được xác minh",
+      "DOC_REJECTED": "Giấy tờ '{title}' bị từ chối: {note}",
+      "SYSTEM_ALERT": "Cảnh báo hệ thống: {title}"
     }
   },
   "messages": {
@@ -1133,7 +1139,8 @@
       "mailFailed": "Đã đăng ký nhưng chưa gửi được email. Hãy bấm 'Gửi lại mã'.",
       "code": "Email hoặc mã không đúng.",
       "expired": "Mã đã hết hạn hoặc nhập sai quá nhiều lần. Hãy đề nghị đơn vị phái cử gửi lại mã.",
-      "agentFull": "Đơn vị này hiện không nhận thêm người lao động."
+      "agentFull": "Đơn vị này hiện không nhận thêm người lao động.",
+      "rate": "Bạn thử quá nhiều lần. Vui lòng thử lại sau ít phút."
     }
   },
   "video": {
@@ -1151,7 +1158,9 @@
       "format": "Chỉ hỗ trợ video MP4·WebM·MOV.",
       "offset": "Quá trình tải bị gián đoạn. Vui lòng tải lại.",
       "forbidden": "Chỉ ứng viên được tải lên."
-    }
+    },
+    "captionsPending": "Đang tạo phụ đề (có thể mất vài phút).",
+    "aiSummary": "Tóm tắt AI (theo nội dung video, không phải đánh giá)"
   },
   "pathway": {
     "title": "Gói Pathway",
@@ -1214,5 +1223,102 @@
     "dashTitle": "Kết nối việc làm cho người tốt nghiệp",
     "dashHelp": "Có {n} tin D-10·E-7 mà người tốt nghiệp ĐH Hàn Quốc hoặc người có D-2/D-10 có thể ứng tuyển.",
     "dashCta": "Xem tin tuyển"
+  },
+  "push": {
+    "on": "Đang nhận thông báo đẩy trên thiết bị này",
+    "off": "Thông báo đẩy đang tắt trên thiết bị này",
+    "denied": "Trình duyệt đang chặn thông báo. Hãy cho phép trong cài đặt trình duyệt.",
+    "unsupported": "Trình duyệt này không hỗ trợ thông báo đẩy.",
+    "turnOn": "Bật thông báo đẩy",
+    "turnOff": "Tắt thông báo đẩy",
+    "help": "Trên iPhone: trong Safari chọn 'Thêm vào Màn hình chính', rồi bật trong ứng dụng."
+  },
+  "docs": {
+    "title": "Giấy tờ chứng minh",
+    "help": "Tải lên bảng điểm ngoại ngữ, bằng tốt nghiệp, giấy xác nhận kinh nghiệm — quản trị viên kiểm tra và đánh dấu 'Đã xác minh'. Tổ chức chỉ thấy giấy tờ bạn bật chia sẻ.",
+    "kind": "Loại giấy tờ",
+    "kinds": {
+      "LANG_CERT": "Chứng chỉ ngoại ngữ",
+      "DIPLOMA": "Bằng tốt nghiệp",
+      "TRANSCRIPT": "Bảng điểm",
+      "CAREER_CERT": "Xác nhận kinh nghiệm",
+      "PASSPORT": "Hộ chiếu",
+      "BANK_STATEMENT": "Xác nhận số dư",
+      "HEALTH_CHECK": "Giấy khám sức khỏe",
+      "OTHER": "Khác"
+    },
+    "forScore": "Giấy tờ này chứng minh điểm nào?",
+    "addScoreFirst": "Hãy thêm điểm ngoại ngữ ở phần trên trước.",
+    "share": "Chia sẻ với tổ chức đã ứng tuyển",
+    "sharePrivate": "Hộ chiếu và xác nhận số dư mặc định không chia sẻ (công ty phái cử được ủy quyền vẫn xem được).",
+    "upload": "Tải giấy tờ lên",
+    "uploading": "Đang tải…",
+    "formats": "PDF, JPG, PNG · tối đa 8MB",
+    "uploaded": "Đã tải lên. Đang chờ quản trị viên kiểm tra.",
+    "empty": "Chưa có giấy tờ nào.",
+    "noneShared": "Không có giấy tờ được chia sẻ.",
+    "status": {
+      "PENDING": "Chờ kiểm tra",
+      "VERIFIED": "Đã xác minh",
+      "REJECTED": "Bị từ chối"
+    },
+    "stopSharing": "Tắt chia sẻ",
+    "startSharing": "Bật chia sẻ",
+    "shared": "Chia sẻ",
+    "private": "Riêng tư",
+    "verifiedBadge": "Đã xác minh",
+    "viewShared": "{n} giấy tờ được chia sẻ",
+    "viewAll": "{n} giấy tờ · video",
+    "errors": {
+      "invalid": "Hãy kiểm tra loại giấy tờ và tệp.",
+      "tooLarge": "Tệp quá lớn (tối đa 8MB).",
+      "format": "Chỉ nhận tệp PDF, JPG, PNG.",
+      "count": "Tối đa 30 giấy tờ. Hãy xóa bớt giấy tờ không cần.",
+      "rate": "Vui lòng thử lại sau ít phút.",
+      "forbidden": "Bạn không có quyền."
+    }
+  },
+  "docsAdmin": {
+    "title": "Duyệt hồ sơ",
+    "subtitle": "Mở bản gốc và đối chiếu với thông tin trong hồ sơ. Khi xác minh, điểm·học vấn·kinh nghiệm sẽ hiện 'Đã xác minh'.",
+    "pending": "Chờ kiểm tra",
+    "empty": "Không có giấy tờ cần kiểm tra.",
+    "months": "{n} tháng",
+    "claimed": "Thông tin hồ sơ",
+    "verify": "Xác minh",
+    "reasonPh": "Lý do từ chối (ứng viên sẽ thấy)",
+    "reject": "Từ chối",
+    "recent": "Đã xử lý gần đây",
+    "noRecent": "Chưa xử lý giấy tờ nào."
+  },
+  "system": {
+    "title": "Tình trạng hệ thống",
+    "subtitle": "Máy chủ, sao lưu, hàng đợi và lỗi gần đây. Tự kiểm tra mỗi 5 phút và gửi cảnh báo khi có sự cố.",
+    "health": "Tình trạng",
+    "db": "Cơ sở dữ liệu",
+    "disk": "Dung lượng trống",
+    "dataDir": "Lưu trữ tệp",
+    "writable": "Ghi được",
+    "notWritable": "Không ghi được",
+    "backup": "Sao lưu gần nhất",
+    "never": "Chưa có",
+    "transcripts": "Phụ đề chờ",
+    "failed": "lỗi",
+    "embeddings": "Embedding",
+    "missing": "chưa tính",
+    "config": "Cấu hình",
+    "on": "Bật",
+    "off": "Tắt",
+    "ai": "Claude AI",
+    "mail": "Email (SMTP)",
+    "push": "Thông báo đẩy",
+    "whisper": "Phụ đề (Whisper)",
+    "embedModel": "Mô hình embedding",
+    "billingBank": "Thông tin chuyển khoản",
+    "errors": "Lỗi gần đây",
+    "errors24h": "Lỗi 24 giờ",
+    "noErrors": "Không có lỗi nào.",
+    "clear": "Xóa",
+    "clearAll": "Xóa tất cả"
   }
 }

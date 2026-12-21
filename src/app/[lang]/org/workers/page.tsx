@@ -16,6 +16,8 @@ import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { Pill, statusTone } from "@/components/Pill";
 import { RegisterWorkerForm } from "@/components/LaborForms";
 import { DeploymentTracker } from "@/components/DeploymentTracker";
+import { VideoPlayer } from "@/components/VideoPlayer";
+import { DocumentList } from "@/components/DocumentList";
 import { PlanNotice } from "@/components/PlanNotice";
 import { Alert } from "@/components/form";
 import { Card, btn } from "@/components/ui";
@@ -50,7 +52,7 @@ async function Workers({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const limit = limitsOf(org).workers;
   const profiles = await db.candidateProfile.findMany({
     where: { userId: { in: delegations.map((d) => d.userId) }, user: { status: "ACTIVE" } },
-    include: { user: { select: { name: true, email: true } }, languageScores: true, applications: { where: { oppType: "JOB" }, orderBy: { updatedAt: "desc" }, include: { deployment: true } } },
+    include: { user: { select: { name: true, email: true } }, languageScores: true, documents: { orderBy: { createdAt: "desc" } }, transcript: true, applications: { where: { oppType: "JOB" }, orderBy: { updatedAt: "desc" }, include: { deployment: true } } },
   });
   const byUser = new Map(profiles.map((p) => [p.userId, p]));
   const opps = await loadOpportunityMap(profiles.flatMap((p) => p.applications));
@@ -131,6 +133,16 @@ async function Workers({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                   </div>
                   <span className="text-xs text-slate-500">{fill(t.delegatedOn, { date: date(d.grantedAt, lang) })}</span>
                 </div>
+                {/* 위임받은 송출기관은 비자 서류 준비를 위해 모든 서류를 본다 */}
+                {(p.documents.length > 0 || p.videoFile) && (
+                  <details className="rounded-xl border border-slate-100 p-2">
+                    <summary className="cursor-pointer px-1 text-xs font-medium text-brand-700">{fill(dict.docs.viewAll, { n: p.documents.length })}</summary>
+                    <div className="mt-2 space-y-2">
+                      <DocumentList docs={p.documents} dict={dict} lang={lang} />
+                      {p.videoFile && <VideoPlayer candidateId={p.id} videoFile={p.videoFile} transcript={p.transcript} lang={lang} dict={dict} />}
+                    </div>
+                  </details>
+                )}
                 {krApps.length === 0 ? (
                   <p className="text-xs text-slate-500">{t.noKrApps}</p>
                 ) : (

@@ -1,0 +1,10 @@
+# systemctl --user daemon-reload && systemctl --user enable --now chaohan-health.timer
+[Unit]
+Description=chaohan.bzcom.vn health check every 5 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

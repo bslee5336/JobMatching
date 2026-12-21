@@ -1,6 +1,6 @@
-// K-Bridge VN 스키마 (Phase 0~4)
+// K-Bridge VN 스키마 (Phase 0~5)
 // 설계 기준: docs/03-data-model.md
-// 임베딩(pgvector) 컬럼은 Phase 2(AI 매칭)에서 추가한다.
+// 임베딩은 pgvector 대신 Embedding.vector(Float32 바이트)에 저장하고 앱에서 유사도를 계산한다 (Phase 5).
 
 generator client {
   provider = "prisma-client"
@@ -74,6 +74,7 @@ model User {
   /// ACTIVE | PENDING_CLAIM (송출기관이 대리 등록, 본인이 확인 코드로 계정을 열기 전 — 로그인 불가)
   status        String             @default("ACTIVE")
   registration  ProxyRegistration?
+  pushSubs      PushSubscription[]
 }
 
 model Session {
@@ -166,6 +167,9 @@ model CandidateProfile {
   krGradUniversity String?
   krGradLevel      String? // COLLEGE | BACHELOR | MASTER | PHD
   krGradDate       String? // YYYY-MM
+  /// 서류 검증(Phase 5): 학력·경력 증빙을 운영자가 확인한 시각
+  eduVerifiedAt    DateTime?
+  expVerifiedAt    DateTime?
   updatedAt        DateTime  @updatedAt
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -176,6 +180,8 @@ model CandidateProfile {
   applications    Application[]
   matches         Match[]
   extractions     ProfileExtraction[]
+  documents       CandidateDocument[]
+  transcript      VideoTranscript?
 }
 
 model JobPreference {
@@ -210,6 +216,7 @@ model LanguageScore {
   takenAt     DateTime
   verified    VerifyStatus     @default(PENDING)
   candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  documents   CandidateDocument[]
 }
 
 // ───────────── 기회(Opportunity) ─────────────
@@ -665,4 +672,98 @@ model Pathway {
   applications    Application[]
 
   @@index([status])
+}
+
+// ───────────── Phase 5: 서류·영상 자막·임베딩·운영 ─────────────
+
+/// 후보자 증빙 서류 (DATA_DIR/documents). 운영자가 검증하면 성적·학력·경력에 '검증됨' 표시
+model CandidateDocument {
+  id              String           @id @default(cuid())
+  candidateId     String
+  kind            String // LANG_CERT | DIPLOMA | TRANSCRIPT | CAREER_CERT | PASSPORT | BANK_STATEMENT | HEALTH_CHECK | OTHER
+  title           String // 올린 파일 이름 (표시용)
+  file            String // 저장 파일 이름 (서버가 만든 이름만)
+  mime            String
+  size            Int
+  /// 지원한(공유 동의한) 기관에 보여 줄지. 여권·잔고증명은 기본 비공개
+  shareWithOrgs   Boolean          @default(true)
+  languageScoreId String?
+  status          String           @default("PENDING") // PENDING | VERIFIED | REJECTED
+  reviewNote      String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  candidate       CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  languageScore   LanguageScore?   @relation(fields: [languageScoreId], references: [id], onDelete: SetNull)
+
+  @@index([candidateId])
+  @@index([status, createdAt])
+}
+
+/// 영상 자기소개 자막 (로컬 Whisper) + 번역·요약 (Claude, AI 처리 동의자만)
+model VideoTranscript {
+  candidateId  String           @id
+  videoFile    String // 어떤 영상의 자막인지 (영상을 바꾸면 다시 만든다)
+  status       String           @default("PENDING") // PENDING | RUNNING | DONE | FAILED
+  lang         String? // 감지된 언어 (ko | vi | en …)
+  segments     Json             @default("[]") // [{ s: 초, e: 초, t: 문장 }]
+  translations Json             @default("{}") // { ko?: string[], vi?: string[], en?: string[] } — segments 순서
+  summary      Json             @default("{}") // { ko?, vi?, en? }
+  error        String?
+  attempts     Int              @default(0)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  candidate    CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([status, updatedAt])
+}
+
+/// 로컬 다국어 임베딩 (multilingual-e5-small, 384차원 Float32 LE)
+model Embedding {
+  id         String   @id @default(cuid())
+  entityType String // CANDIDATE | JOB | UNIV_PROGRAM | AGENCY_SERVICE
+  entityId   String
+  model      String
+  textHash   String
+  vector     Bytes
+  updatedAt  DateTime @updatedAt
+
+  @@unique([entityType, entityId])
+  @@index([entityType, model])
+}
+
+/// 웹 푸시 구독 (PWA)
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  lastOkAt  DateTime?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// 서버 오류 기록 (같은 오류는 묶어서 횟수만 늘린다)
+model ErrorLog {
+  id          String    @id @default(cuid())
+  fingerprint String    @unique
+  kind        String // REQUEST | JOB | HEALTH
+  message     String
+  path        String?
+  digest      String?
+  count       Int       @default(1)
+  firstAt     DateTime  @default(now())
+  lastAt      DateTime  @default(now())
+  notifiedAt  DateTime?
+}
+
+/// 고정 창 요청 제한 (로그인·코드 확인·업로드)
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
 }

@@ -1,5 +1,7 @@
 "use server";
 
+import { headers } from "next/headers";
+import { allow, clientIp } from "@/lib/ratelimit";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -7,7 +9,7 @@ import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n/config";
 
-export type AuthErrorKey = "invalid" | "credentials" | "emailTaken" | "consent" | "licenseRequired";
+export type AuthErrorKey = "invalid" | "credentials" | "emailTaken" | "consent" | "licenseRequired" | "rate";
 export type AuthState = { error?: AuthErrorKey } | undefined;
 
 const CONSENT_VERSION = "2026-12";
@@ -112,6 +114,11 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   const lang = langOf(formData);
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "invalid" };
+
+  // 비밀번호 대입 막기: 계정별 15분 10회, IP별 15분 50회
+  const ip = clientIp(await headers());
+  const email = parsed.data.email.toLowerCase();
+  if (!(await allow(`login:u:${email}`, 10, 900)) || !(await allow(`login:ip:${ip}`, 50, 900))) return { error: "rate" };
 
   const user = await db.user.findUnique({ where: { email: parsed.data.email } });
   if (!user || user.status !== "ACTIVE" || !(await verifyPassword(parsed.data.password, user.passwordHash))) {

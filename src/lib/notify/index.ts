@@ -5,6 +5,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isLocale } from "@/lib/i18n/config";
 import { mailConfigured, sendMail } from "./mail";
 import { notificationText, type NotifyKind, type NotifyParams } from "./text";
+import { pushNotifications } from "./push";
 
 // 알림 보내기: 인앱 알림을 저장하고, 응답 후(after) 이메일 수신을 켠 사람에게 메일을 보낸다.
 // link는 언어 없는 경로("/my/applications") — 보여 줄 때 받는 사람 언어를 앞에 붙인다.
@@ -16,9 +17,17 @@ export async function notify(userIds: string[], kind: NotifyKind, params: Notify
     data: ids.map((userId) => ({ userId, kind, params: params as object, link })),
     select: { id: true },
   });
-  if (!mailConfigured()) return;
   const notificationIds = created.map((n) => n.id);
-  after(() => emailNotifications(notificationIds).catch((e) => console.error("[notify] email", e instanceof Error ? e.message : e)));
+  const deliver = async () => {
+    await pushNotifications(notificationIds).catch((e) => console.error("[notify] push", e instanceof Error ? e.message : e));
+    if (mailConfigured()) await emailNotifications(notificationIds).catch((e) => console.error("[notify] email", e instanceof Error ? e.message : e));
+  };
+  // 요청 중이면 응답 뒤에, 백그라운드 작업(자막·임베딩·오류 기록)에서는 바로 보낸다
+  try {
+    after(deliver);
+  } catch {
+    void deliver();
+  }
 }
 
 /** 기관 구성원 전원 */

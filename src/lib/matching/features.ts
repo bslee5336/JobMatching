@@ -4,6 +4,7 @@
 // - 사전 점수(prefilter): 직무 적합 40, 어학 30, 지역·조건 20, 성장 경로 10
 // - AI를 쓸 수 없을 때(키 없음·동의 없음·오류)는 사전 점수와 규칙 기반 이유로 대체한다
 
+import { semanticBonus } from "./embedding";
 import ko from "@/dictionaries/ko.json";
 import vi from "@/dictionaries/vi.json";
 import en from "@/dictionaries/en.json";
@@ -137,7 +138,8 @@ export type ScoreParts = { fit: number; language: number; conditions: number; gr
 const ratio = (cur: number | null | undefined, req: number | null | undefined) =>
   !req ? 1 : cur == null ? 0.3 : Math.min(1, cur / req);
 
-export function prefilterScore(c: CandidateMatchInput, o: OppMatchInput, verdict: Verdict): { score: number; parts: ScoreParts } {
+/** similarity: 로컬 임베딩 의미 유사도(없으면 null) — fit에 최대 8점 가점 (docs/04, Phase 5) */
+export function prefilterScore(c: CandidateMatchInput, o: OppMatchInput, verdict: Verdict, similarity: number | null = null): { score: number; parts: ScoreParts } {
   const parts: ScoreParts = { fit: 0, language: 0, conditions: 0, growth: 0 };
   const text = `${o.title} ${o.description}`.toLowerCase();
   const skillHits = c.skills.filter((s) => s.length > 1 && text.includes(s.toLowerCase())).length;
@@ -172,6 +174,8 @@ export function prefilterScore(c: CandidateMatchInput, o: OppMatchInput, verdict
     parts.growth = o.scope.length >= 4 ? 10 : 6;
   }
 
+  // fit 상한(40)은 넘지 않게 — 의미 유사도는 보조 신호
+  parts.fit = Math.min(40, parts.fit + semanticBonus(similarity));
   let score = parts.fit + parts.language + parts.conditions + parts.growth;
   if (verdict.status === "NEEDS_ACTION") score -= 8;
   return { score: Math.max(0, Math.min(100, score)), parts };

@@ -1,0 +1,11 @@
+# systemctl --user daemon-reload && systemctl --user enable --now chaohan-backup.timer
+[Unit]
+Description=chaohan.bzcom.vn daily backup at 03:30
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

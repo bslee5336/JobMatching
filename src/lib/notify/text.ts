@@ -31,11 +31,14 @@ export const NOTIFY_KINDS = [
   "DEPLOY_UPDATE",
   "PATHWAY_NEXT",
   "GRAD_JOBS",
+  "DOC_VERIFIED",
+  "DOC_REJECTED",
+  "SYSTEM_ALERT",
 ] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 
 /** params: title(기회 제목), org(상대 기관명 — 언어별), status(상태 코드) */
-export type NotifyParams = { title?: string; org?: { ko: string; vi?: string | null; en?: string | null }; status?: string };
+export type NotifyParams = { title?: string; org?: { ko: string; vi?: string | null; en?: string | null }; status?: string; note?: string };
 
 export const orgNames = (o: { nameKo: string; nameVi: string | null; nameEn: string | null }) => ({ ko: o.nameKo, vi: o.nameVi, en: o.nameEn });
 
@@ -50,5 +53,5 @@ export function notificationText(dict: Dictionary, lang: string, kind: string, p
     : "";
   const o = params.org;
   const org = o ? ((lang === "vi" && o.vi) || (lang === "en" && o.en) || o.ko) : "";
-  return fill(t[kind] ?? kind, { title: params.title ?? "", org, status });
+  return fill(t[kind] ?? kind, { title: params.title ?? "", org, status, note: params.note ?? "" });
 }

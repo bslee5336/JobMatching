@@ -121,7 +121,8 @@
       "credentials": "Incorrect email or password.",
       "emailTaken": "This email is already registered.",
       "consent": "Please accept the required consents.",
-      "licenseRequired": "Study-abroad and labor-sending agencies must enter a license / registration number."
+      "licenseRequired": "Study-abroad and labor-sending agencies must enter a license / registration number.",
+      "rate": "Too many attempts. Please try again in a few minutes."
     }
   },
   "countries": {
@@ -214,7 +215,9 @@
     "notifications": "Notifications",
     "workers": "Workers",
     "pathways": "Pathways",
-    "billing": "Billing"
+    "billing": "Billing",
+    "documents": "Documents",
+    "system": "System"
   },
   "enums": {
     "jobCategory": {
@@ -769,7 +772,10 @@
       "LABOR_DELEGATED": "{title} delegated their Korea deployment process to you",
       "DEPLOY_UPDATE": "Deployment for '{title}': {status} ({org})",
       "PATHWAY_NEXT": "Enrollment in '{title}' is complete. Check the Pathway conditions for the degree program",
-      "GRAD_JOBS": "Enrolled in '{title}' — also check jobs in Korea after graduation (D-10 · E-7)"
+      "GRAD_JOBS": "Enrolled in '{title}' — also check jobs in Korea after graduation (D-10 · E-7)",
+      "DOC_VERIFIED": "Your document '{title}' was verified",
+      "DOC_REJECTED": "Your document '{title}' was rejected: {note}",
+      "SYSTEM_ALERT": "System alert: {title}"
     }
   },
   "messages": {
@@ -1133,7 +1139,8 @@
       "mailFailed": "Registered, but the email couldn't be sent. Click 'Resend code'.",
       "code": "Email or code is incorrect.",
       "expired": "The code expired or had too many attempts. Ask the agency to resend it.",
-      "agentFull": "This agency can't take new workers right now."
+      "agentFull": "This agency can't take new workers right now.",
+      "rate": "Too many attempts. Please try again in a few minutes."
     }
   },
   "video": {
@@ -1151,7 +1158,9 @@
       "format": "Only MP4 · WebM · MOV videos are supported.",
       "offset": "The upload was interrupted. Please upload again.",
       "forbidden": "Only candidates can upload."
-    }
+    },
+    "captionsPending": "Generating subtitles (this can take a few minutes).",
+    "aiSummary": "AI summary (of what the video says, not an evaluation)"
   },
   "pathway": {
     "title": "Pathway packages",
@@ -1214,5 +1223,102 @@
     "dashTitle": "Jobs for Korean university graduates",
     "dashHelp": "{n} D-10 · E-7 postings are open to Korean university graduates and D-2/D-10 holders.",
     "dashCta": "See postings"
+  },
+  "push": {
+    "on": "Push notifications are on for this device",
+    "off": "Push notifications are off for this device",
+    "denied": "Notifications are blocked in your browser. Allow them in the browser settings.",
+    "unsupported": "This browser does not support push notifications.",
+    "turnOn": "Turn on push",
+    "turnOff": "Turn off push",
+    "help": "On iPhone, use 'Add to Home Screen' in Safari, then turn it on in the app."
+  },
+  "docs": {
+    "title": "Supporting documents",
+    "help": "Upload language certificates, diplomas or employment certificates — an administrator checks them and marks them 'Verified'. Organizations see only the documents you share.",
+    "kind": "Document type",
+    "kinds": {
+      "LANG_CERT": "Language certificate",
+      "DIPLOMA": "Diploma",
+      "TRANSCRIPT": "Academic transcript",
+      "CAREER_CERT": "Employment certificate",
+      "PASSPORT": "Passport",
+      "BANK_STATEMENT": "Bank statement",
+      "HEALTH_CHECK": "Health check",
+      "OTHER": "Other"
+    },
+    "forScore": "Which score does this prove?",
+    "addScoreFirst": "Add a language score above first.",
+    "share": "Share with organizations I apply to",
+    "sharePrivate": "Passports and bank statements are not shared by default (an authorized sending agency can still see them).",
+    "upload": "Upload document",
+    "uploading": "Uploading…",
+    "formats": "PDF, JPG, PNG · up to 8MB",
+    "uploaded": "Uploaded. Waiting for an administrator to check it.",
+    "empty": "No documents yet.",
+    "noneShared": "No shared documents.",
+    "status": {
+      "PENDING": "Pending",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected"
+    },
+    "stopSharing": "Stop sharing",
+    "startSharing": "Share",
+    "shared": "Shared",
+    "private": "Private",
+    "verifiedBadge": "Verified",
+    "viewShared": "{n} shared documents",
+    "viewAll": "{n} documents · video",
+    "errors": {
+      "invalid": "Check the document type and file.",
+      "tooLarge": "The file is too large (max 8MB).",
+      "format": "Only PDF, JPG and PNG files are accepted.",
+      "count": "You can upload up to 30 documents. Delete ones you no longer need.",
+      "rate": "Please try again in a few minutes.",
+      "forbidden": "You do not have permission."
+    }
+  },
+  "docsAdmin": {
+    "title": "Document review",
+    "subtitle": "Open the original and compare it with what the profile says. Verifying marks the score, education or experience as 'Verified'.",
+    "pending": "Pending",
+    "empty": "Nothing to review.",
+    "months": "{n} months",
+    "claimed": "Profile says",
+    "verify": "Verify",
+    "reasonPh": "Reason for rejection (shown to the candidate)",
+    "reject": "Reject",
+    "recent": "Recently reviewed",
+    "noRecent": "No reviewed documents yet."
+  },
+  "system": {
+    "title": "System status",
+    "subtitle": "Server, backups, job queues and recent errors. Checked automatically every 5 minutes, with alerts on problems.",
+    "health": "Health",
+    "db": "Database",
+    "disk": "Free disk",
+    "dataDir": "File storage",
+    "writable": "Writable",
+    "notWritable": "Not writable",
+    "backup": "Last backup",
+    "never": "None",
+    "transcripts": "Subtitles queued",
+    "failed": "failed",
+    "embeddings": "Embeddings",
+    "missing": "missing",
+    "config": "Configuration",
+    "on": "On",
+    "off": "Off",
+    "ai": "Claude AI",
+    "mail": "Email (SMTP)",
+    "push": "Web push",
+    "whisper": "Subtitles (Whisper)",
+    "embedModel": "Embedding model",
+    "billingBank": "Bank transfer info",
+    "errors": "Recent errors",
+    "errors24h": "Errors (24h)",
+    "noErrors": "No errors recorded.",
+    "clear": "Clear",
+    "clearAll": "Clear all"
   }
 }

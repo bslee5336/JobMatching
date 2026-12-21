@@ -1,0 +1,12 @@
+# ~/.config/systemd/user/ 에 복사 (chaohan-ai.timer와 함께, deploy.sh가 설치)
+[Unit]
+Description=chaohan.bzcom.vn local AI jobs (embeddings, video subtitles)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash %h/apps/chaohan/current/deploy/devsrv2/ai-jobs.sh
+Nice=15
+TimeoutStartSec=50min
+# 서버의 다른 서비스를 방해하지 않도록 CPU·메모리 상한
+CPUQuota=300%
+MemoryMax=6G

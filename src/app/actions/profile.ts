@@ -110,6 +110,9 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
         summaryLang: v.summary ? me.user.locale : null,
         highestEdu: v.highestEdu,
         experienceMonths: v.experienceMonths,
+        // 검증된 값을 바꾸면 검증 표시를 내린다 (새 증빙으로 다시 검증)
+        ...(v.highestEdu !== me.profile.highestEdu ? { eduVerifiedAt: null } : {}),
+        ...(v.experienceMonths !== me.profile.experienceMonths ? { expVerifiedAt: null } : {}),
         skills: csv(formData.get("skills")),
         goals,
         // 학위와 졸업 시기가 모두 있어야 졸업생으로 본다
@@ -173,6 +176,7 @@ export async function removeVideo() {
   if (!me || !me.profile.videoFile) return;
   const file = me.profile.videoFile;
   await db.candidateProfile.update({ where: { id: me.profile.id }, data: { videoFile: null, videoMime: null, videoSize: null, videoUploadedAt: null } });
+  await db.videoTranscript.deleteMany({ where: { candidateId: me.profile.id } });
   await removeVideoFile(file);
   refresh();
 }

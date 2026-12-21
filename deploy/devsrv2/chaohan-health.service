@@ -1,0 +1,7 @@
+# ~/.config/systemd/user/ 에 복사 (chaohan-health.timer와 함께)
+[Unit]
+Description=chaohan.bzcom.vn health check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash %h/apps/chaohan/current/deploy/devsrv2/healthcheck.sh

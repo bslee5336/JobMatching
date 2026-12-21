@@ -89,6 +89,12 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
               <Link href={`/${lang}/admin/billing`} className={`${btn.base} ${btn.ghost} ${btn.md} max-md:hidden`}>
                 {n.billing}
               </Link>
+              <Link href={`/${lang}/admin/documents`} className={`${btn.base} ${btn.ghost} ${btn.md} max-lg:hidden`}>
+                {n.documents}
+              </Link>
+              <Link href={`/${lang}/admin/system`} className={`${btn.base} ${btn.ghost} ${btn.md} max-lg:hidden`}>
+                {n.system}
+              </Link>
             </>
           )}
           <Link href={`/${lang}/notifications`} aria-label={n.notifications} title={n.notifications} className={`${btn.base} ${btn.ghost} relative size-9 p-0`}>

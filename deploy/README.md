@@ -14,8 +14,12 @@
 | `~/apps/chaohan/releases/<시각>-<커밋>/` | 빌드된 릴리스 (최근 3개 보관) |
 | `~/apps/chaohan/current` | 실행 중인 릴리스 링크 |
 | `~/apps/chaohan/pg`, `pgdata` | PostgreSQL 실행 파일·데이터 |
-| `~/apps/chaohan/data/videos` | 영상 자기소개 파일 (`.env`의 `DATA_DIR`, 릴리스와 따로 보관 — 백업 대상) |
+| `~/apps/chaohan/data/{videos,documents}` | 영상 자기소개·증빙 서류 (`.env`의 `DATA_DIR`, chmod 700, 릴리스와 따로 보관 — 백업 대상) |
+| `~/apps/chaohan/data/models` | 로컬 임베딩 모델 캐시 (multilingual-e5-small, 처음 한 번 받음 ~130MB, 백업 제외) |
+| `~/apps/chaohan/backups` | 일일 백업 (DB `db-<시각>.jsonl.gz` + 파일 스냅샷 `data-<시각>/`, 14일, `last.json` = 마지막 결과) |
+| `~/apps/chaohan/whisper` | 영상 자막용 whisper.cpp + 모델 (`install-whisper.sh`) |
 | `~/.config/systemd/user/chaohan-{db,app}.service` | 서비스 (원본: `deploy/devsrv2/`, linger로 재부팅 후 자동 시작) |
+| `~/.config/systemd/user/chaohan-{backup,health,ai}.timer` | 매일 03:30 백업 · 5분 상태 점검 · 10분 로컬 AI 작업 (deploy.sh가 설치·갱신) |
 
 ### 재배포
 커밋한 뒤 devsrv-2에서:
@@ -29,9 +33,35 @@ deploy/devsrv2/deploy.sh          # HEAD 배포 (다른 커밋·태그: deploy.s
 systemctl --user status chaohan-app chaohan-db
 journalctl --user -u chaohan-app -f                       # 로그
 systemctl --user restart chaohan-app                      # .env 변경(예: ANTHROPIC_API_KEY) 후
-~/apps/chaohan/pg/bin/pg_dump -h 127.0.0.1 -p 54330 -U kbridge kbridge > backup-$(date +%F).sql   # 백업 (비밀번호: .env의 DATABASE_URL)
-tar czf videos-$(date +%F).tgz -C ~/apps/chaohan data           # 영상 파일 백업
+systemctl --user list-timers 'chaohan-*'                  # 백업·점검·AI 타이머
+journalctl --user -u chaohan-backup -u chaohan-health -u chaohan-ai -n 50
+curl -s localhost:3100/api/health                         # {"ok","db","backupOk","backupAgeHours"}
 ```
+운영자 화면 `/[lang]/admin/system`: DB·디스크·백업·자막/임베딩 대기열·설정 켜짐 여부·최근 오류(같은 오류는 묶어 횟수만 셈, 처음 생길 때와 24시간마다 운영자 알림).
+
+### 백업·복구
+운영 DB에는 `pg_dump`가 없어서(내장 PostgreSQL은 initdb·pg_ctl·postgres만 포함) Node 논리 백업을 씁니다. 한 트랜잭션(REPEATABLE READ)에서 모든 테이블을 읽어 gzip JSONL로 저장하고, 마이그레이션 목록과 행 수를 함께 적습니다.
+```bash
+deploy/devsrv2/backup.sh                                  # 지금 백업 (타이머: 매일 03:30)
+cat ~/apps/chaohan/backups/last.json                      # 마지막 결과
+deploy/devsrv2/restore.sh ~/apps/chaohan/backups/db-<시각>.jsonl.gz [~/apps/chaohan/backups/data-<시각>]
+```
+`restore.sh`는 `RESTORE`를 입력해야 진행합니다: 앱 중지 → 지금 DB를 `kbridge_before_<시각>`로 이름만 바꿔 보관 → 새 DB에 마이그레이션 → 백업 넣기(마이그레이션 목록이 같아야 함, 행 수 확인) → (선택) 파일 스냅샷 복원(지금 파일은 옆으로 옮겨 보관) → 앱 시작. 개발 DB에서 백업 → 빈 DB 복원 → 테이블별 내용 비교로 확인했습니다. 서버 밖 사본(다른 디스크·NAS)은 아직 없습니다 — 필요하면 `backups/`를 rsync하세요.
+
+### 상태 점검 (chaohan-health.timer, 5분)
+`/api/health`가 두 번 연속 실패하면 앱을 재시작하고 운영자에게 알림(화면·푸시·메일). 백업이 36시간 넘게 성공하지 않았으면 경고만 남깁니다(재시작 안 함). 앱이 멈춰도 알림이 남도록 `scripts/ops-alert.ts`가 DB에 직접 씁니다.
+
+### 로컬 AI 작업 (chaohan-ai.timer, 10분)
+- 임베딩: `scripts/embed.ts` — 후보자·공개 공고·어학/대학 과정·유학원 서비스의 글을 multilingual-e5-small(384차원, CPU)로 계산해 DB(`Embedding`)에 저장. 글이 바뀐 것만 다시 계산. 매칭 1차 점수에 의미 유사도 가점(최대 8점, fit 상한 안). 후보자 글에는 이름·연락처·생년월일을 넣지 않습니다. 모델은 처음 실행 때 Hugging Face에서 받습니다.
+- 영상 자막: `scripts/transcribe.ts` — 영상을 올리면 작업이 쌓이고, ffmpeg로 소리만 뽑아 로컬 whisper.cpp로 자막(언어 자동 감지). AI 처리에 동의한 후보자는 자막 글만 Claude로 보내 한·베·영 번역·요약(영상·소리는 서버 밖으로 나가지 않음, 요약은 평가하지 않도록 지시). 3번 실패하면 FAILED.
+- Whisper 설치(1회): `sudo apt install -y ffmpeg cmake` (sudo는 직접) → `deploy/devsrv2/install-whisper.sh` → `systemctl --user restart chaohan-app`(설정 화면 표시용). 설치 전에는 자막 작업이 대기만 합니다.
+
+### VAPID 키 (웹 푸시, 1회)
+개인 키가 화면에 나오지 않게 바로 `.env`에 씁니다:
+```bash
+cd ~/apps/chaohan/current && node -e 'const k=require("web-push").generateVAPIDKeys();process.stdout.write(`VAPID_PUBLIC_KEY="${k.publicKey}"\nVAPID_PRIVATE_KEY="${k.privateKey}"\nVAPID_SUBJECT="mailto:admin@chaohan.bzcom.vn"\n`)' >> ~/apps/chaohan/.env && systemctl --user restart chaohan-app
+```
+키를 바꾸면 기존 구독은 모두 무효가 됩니다(사용자가 다시 켜야 함).
 
 ### 처음 설치할 때 (기록)
 1. `~/apps/chaohan/pg`에 `node_modules/@embedded-postgres/linux-x64/native/` 복사, `initdb -U kbridge -A scram-sha-256`로 `pgdata` 생성

@@ -4,6 +4,9 @@ import { requireCandidate } from "@/lib/auth/org";
 import { completenessOf, getCandidateProfile } from "@/lib/candidate";
 import { removeLanguageScore, removeVideo } from "@/app/actions/profile";
 import { VideoUpload } from "@/components/VideoUpload";
+import { DocumentUpload } from "@/components/DocumentUpload";
+import { VideoPlayer } from "@/components/VideoPlayer";
+import { DocumentList } from "@/components/DocumentList";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { date, dateInput } from "@/lib/format";
@@ -38,9 +41,11 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   if (!p) notFound();
   const t = dict.profile;
   const { score, missing } = completenessOf(p);
-  const [consent, lastApplied] = await Promise.all([
+  const [consent, lastApplied, docs, transcript] = await Promise.all([
     hasAiConsent(user.id),
     db.profileExtraction.findFirst({ where: { candidateId: p.id, status: "APPLIED" }, orderBy: { createdAt: "desc" }, select: { id: true } }),
+    db.candidateDocument.findMany({ where: { candidateId: p.id }, orderBy: { createdAt: "desc" } }),
+    db.videoTranscript.findUnique({ where: { candidateId: p.id } }),
   ]);
   const configured = aiConfigured();
 
@@ -84,7 +89,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <p className="mb-4 text-sm text-slate-600">{dict.video.help}</p>
           {p.videoFile && (
             <div className="mb-4 space-y-2">
-              <video controls preload="metadata" src={`/api/video/${p.id}?v=${p.videoUploadedAt?.getTime() ?? 0}`} className="aspect-video w-full rounded-xl bg-slate-900" />
+              <VideoPlayer candidateId={p.id} videoFile={p.videoFile} transcript={transcript} lang={lang} dict={dict} version={p.videoUploadedAt?.getTime() ?? 0} preload="metadata" />
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>
                   {p.videoUploadedAt ? date(p.videoUploadedAt, lang) : ""} · {Math.round((p.videoSize ?? 0) / 1024 / 102.4) / 10} MB · {dict.video.visibility}
@@ -98,6 +103,19 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <VideoUpload dict={dict} hasVideo={!!p.videoFile} />
         </FormSection>
 
+        <div id="documents" className="scroll-mt-24">
+          <FormSection title={dict.docs.title}>
+            <p className="mb-4 text-sm text-slate-600">{dict.docs.help}</p>
+            <div className="mb-5">
+              <DocumentList docs={docs} dict={dict} lang={lang} owner />
+            </div>
+            <DocumentUpload
+              dict={dict}
+              scores={p.languageScores.map((s) => ({ id: s.id, label: `${dict.enums.langTest[s.test as keyof typeof dict.enums.langTest] ?? s.test} ${s.level ?? s.score} · ${date(s.takenAt, lang)}` }))}
+            />
+          </FormSection>
+        </div>
+
         <FormSection title={t.sections.language}>
           {p.languageScores.length === 0 ? (
             <p className="mb-5 text-sm text-slate-500">{t.noScores}</p>
@@ -109,7 +127,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                     <span className="font-semibold">{dict.enums.langTest[s.test as keyof typeof dict.enums.langTest] ?? s.test}</span>
                     <span className="text-slate-700">{s.level ?? s.score}</span>
                     <span className="text-slate-400">· {date(s.takenAt, lang)}</span>
-                    {s.verified !== "VERIFIED" && <Pill>{t.unverified}</Pill>}
+                    {s.verified === "VERIFIED" ? <Pill tone="emerald">{dict.docs.verifiedBadge}</Pill> : s.verified === "REJECTED" ? <Pill tone="red">{dict.docs.status.REJECTED}</Pill> : <Pill>{t.unverified}</Pill>}
                   </span>
                   <form action={removeLanguageScore}>
                     <input type="hidden" name="id" value={s.id} />

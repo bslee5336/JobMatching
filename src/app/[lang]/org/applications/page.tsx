@@ -21,6 +21,8 @@ import { Pill, statusTone } from "@/components/Pill";
 import { Pipeline } from "@/components/Pipeline";
 import { Card, Icon, btn } from "@/components/ui";
 import { DeploymentTracker } from "@/components/DeploymentTracker";
+import { VideoPlayer } from "@/components/VideoPlayer";
+import { DocumentList } from "@/components/DocumentList";
 import { isKrGraduate } from "@/lib/domain/eligibility";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -33,6 +35,9 @@ const candidateInclude = {
   jobPreference: true,
   studyPreference: true,
   languageScores: { orderBy: { takenAt: "desc" as const } },
+  // 본인이 기관 공유를 켠 서류만 (이 화면은 공유 동의한 지원자만 보여 준다)
+  documents: { where: { shareWithOrgs: true }, orderBy: { createdAt: "desc" as const } },
+  transcript: true,
 };
 
 export default async function OrgApplicationsPage({ params, searchParams }: PageProps<"/[lang]/org/applications">) {
@@ -51,25 +56,40 @@ export default async function OrgApplicationsPage({ params, searchParams }: Page
 
 type Candidate = Awaited<ReturnType<typeof db.candidateProfile.findUniqueOrThrow<{ where: { id: string }; include: typeof candidateInclude }>>>;
 
-function ApplicantSummary({ c, dict, showContact, hiddenNote }: { c: Candidate; dict: Dictionary; showContact: boolean; hiddenNote: string }) {
+function ApplicantSummary({ c, dict, lang, showContact, hiddenNote }: { c: Candidate; dict: Dictionary; lang: Locale; showContact: boolean; hiddenNote: string }) {
   const t = dict.orgApps;
   const e = dict.enums;
   const age = ageOf(c.birthDate);
-  const best = new Map<string, number>();
-  for (const s of c.languageScores) best.set(s.test, Math.max(best.get(s.test) ?? 0, s.level ?? s.score ?? 0));
+  const best = new Map<string, { v: number; ok: boolean }>();
+  for (const s of c.languageScores) {
+    const v = s.level ?? s.score ?? 0;
+    const cur = best.get(s.test);
+    if (!cur || v > cur.v || (v === cur.v && s.verified === "VERIFIED")) best.set(s.test, { v, ok: s.verified === "VERIFIED" });
+  }
   return (
     <div className="space-y-3 text-sm">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600">
         <span className="font-semibold text-slate-900">{c.user.name}</span>
         {age !== null && <span>{fill(t.age, { age })}</span>}
         {c.residence && <span>{c.residence}</span>}
-        {c.highestEdu && <span>{e.edu[c.highestEdu as keyof typeof e.edu]}</span>}
-        {c.experienceMonths !== null && <span>{fill(t.experience, { months: c.experienceMonths })}</span>}
+        {c.highestEdu && (
+          <span>
+            {e.edu[c.highestEdu as keyof typeof e.edu]}
+            {c.eduVerifiedAt && <span className="ml-1 text-emerald-700">✓ {dict.docs.verifiedBadge}</span>}
+          </span>
+        )}
+        {c.experienceMonths !== null && (
+          <span>
+            {fill(t.experience, { months: c.experienceMonths })}
+            {c.expVerifiedAt && <span className="ml-1 text-emerald-700">✓ {dict.docs.verifiedBadge}</span>}
+          </span>
+        )}
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {[...best].map(([test, v]) => (
-          <Pill key={test} tone="brand">
-            {e.langTest[test as keyof typeof e.langTest] ?? test} {v}
+        {[...best].map(([test, b]) => (
+          <Pill key={test} tone={b.ok ? "emerald" : "brand"}>
+            {e.langTest[test as keyof typeof e.langTest] ?? test} {b.v}
+            {b.ok ? ` ✓ ${dict.docs.verifiedBadge}` : ""}
           </Pill>
         ))}
         {c.goals.map((g) => (
@@ -85,7 +105,17 @@ function ApplicantSummary({ c, dict, showContact, hiddenNote }: { c: Candidate; 
       {c.videoFile && (
         <details className="rounded-xl border border-slate-100 p-2">
           <summary className="cursor-pointer px-1 text-xs font-medium text-brand-700">{dict.video.watch}</summary>
-          <video controls preload="none" src={`/api/video/${c.id}`} className="mt-2 aspect-video w-full rounded-lg bg-slate-900" />
+          <div className="mt-2">
+            <VideoPlayer candidateId={c.id} videoFile={c.videoFile} transcript={c.transcript} lang={lang} dict={dict} />
+          </div>
+        </details>
+      )}
+      {c.documents.length > 0 && (
+        <details className="rounded-xl border border-slate-100 p-2">
+          <summary className="cursor-pointer px-1 text-xs font-medium text-brand-700">{fill(dict.docs.viewShared, { n: c.documents.length })}</summary>
+          <div className="mt-2">
+            <DocumentList docs={c.documents} dict={dict} lang={lang} />
+          </div>
         </details>
       )}
       {c.summary && (
@@ -166,7 +196,7 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
             <Card key={g.id} className="space-y-4 p-5">
               <Head title={g.service.title} label={t.for} status={e.engStatus[g.status as keyof typeof e.engStatus]} raw={g.status} date={date(g.createdAt, lang)} verdict={<VerdictBadge status={verdict.status} dict={dict} />} />
               <Pipeline steps={ENGAGEMENT_PIPELINE} current={g.status} labels={e.engStatus} />
-              <ApplicantSummary c={g.candidate} dict={dict} showContact={CONTACT_FROM_ENG.includes(g.status)} hiddenNote={t.contactHiddenEng} />
+              <ApplicantSummary c={g.candidate} dict={dict} lang={lang} showContact={CONTACT_FROM_ENG.includes(g.status)} hiddenNote={t.contactHiddenEng} />
               {g.message && <Message label={t.message} text={g.message} />}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <MoveButtons action={transitionEngagement} id={g.id} options={nextEngagementStatuses(g.status, "ORG")} labels={e.engStatus} dangerous="DECLINED" dangerLabel={t.decline} />
@@ -227,7 +257,7 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
               </p>
             )}
             <Pipeline steps={APPLICATION_PIPELINE(visa)} current={a.status} labels={e.appStatus} />
-            <ApplicantSummary c={a.candidate} dict={dict} showContact={CONTACT_FROM_APP.includes(a.status)} hiddenNote={t.contactHidden} />
+            <ApplicantSummary c={a.candidate} dict={dict} lang={lang} showContact={CONTACT_FROM_APP.includes(a.status)} hiddenNote={t.contactHidden} />
             {a.deployment && a.deployment.status !== "CANCELLED" && <DeploymentTracker dep={a.deployment} agentName={agents.get(a.deployment.agentOrgId)} dict={dict} lang={lang} />}
             {a.message && <Message label={t.message} text={a.message} />}
             {offer && (

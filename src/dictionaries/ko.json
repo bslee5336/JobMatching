@@ -121,7 +121,8 @@
       "credentials": "이메일 또는 비밀번호가 올바르지 않습니다.",
       "emailTaken": "이미 가입된 이메일입니다.",
       "consent": "필수 동의 항목에 동의해 주세요.",
-      "licenseRequired": "유학원·송출기관은 인가·등록 번호가 필요합니다."
+      "licenseRequired": "유학원·송출기관은 인가·등록 번호가 필요합니다.",
+      "rate": "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요."
     }
   },
   "countries": {
@@ -214,7 +215,9 @@
     "notifications": "알림",
     "workers": "근로자 관리",
     "pathways": "Pathway",
-    "billing": "정산"
+    "billing": "정산",
+    "documents": "서류 검증",
+    "system": "운영 상태"
   },
   "enums": {
     "jobCategory": {
@@ -769,7 +772,10 @@
       "LABOR_DELEGATED": "{title} 님이 한국 취업 송출 절차를 위임했습니다",
       "DEPLOY_UPDATE": "'{title}' 송출 절차: {status} ({org})",
       "PATHWAY_NEXT": "'{title}' 등록이 완료되었습니다. Pathway 학위과정 진학 조건을 확인해 보세요",
-      "GRAD_JOBS": "'{title}' 등록 완료 — 졸업 후 한국 취업(D-10·E-7) 공고도 확인해 보세요"
+      "GRAD_JOBS": "'{title}' 등록 완료 — 졸업 후 한국 취업(D-10·E-7) 공고도 확인해 보세요",
+      "DOC_VERIFIED": "서류 '{title}'이(가) 검증되었습니다",
+      "DOC_REJECTED": "서류 '{title}'이(가) 반려되었습니다: {note}",
+      "SYSTEM_ALERT": "운영 경고: {title}"
     }
   },
   "messages": {
@@ -1133,7 +1139,8 @@
       "mailFailed": "등록은 되었지만 메일을 보내지 못했습니다. '코드 다시 보내기'를 눌러 주세요.",
       "code": "이메일 또는 코드가 올바르지 않습니다.",
       "expired": "코드가 만료되었거나 시도 횟수를 넘었습니다. 송출기관에 코드 재발송을 요청하세요.",
-      "agentFull": "이 송출기관은 지금 새 근로자를 받을 수 없습니다."
+      "agentFull": "이 송출기관은 지금 새 근로자를 받을 수 없습니다.",
+      "rate": "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요."
     }
   },
   "video": {
@@ -1151,7 +1158,9 @@
       "format": "MP4·WebM·MOV 영상만 올릴 수 있습니다.",
       "offset": "업로드가 중간에 끊겼습니다. 다시 올려 주세요.",
       "forbidden": "후보자만 올릴 수 있습니다."
-    }
+    },
+    "captionsPending": "자막을 만드는 중입니다 (몇 분 걸릴 수 있습니다).",
+    "aiSummary": "AI 요약 (영상 내용 기준, 평가 아님)"
   },
   "pathway": {
     "title": "Pathway 패키지",
@@ -1214,5 +1223,102 @@
     "dashTitle": "졸업생 한국 취업 연결",
     "dashHelp": "국내 대학 졸업(예정)자·D-2/D-10 보유자가 지원할 수 있는 D-10·E-7 공고가 {n}건 있습니다.",
     "dashCta": "공고 보기"
+  },
+  "push": {
+    "on": "이 기기에서 푸시 알림 받는 중",
+    "off": "이 기기에서 푸시 알림 꺼짐",
+    "denied": "브라우저에서 알림이 차단되어 있습니다. 브라우저 설정에서 허용해 주세요.",
+    "unsupported": "이 브라우저는 푸시 알림을 지원하지 않습니다.",
+    "turnOn": "푸시 켜기",
+    "turnOff": "푸시 끄기",
+    "help": "iPhone은 Safari에서 '홈 화면에 추가'한 뒤 앱에서 켤 수 있습니다."
+  },
+  "docs": {
+    "title": "증빙 서류",
+    "help": "어학 성적표·졸업증명서·경력증명서를 올리면 운영자가 확인 후 '검증됨'으로 표시합니다. 기관에는 공유를 켠 서류만 보입니다.",
+    "kind": "서류 종류",
+    "kinds": {
+      "LANG_CERT": "어학 성적표",
+      "DIPLOMA": "졸업(학위)증명서",
+      "TRANSCRIPT": "성적증명서",
+      "CAREER_CERT": "경력증명서",
+      "PASSPORT": "여권",
+      "BANK_STATEMENT": "잔고증명서",
+      "HEALTH_CHECK": "건강검진서",
+      "OTHER": "기타"
+    },
+    "forScore": "어느 성적의 증빙인가요?",
+    "addScoreFirst": "먼저 위에서 어학 성적을 추가해 주세요.",
+    "share": "지원한 기관에 공유",
+    "sharePrivate": "여권·잔고증명은 기본으로 공유하지 않습니다 (위임한 송출기관은 볼 수 있음).",
+    "upload": "서류 올리기",
+    "uploading": "올리는 중…",
+    "formats": "PDF, JPG, PNG · 최대 8MB",
+    "uploaded": "올렸습니다. 운영자 확인을 기다립니다.",
+    "empty": "올린 서류가 없습니다.",
+    "noneShared": "공유된 서류가 없습니다.",
+    "status": {
+      "PENDING": "확인 대기",
+      "VERIFIED": "검증됨",
+      "REJECTED": "반려"
+    },
+    "stopSharing": "공유 끄기",
+    "startSharing": "공유 켜기",
+    "shared": "기관 공유",
+    "private": "비공개",
+    "verifiedBadge": "검증됨",
+    "viewShared": "공유된 서류 {n}건",
+    "viewAll": "서류 {n}건 · 영상",
+    "errors": {
+      "invalid": "서류 종류와 파일을 확인해 주세요.",
+      "tooLarge": "파일이 너무 큽니다 (최대 8MB).",
+      "format": "PDF, JPG, PNG 파일만 올릴 수 있습니다.",
+      "count": "서류는 30개까지 올릴 수 있습니다. 필요 없는 서류를 지워 주세요.",
+      "rate": "잠시 후 다시 시도해 주세요.",
+      "forbidden": "권한이 없습니다."
+    }
+  },
+  "docsAdmin": {
+    "title": "서류 검증",
+    "subtitle": "원본을 열어 프로필에 적은 값과 맞는지 확인합니다. 검증하면 성적·학력·경력에 '검증됨'이 표시됩니다.",
+    "pending": "확인 대기",
+    "empty": "확인할 서류가 없습니다.",
+    "months": "{n}개월",
+    "claimed": "프로필 값",
+    "verify": "검증",
+    "reasonPh": "반려 사유 (후보자에게 보입니다)",
+    "reject": "반려",
+    "recent": "최근 처리",
+    "noRecent": "처리한 서류가 없습니다."
+  },
+  "system": {
+    "title": "운영 상태",
+    "subtitle": "서버·백업·작업 대기열과 최근 오류를 봅니다. 5분마다 자동 점검하고 문제가 생기면 알림을 보냅니다.",
+    "health": "상태",
+    "db": "데이터베이스",
+    "disk": "디스크 여유",
+    "dataDir": "파일 저장소",
+    "writable": "쓰기 가능",
+    "notWritable": "쓰기 불가",
+    "backup": "마지막 백업",
+    "never": "없음",
+    "transcripts": "자막 대기",
+    "failed": "실패",
+    "embeddings": "임베딩",
+    "missing": "미계산",
+    "config": "설정",
+    "on": "켜짐",
+    "off": "꺼짐",
+    "ai": "Claude AI",
+    "mail": "이메일(SMTP)",
+    "push": "웹 푸시",
+    "whisper": "자막(Whisper)",
+    "embedModel": "임베딩 모델",
+    "billingBank": "입금 계좌 안내",
+    "errors": "최근 오류",
+    "errors24h": "24시간 오류",
+    "noErrors": "기록된 오류가 없습니다.",
+    "clear": "지우기",
+    "clearAll": "모두 지우기"
   }
 }

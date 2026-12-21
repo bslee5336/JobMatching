@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import type { CurrentUser } from "@/lib/auth/session";
 import { getMyOrg } from "@/lib/auth/org";
 import { LABOR_PREFIX } from "@/lib/labor";
+import { dataDir } from "@/lib/storage";
 
 // 영상 자기소개 (CA-06): 서버 로컬 디스크(DATA_DIR/videos)에 저장하고 앱이 권한을 확인한 뒤 내보낸다.
 // 앞단 nginx의 업로드 크기 제한(10MB)에 걸리지 않도록 브라우저가 4MB 조각으로 나눠 올린다.
@@ -16,7 +17,6 @@ export const VIDEO_MAX_BYTES = 60 * 1024 * 1024;
 export const VIDEO_CHUNK_BYTES = 4 * 1024 * 1024;
 export const VIDEO_MAX_SECONDS = 150;
 
-const dataDir = () => path.resolve(process.env.DATA_DIR || path.join(process.cwd(), "data"));
 export const videoDir = () => path.join(dataDir(), "videos");
 const tmpDir = () => path.join(videoDir(), "tmp");
 
@@ -85,6 +85,9 @@ export async function appendChunk(candidateId: string, uploadId: string, offset:
   await rename(part, path.join(videoDir(), file));
   const prev = await db.candidateProfile.findUnique({ where: { id: candidateId }, select: { videoFile: true } });
   await db.candidateProfile.update({ where: { id: candidateId }, data: { videoFile: file, videoMime: kind.mime, videoSize: size, videoUploadedAt: new Date() } });
+  // 자막 작업 예약 (scripts/transcribe.ts가 처리). 새 영상이면 이전 자막은 버린다
+  const job = { videoFile: file, status: "PENDING", lang: null, segments: [], translations: {}, summary: {}, error: null, attempts: 0 };
+  await db.videoTranscript.upsert({ where: { candidateId }, create: { candidateId, ...job }, update: job });
   if (prev?.videoFile && prev.videoFile !== file) await removeVideoFile(prev.videoFile);
   return { ok: true, done: true, size };
 }
@@ -98,22 +101,33 @@ export async function removeVideoFile(file: string) {
  * 영상을 볼 수 있는 사람: 본인, 운영자, 후보자가 정보 공유에 동의(SHARE_WITH_ORG)하고 지원·상담 중인 기관,
  * 송출을 위임받은 송출기관.
  */
-export async function canViewVideo(user: CurrentUser, candidate: { id: string; userId: string }) {
-  if (user.id === candidate.userId || user.role === "ADMIN") return true;
-  if (user.role !== "ORG_MEMBER") return false;
+/**
+ * 후보자 자료(영상·서류)를 볼 수 있는 관계.
+ * OWNER 본인, ADMIN 운영자, LABOR 위임받은 송출기관, ORG 공유 동의 + 지원(학생 확인 후)이나 상담이 있는 기관.
+ */
+export type CandidateAccess = "OWNER" | "ADMIN" | "LABOR" | "ORG";
+export async function candidateAccess(user: CurrentUser, candidate: { id: string; userId: string }): Promise<CandidateAccess | null> {
+  if (user.id === candidate.userId) return "OWNER";
+  if (user.role === "ADMIN") return "ADMIN";
+  if (user.role !== "ORG_MEMBER") return null;
   const org = await getMyOrg(user.id);
-  if (!org) return false;
+  if (!org) return null;
   const consent = await db.consent.findFirst({
     where: { userId: candidate.userId, revokedAt: null, kind: { in: [`SHARE_WITH_ORG:${org.id}`, `${LABOR_PREFIX}${org.id}`] } },
     select: { kind: true },
+    orderBy: { kind: "asc" }, // LABOR_DELEGATION 이 SHARE_WITH_ORG 보다 먼저
   });
-  if (!consent) return false;
-  if (consent.kind.startsWith(LABOR_PREFIX)) return true;
+  if (!consent) return null;
+  if (consent.kind.startsWith(LABOR_PREFIX)) return "LABOR";
   const [app, eng] = await Promise.all([
     db.application.findFirst({ where: { candidateId: candidate.id, orgId: org.id, status: { not: "PENDING_STUDENT" } }, select: { id: true } }),
     db.agencyEngagement.findFirst({ where: { candidateId: candidate.id, agencyOrgId: org.id }, select: { id: true } }),
   ]);
-  return !!(app || eng);
+  return app || eng ? "ORG" : null;
+}
+
+export async function canViewVideo(user: CurrentUser, candidate: { id: string; userId: string }) {
+  return (await candidateAccess(user, candidate)) !== null;
 }
 
 /** Range 요청을 지원하는 파일 응답 (영상 탐색용) */

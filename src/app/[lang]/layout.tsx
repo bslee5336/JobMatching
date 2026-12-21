@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Noto_Sans_KR } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -7,6 +7,9 @@ import { isLocale, locales } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { Header, HeaderShell } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ServiceWorker } from "@/components/ServiceWorker";
+
+export const viewport: Viewport = { themeColor: "#2546ea" };
 
 const fontVn = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -31,7 +34,12 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return { title: `${dict.common.appName} — ${dict.common.tagline}`, description: dict.home.heroBody };
+  return {
+    title: `${dict.common.appName} — ${dict.common.tagline}`,
+    description: dict.home.heroBody,
+    appleWebApp: { capable: true, title: "K-Bridge", statusBarStyle: "default" },
+    icons: { apple: "/icons/apple-touch-icon.png" },
+  };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
@@ -47,6 +55,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </Suspense>
         <main className="flex-1">{children}</main>
         <Footer lang={lang} dict={dict} />
+        <ServiceWorker />
       </body>
     </html>
   );
