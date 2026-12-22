@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.organization.findMany({ where: { verifyStatus: "VERIFIED" }, select: { id: true, updatedAt: true }, take: 4000 }),
   ]);
   const paths: { path: string; at?: Date }[] = [
-    ...["", "/opportunities", "/pathways", "/news", "/signup", "/terms", "/privacy"].map((path) => ({ path })),
+    ...["", "/opportunities", "/pathways", "/news", "/for/company", "/for/agency", "/for/university", "/signup", "/terms", "/privacy"].map((path) => ({ path })),
     ...jobs.map((r) => ({ path: `/opportunities/${OPP_SLUG.JOB}/${r.id}`, at: r.updatedAt })),
     ...services.map((r) => ({ path: `/opportunities/${OPP_SLUG.AGENCY_SERVICE}/${r.id}`, at: r.updatedAt })),
     ...programs.map((r) => ({ path: `/opportunities/${OPP_SLUG.UNIV_PROGRAM}/${r.id}`, at: r.updatedAt })),

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { CLOSING_SOON_DAYS, daysLeft } from "@/lib/domain/deadline";
 import { OPP_SLUG } from "@/lib/domain/catalog";
 import { setOppStatus } from "@/lib/moderation";
+import { pruneRateLimits } from "@/lib/ratelimit";
 import { notify, orgMemberIds } from "@/lib/notify";
 import { meetingThread, meetingTitle } from "@/lib/meetings";
 import { getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
@@ -19,6 +20,9 @@ export async function purgeExpired(now = new Date()) {
     db.chatConversation.deleteMany({ where: { expiresAt: { lt: now } } }),
     db.passwordReset.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 7 * 86400_000) } } }),
   ]);
+  // 접속 IP가 든 요청 제한 기록은 하루 뒤 지운다 (개인정보처리방침)
+  await pruneRateLimits();
+  await db.inquiry.deleteMany({ where: { status: "CLOSED", updatedAt: { lt: new Date(now.getTime() - 365 * 86400_000) } } });
   await db.loginChallenge.deleteMany({ where: { expiresAt: { lt: now } } });
   await db.emailChange.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 7 * 86400_000) } } });
   return chats.count + resets.count;

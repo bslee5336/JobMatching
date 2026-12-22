@@ -477,7 +477,8 @@
     "back": "Back to list",
     "aiTranslated": "AI translation",
     "showOriginal": "Show original",
-    "partnerUniversities": "Partner universities"
+    "partnerUniversities": "Partner universities",
+    "pages": "Pages"
   },
   "elig": {
     "title": "My eligibility check",
@@ -859,7 +860,9 @@
       "BOOKMARK_CLOSING": "'{title}', which you saved, closes in {n} day(s)",
       "TWO_FACTOR_ON": "You turned on two-step sign-in",
       "TWO_FACTOR_OFF": "Two-step sign-in was turned off. If this wasn't you, contact us right away",
-      "RECOVERY_USED": "A recovery code was used to sign in. If this wasn't you, change your password now"
+      "RECOVERY_USED": "A recovery code was used to sign in. If this wasn't you, change your password now",
+      "INQUIRY_NEW": "New inquiry: {title}",
+      "WEEKLY_REPORT": "Last week: {title} visits, {n} candidate sign-ups"
     }
   },
   "messages": {
@@ -2499,6 +2502,359 @@
         "title": "Invite your team",
         "body": "Invite colleagues to manage applicants together. If you work alone, hide this guide."
       }
+    }
+  },
+  "launch": {
+    "title": "Launch checklist",
+    "subtitle": "What to check before you promote the service. This page never asks for keys or passwords; they are stored only on the server.",
+    "dashStat": "Open the checklist",
+    "ready": "Every required item is done.",
+    "left": "{n} required item(s) left.",
+    "done": "Done",
+    "todo": "To do",
+    "open": "Open page",
+    "mark": "Mark as checked",
+    "unmark": "Remove mark",
+    "levels": {
+      "must": "Required before launch",
+      "should": "Recommended",
+      "later": "Can wait"
+    },
+    "testButtons": {
+      "mail": "Send me a test email",
+      "ai": "Check AI connection"
+    },
+    "testOk": {
+      "mail": "Email sent. Check your inbox and spam folder.",
+      "ai": "Connected to Claude AI."
+    },
+    "testErrors": {
+      "forbidden": "Only administrators can do this.",
+      "notConfigured": "Not set up yet.",
+      "rate": "Too many tests. Try again later.",
+      "failed": "Could not connect."
+    },
+    "testSubject": "[K-Bridge VN] Test email",
+    "testBody": "If you can read this, email is set up correctly.",
+    "items": {
+      "mail": {
+        "title": "Sending email",
+        "why": "Needed for password resets and email notifications. Without it, members who forget their password can't recover on their own.",
+        "how": [
+          "Get the SMTP address, account and password from your company mail or an email service.",
+          "Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and SMTP_FROM in ~/apps/chaohan/.env on the server.",
+          "Save it, then run systemctl --user restart chaohan-app in a terminal.",
+          "Send a test email with the button below."
+        ]
+      },
+      "twoFactor": {
+        "title": "Two-step sign-in for administrators",
+        "why": "A stolen administrator account exposes every member's data. This is done once every administrator has turned it on.",
+        "how": [
+          "Install an authenticator app (such as Google Authenticator) on your phone.",
+          "Scan the QR code on the account page and enter the 6-digit code.",
+          "Keep the recovery codes on paper or in a password manager."
+        ]
+      },
+      "legal": {
+        "title": "Legal review of terms and privacy policy",
+        "why": "The current texts are drafts. An expert should confirm they meet Vietnamese and Korean rules on personal data and job placement.",
+        "how": [
+          "Send the terms and the privacy policy to a lawyer.",
+          "Apply the changes, then mark this as checked."
+        ]
+      },
+      "address": {
+        "title": "Service address",
+        "why": "The address used in emails and invitation links.",
+        "how": [
+          "Set APP_URL in ~/apps/chaohan/.env on the server to an address starting with https://.",
+          "Save it, then run systemctl --user restart chaohan-app in a terminal."
+        ]
+      },
+      "backup": {
+        "title": "Automatic backup",
+        "why": "There must be a successful backup in the last 36 hours.",
+        "how": [
+          "Check the last backup time on the system status page.",
+          "Check the schedule with systemctl --user status chaohan-backup.timer in a terminal."
+        ]
+      },
+      "jobs": {
+        "title": "Scheduled tasks",
+        "why": "Interview reminders, closing listings and new matches must run every 10 minutes. This checks for a run in the last 30 minutes.",
+        "how": [
+          "Check that JOBS_SECRET is set in ~/apps/chaohan/.env on the server.",
+          "Check the schedule with systemctl --user status chaohan-ai.timer in a terminal."
+        ]
+      },
+      "ai": {
+        "title": "Claude AI",
+        "why": "Used to explain matches, run the advice chatbot and organize resumes. Without it, matching uses basic rules only. The connection check is free.",
+        "how": [
+          "Create an API key in the Claude Console (platform.claude.com) and set a monthly spending limit.",
+          "Set ANTHROPIC_API_KEY in ~/apps/chaohan/.env on the server.",
+          "Save it, then run systemctl --user restart chaohan-app in a terminal."
+        ]
+      },
+      "orgs": {
+        "title": "Verified organizations",
+        "why": "Candidates need at least one verified organization they can trust.",
+        "how": [
+          "Send the introduction page for each organization type to your contacts.",
+          "Check the documents of organizations that sign up and verify them."
+        ]
+      },
+      "postings": {
+        "title": "Open listings",
+        "why": "Without listings there is nothing to recommend to new candidates.",
+        "how": [
+          "Point verified organizations to the Excel bulk upload.",
+          "Find organizations to invite in the public recruitment data."
+        ]
+      },
+      "pricing": {
+        "title": "Final pricing",
+        "why": "Prices are still a proposal. Check the rules on paid job placement before you decide.",
+        "how": [
+          "Review the amounts on the billing page.",
+          "Tell your developer about any change, and mark this as checked once decided."
+        ]
+      },
+      "bank": {
+        "title": "Bank account for payments",
+        "why": "The bank, account number and holder shown on invoices. Without it, invoices say the details will be emailed.",
+        "how": [
+          "Set BILLING_BANK_INFO in ~/apps/chaohan/.env on the server.",
+          "Save it, then run systemctl --user restart chaohan-app in a terminal."
+        ]
+      },
+      "tools": {
+        "title": "Resume reading tools",
+        "why": "Used to read PDF, Word and scanned resumes.",
+        "how": [
+          "Run sudo apt install -y poppler-utils unzip tesseract-ocr tesseract-ocr-kor tesseract-ocr-vie in a terminal."
+        ]
+      },
+      "searchConsole": {
+        "title": "Google Search registration",
+        "why": "Helps Google find listings and introduction pages sooner.",
+        "how": [
+          "Register the service address in Google Search Console.",
+          "Submit /sitemap.xml as the sitemap, then mark this as checked."
+        ]
+      },
+      "publicData": {
+        "title": "Korean public data key",
+        "why": "Collects public recruitment information from Korean universities and companies.",
+        "how": [
+          "Apply at data.go.kr and get a key.",
+          "Set DATA_GO_KR_KEY in ~/apps/chaohan/.env on the server.",
+          "Save it, then run systemctl --user restart chaohan-app in a terminal."
+        ]
+      },
+      "work24": {
+        "title": "Work24 key",
+        "why": "Collects job listings from Work24.",
+        "how": [
+          "Apply for a key at the Work24 OPEN-API.",
+          "Set WORK24_API_KEY in ~/apps/chaohan/.env on the server.",
+          "Save it, then run systemctl --user restart chaohan-app in a terminal."
+        ]
+      },
+      "push": {
+        "title": "Phone notifications",
+        "why": "Delivers notifications even when the app is closed.",
+        "how": [
+          "Run the VAPID key command in deploy/README.md once on the server."
+        ]
+      }
+    }
+  },
+  "recruit": {
+    "footer": "For organizations",
+    "start": "Sign up for free",
+    "ask": "Ask us first",
+    "free": "The free plan lets you keep up to {n} listings open at once. Candidates never pay us.",
+    "stepsTitle": "How to start",
+    "steps": [
+      "Sign up with an organization account and fill in the basics.",
+      "Upload your business registration and other documents for our team to check.",
+      "Add listings one by one, or many at once from Excel.",
+      "Once published, you get recommendations of matching candidates."
+    ],
+    "rules": "We do not handle E-9 (EPS) recruitment, which is only allowed through the government channel.",
+    "formTitle": "Contact us",
+    "formHelp": "Leave your question and we will reply by email.",
+    "orgName": "Organization name",
+    "name": "Contact name",
+    "phone": "Phone (optional)",
+    "message": "Message",
+    "consent": "I agree to provide this information so you can reply.",
+    "send": "Send",
+    "sent": "We received your message and will reply to the email you entered.",
+    "errors": {
+      "invalid": "Check for empty fields or a mistyped email address.",
+      "consent": "You need to agree before sending.",
+      "rate": "We are receiving many messages. Please try again later."
+    },
+    "pages": {
+      "COMPANY": {
+        "link": "For companies",
+        "title": "Find Vietnamese talent that meets your Korean and visa requirements",
+        "lead": "Post a job and we compare role, TOPIK level, experience and visa requirements to recommend matching candidates, with reasons.",
+        "points": [
+          {
+            "title": "Requirements checked first",
+            "body": "Candidates who don't meet the visa or Korean level are left out of recommendations."
+          },
+          {
+            "title": "From application to hire in one place",
+            "body": "Manage messages, interviews, internal notes and ratings on one screen."
+          },
+          {
+            "title": "No language barrier",
+            "body": "Read listings and screens in Korean, Vietnamese and English."
+          },
+          {
+            "title": "Bulk upload from Excel",
+            "body": "Upload your existing job list, up to 100 at a time."
+          }
+        ]
+      },
+      "STUDY_AGENCY": {
+        "link": "For study-abroad agencies",
+        "title": "From consultation request to university application on one screen",
+        "lead": "Receive consultation requests from students preparing to study in Korea, and apply to universities for them with their consent.",
+        "points": [
+          {
+            "title": "Requests from matching students",
+            "body": "Your service is recommended to students whose program, region and language match."
+          },
+          {
+            "title": "Student management",
+            "body": "Track the consultation stage, documents and appointments of each student."
+          },
+          {
+            "title": "Applying on behalf",
+            "body": "Only applications the student has confirmed reach the university."
+          },
+          {
+            "title": "Open fees",
+            "body": "Students see the fee up front, which builds trust."
+          }
+        ]
+      },
+      "UNIVERSITY": {
+        "link": "For universities",
+        "title": "Recruit Vietnamese students who meet your requirements",
+        "lead": "Post programs from language courses to graduate school, and we compare TOPIK, IELTS, grades and funds to recommend matching students.",
+        "points": [
+          {
+            "title": "Qualified applicants",
+            "body": "Students see language and financial requirements before they apply."
+          },
+          {
+            "title": "Partner agencies",
+            "body": "Choose the agencies you work with and whether to accept applications made on behalf."
+          },
+          {
+            "title": "Conditional offers",
+            "body": "Offer admission with conditions such as a language level."
+          },
+          {
+            "title": "Bulk program upload",
+            "body": "Add each term's programs at once from Excel."
+          }
+        ]
+      }
+    }
+  },
+  "inquiries": {
+    "title": "Inquiries",
+    "subtitle": "Messages organizations sent from the introduction pages. Reply by email and record the status here.",
+    "empty": "No inquiries.",
+    "notePh": "Internal note",
+    "change": "Status",
+    "status": {
+      "NEW": "New",
+      "CONTACTED": "Contacted",
+      "CLOSED": "Closed"
+    }
+  },
+  "oppImport": {
+    "title": "Excel bulk upload",
+    "subtitle": "Save many listings as drafts at once. Nothing is published yet.",
+    "step1": "1. Get the template",
+    "step1Help": "Write one listing per row, up to {n} at a time. Delete the example in the second row before you use it.",
+    "template": "Download template",
+    "columns": "See the values each column accepts",
+    "yes": "Yes",
+    "yesHint": "Yes (otherwise leave blank)",
+    "step2": "2. Upload and check",
+    "step2Help": "We read the first sheet of an Excel (.xlsx) or CSV file. You see any mistakes first and save afterwards.",
+    "choose": "Choose file",
+    "line": "Row {n}",
+    "checkCells": "Columns to check:",
+    "hasErrors": "{n} of {total} listings need fixing. Correct the file and upload it again. Nothing has been saved.",
+    "allGood": "All {n} listings are fine.",
+    "save": "Save {n} as drafts",
+    "created": "Saved {n} drafts. Review them in the list and publish.",
+    "publishAll": "Publish all {n} drafts",
+    "publishResult": "Published {a}, waiting for review {b}, not published {c} (check your plan limit or the deadlines)",
+    "sampleTitle": "Example: delete this row",
+    "sampleBody": "Describe the work, hours and how to apply.",
+    "errors": {
+      "forbidden": "This organization can't add listings.",
+      "file": "We couldn't read the file. Upload an .xlsx or .csv file under 900 KB.",
+      "columns": "The first row is missing these columns:",
+      "empty": "There is nothing below the first row.",
+      "tooMany": "You can upload up to 100 at a time.",
+      "rate": "Too many attempts. Try again later."
+    }
+  },
+  "traffic": {
+    "title": "Visits and conversion",
+    "csv": "Download report (CSV)",
+    "visits": "Visits per day",
+    "signups": "Candidate sign-ups per day",
+    "funnelTitle": "Numbers at each step",
+    "funnel": {
+      "visits": "Visits",
+      "signups": "Sign-ups",
+      "cvs": "Resumes uploaded",
+      "applied": "People who applied",
+      "interviewed": "Interviews",
+      "hired": "Accepted"
+    },
+    "funnelNote": "These count what happened in the same period. They do not follow the same people from step to step.",
+    "sources": "Where visits come from",
+    "none": "Nothing recorded yet.",
+    "newOrgs": "New organizations",
+    "inquiries": "Inquiries",
+    "privacy": "Only daily totals are stored. Browsers with Do Not Track, organization members and administrators are not counted.",
+    "views": "Views",
+    "viewsHint": "Views in the last 30 days (organization members excluded)",
+    "chart": {
+      "table": "View as table",
+      "day": "Date",
+      "count": "Count",
+      "total": "Total"
+    },
+    "sourceNames": {
+      "direct": "Direct",
+      "other-site": "Other sites",
+      "google": "Google",
+      "naver": "Naver",
+      "kakao": "Kakao·Daum",
+      "coccoc": "Cốc Cốc",
+      "bing": "Bing",
+      "facebook": "Facebook",
+      "zalo": "Zalo",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn"
     }
   }
 }

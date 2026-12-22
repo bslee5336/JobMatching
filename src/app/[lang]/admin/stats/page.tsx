@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/guards";
+import { trafficReport } from "@/lib/traffic";
+import { DailyBars } from "@/components/DailyBars";
 import { orgName } from "@/lib/opportunities";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -62,6 +64,9 @@ async function Stats({ lang, dict, searchParams }: { lang: Locale; dict: Diction
   const days = PERIODS[key];
   const since = days ? new Date(Date.now() - days * 86_400_000) : new Date(0);
   const created = { createdAt: { gte: since } };
+  const x = dict.traffic;
+  const span = days || 365;
+  const traffic = await trafficReport(span);
 
   const [users, candidates, orgs, appsByStatus, engsByStatus, proxyApps, matches, feedback, aiRuns, conversations, escalated, notifs, emailed, messages] = await Promise.all([
     db.user.count({ where: created }),
@@ -131,6 +136,36 @@ async function Stats({ lang, dict, searchParams }: { lang: Locale; dict: Diction
           </a>
         ))}
       </nav>
+
+      <section className="space-y-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold">{x.title}</h2>
+          <a href={`/api/admin/stats?days=${span}`} download className="text-sm font-medium text-brand-700 hover:underline">
+            {x.csv}
+          </a>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card className="p-5">
+            <DailyBars title={x.visits} points={traffic.daily.map((d) => ({ day: d.day, n: d.visits }))} labels={x.chart} />
+          </Card>
+          <Card className="p-5">
+            <DailyBars title={x.signups} points={traffic.daily.map((d) => ({ day: d.day, n: d.signups }))} labels={x.chart} />
+          </Card>
+          <Card className="space-y-4 p-5">
+            <h3 className="font-semibold">{x.funnelTitle}</h3>
+            <Bars rows={(["visits", "signups", "cvs", "applied", "interviewed", "hired"] as const).map((k) => ({ label: x.funnel[k], value: traffic.funnel[k] }))} total={Math.max(1, ...Object.values(traffic.funnel))} />
+            <p className="text-xs text-slate-500">{x.funnelNote}</p>
+          </Card>
+          <Card className="space-y-4 p-5">
+            <h3 className="font-semibold">{x.sources}</h3>
+            {traffic.sources.length === 0 ? <p className="text-sm text-slate-500">{x.none}</p> : <Bars rows={traffic.sources.slice(0, 8).map((s) => ({ label: (x.sourceNames as Record<string, string>)[s.name] ?? s.name, value: s.n }))} total={traffic.sources[0].n} />}
+            <p className="text-xs text-slate-500">
+              {x.newOrgs} {traffic.orgs} · {x.inquiries} {traffic.inquiries}
+            </p>
+          </Card>
+        </div>
+        <p className="text-xs text-slate-500">{x.privacy}</p>
+      </section>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={t.newUsers} value={nf(users, lang)} sub={`${t.newCandidates} ${nf(candidates, lang)}`} />

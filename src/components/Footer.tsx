@@ -58,6 +58,9 @@ export function Footer({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             ))}
           </div>
           <div className="flex gap-3">
+            <Link href={`/${lang}/for/company`} className="hover:text-slate-800">
+              {dict.recruit.footer}
+            </Link>
             <Link href={`/${lang}/terms`} className="hover:text-slate-800">
               {dict.account.terms}
             </Link>

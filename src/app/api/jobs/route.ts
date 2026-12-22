@@ -1,6 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { rematchFreshEmbeddings, runMatchQueue } from "@/lib/matching/live";
+import { setState } from "@/lib/launch";
+import { weeklyReport } from "@/lib/traffic";
 import { runDueSyncs } from "@/lib/leads/sync";
 import { closeExpired, purgeExpired, remindClosing, runMeetingReminders, runSavedSearchAlerts } from "@/lib/jobs";
 
@@ -23,6 +25,8 @@ export async function POST(req: Request) {
   const purged = await purgeExpired(now);
   const closed = await closeExpired(now);
   const closing = await remindClosing(now);
+  await weeklyReport(now);
+  await setState("jobs", {}); // 오픈 준비 화면이 이 시각으로 주기 작업이 도는지 본다
   // 공개 데이터 수집(Phase 9)은 몇 분 걸릴 수 있어 응답 뒤에 돌린다. 출처별 주기와 중복 실행은 안에서 확인한다
   // 즉시 매칭(Phase 11)에서 남은 공고와, 임베딩이 새로 나온 후보자
   after(async () => {

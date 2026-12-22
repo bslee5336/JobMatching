@@ -230,6 +230,8 @@ model CandidateProfile {
   guardians       GuardianConsent[]
   invitations     Invitation[]
   levelTests      LevelTest[]
+
+  @@index([updatedAt])
 }
 
 model JobPreference {
@@ -297,6 +299,9 @@ model JobPosting {
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
   org                 Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([orgId, status])
 }
 
 model AgencyService {
@@ -320,6 +325,9 @@ model AgencyService {
   updatedAt    DateTime           @updatedAt
   org          Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
   engagements  AgencyEngagement[]
+
+  @@index([status, createdAt])
+  @@index([orgId, status])
 }
 
 model UniversityProgram {
@@ -352,6 +360,9 @@ model UniversityProgram {
   createdAt                 DateTime     @default(now())
   updatedAt                 DateTime     @updatedAt
   org                       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([orgId, status])
 }
 
 model AgencyPartnership {
@@ -1303,4 +1314,43 @@ model MessageAttachment {
   mime      String
   size      Int
   message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+}
+
+// ───────────── Phase 13: 오픈 준비·문의·통계 ─────────────
+
+/// 운영 상태 값: 마지막 주기 작업 시각, 손으로 표시하는 준비 항목, 주간 보고 보낸 주
+model SystemState {
+  key       String   @id
+  value     Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+/// 날짜별 합계만 저장한다 (누가 봤는지는 남기지 않는다). day는 베트남 날짜 YYYY-MM-DD
+model DailyStat {
+  day String
+  /// visit | view:<화면> | view:JOB:<id> | src:<유입 경로>
+  key String
+  n   Int    @default(0)
+
+  @@id([day, key])
+  @@index([key, day])
+}
+
+/// 기관 도입 문의
+model Inquiry {
+  id          String   @id @default(cuid())
+  orgType     OrgType
+  orgName     String
+  name        String
+  email       String
+  phone       String?
+  message     String
+  locale      Locale
+  status      String   @default("NEW") // NEW | CONTACTED | CLOSED
+  note        String?
+  handledById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt])
 }

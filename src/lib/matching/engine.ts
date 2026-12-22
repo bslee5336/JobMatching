@@ -7,19 +7,9 @@ import { getCandidateProfile, toCandidateFacts, type CandidateProfileFull } from
 import { evaluate, orgName, type AnyOpportunity } from "@/lib/opportunities";
 import type { OppTypeCode } from "@/lib/domain/catalog";
 import type { Verdict } from "@/lib/domain/eligibility";
-import {
-  oppSummary,
-  openIssues,
-  prefilterScore,
-  ruleGaps,
-  ruleReasons,
-  toAiFacts,
-  type CandidateMatchInput,
-  type OppMatchInput,
-  type Reason,
-  type StoredGap,
-} from "./features";
+import { oppSummary, openIssues, prefilterScore, ruleGaps, ruleReasons, toAiFacts, type CandidateMatchInput, type OppMatchInput, type Reason, type StoredGap } from "./features";
 import { allow } from "@/lib/ratelimit";
+import { readAll, inPages } from "@/lib/pages";
 import { similarities } from "./vectors";
 import { guardRankings, passRate, type AiRanking, type GuardItem } from "./guard";
 import { claudeReranker, DEFAULT_WEIGHTS, type Reranker, type RerankOutcome } from "./rerank";
@@ -39,7 +29,7 @@ export async function hasAiConsent(userId: string) {
   return !!(await db.consent.findFirst({ where: { userId, kind: "AI_PROCESSING", revokedAt: null }, select: { id: true } }));
 }
 
-export function toMatchInput(p: CandidateProfileFull, locale: string): CandidateMatchInput {
+export function toMatchInput(p: Omit<CandidateProfileFull, "cvText">, locale: string): CandidateMatchInput {
   return {
     ...toCandidateFacts(p, locale),
     goals: p.goals,
@@ -57,27 +47,57 @@ export function toOppInput(o: AnyOpportunity): OppMatchInput {
   if (o.type === "JOB") {
     const d = o.data;
     return {
-      ...base, type: "JOB", category: d.category, workCountry: d.workCountry, region: d.region, visaTypes: d.visaTypes,
-      minTopik: d.minTopik, minExperienceMonths: d.minExperienceMonths, minEdu: d.minEdu,
-      salaryMin: d.salaryMin, salaryMax: d.salaryMax, currency: d.currency, housing: d.housing,
+      ...base,
+      type: "JOB",
+      category: d.category,
+      workCountry: d.workCountry,
+      region: d.region,
+      visaTypes: d.visaTypes,
+      minTopik: d.minTopik,
+      minExperienceMonths: d.minExperienceMonths,
+      minEdu: d.minEdu,
+      salaryMin: d.salaryMin,
+      salaryMax: d.salaryMax,
+      currency: d.currency,
+      housing: d.housing,
     };
   }
   if (o.type === "AGENCY_SERVICE") {
     const d = o.data;
-    return { ...base, type: "AGENCY_SERVICE", levels: d.levels, scope: d.scope, feeAmount: d.feeAmount, feeCurrency: d.feeCurrency, consultLangs: d.consultLangs, branches: d.branches, online: d.online };
+    return {
+      ...base,
+      type: "AGENCY_SERVICE",
+      levels: d.levels,
+      scope: d.scope,
+      feeAmount: d.feeAmount,
+      feeCurrency: d.feeCurrency,
+      consultLangs: d.consultLangs,
+      branches: d.branches,
+      online: d.online,
+    };
   }
   const d = o.data;
   return {
-    ...base, type: "UNIV_PROGRAM", level: d.level, major: d.major, intake: d.intake, minTopik: d.minTopik, minIelts: d.minIelts,
-    minGpa: d.minGpa, minFundsUsd: d.minFundsUsd, tuitionKrwPerSem: d.tuitionKrwPerSem, region: d.org.region,
+    ...base,
+    type: "UNIV_PROGRAM",
+    level: d.level,
+    major: d.major,
+    intake: d.intake,
+    minTopik: d.minTopik,
+    minIelts: d.minIelts,
+    minGpa: d.minGpa,
+    minFundsUsd: d.minFundsUsd,
+    tuitionKrwPerSem: d.tuitionKrwPerSem,
+    region: d.org.region,
   };
 }
 
 export async function allPublicOpportunities(): Promise<AnyOpportunity[]> {
+  const where = openNow();
   const [jobs, services, programs] = await Promise.all([
-    db.jobPosting.findMany({ where: openNow(), include: { org: orgSelect }, take: 500 }),
-    db.agencyService.findMany({ where: publicOrgWhere, include: { org: orgSelect }, take: 500 }),
-    db.universityProgram.findMany({ where: openNow(), include: { org: orgSelect }, take: 500 }),
+    readAll((q) => db.jobPosting.findMany({ where, include: { org: orgSelect }, ...q })),
+    readAll((q) => db.agencyService.findMany({ where: publicOrgWhere, include: { org: orgSelect }, ...q })),
+    readAll((q) => db.universityProgram.findMany({ where, include: { org: orgSelect }, ...q })),
   ]);
   return [
     ...jobs.map((data) => ({ type: "JOB" as const, data })),
@@ -102,9 +122,7 @@ function merge<T>(scored: Scored<T>[], ai: AiRanking[] | null): Map<string, Fina
     });
     out.set(
       s.key,
-      r
-        ? { score: r.score, source: "AI", reasons: r.reasons.length ? r.reasons : s.ruleReasons, gaps }
-        : { score: Math.round(s.prefilter), source: "RULES", reasons: s.ruleReasons, gaps },
+      r ? { score: r.score, source: "AI", reasons: r.reasons.length ? r.reasons : s.ruleReasons, gaps } : { score: Math.round(s.prefilter), source: "RULES", reasons: s.ruleReasons, gaps },
     );
   }
   return out;
@@ -139,7 +157,10 @@ export async function runCandidateMatching(userId: string, reranker: Reranker = 
   const scored: Scored<{ opp: AnyOpportunity; oppInput: OppMatchInput }>[] = [];
   const opps = await allPublicOpportunities();
   // 로컬 임베딩 의미 유사도 (없으면 가점 없음)
-  const sim = await similarities({ type: "CANDIDATE", id: profile.id }, opps.map((o) => ({ type: o.type, id: o.data.id })));
+  const sim = await similarities(
+    { type: "CANDIDATE", id: profile.id },
+    opps.map((o) => ({ type: o.type, id: o.data.id })),
+  );
   for (const opp of opps) {
     const verdict = evaluate(input, opp);
     if (verdict.status === "INELIGIBLE") continue; // 규칙 우선: 지원 불가는 추천하지 않는다
@@ -216,30 +237,38 @@ export async function runCandidateMatching(userId: string, reranker: Reranker = 
 export async function runOrgMatching(opp: AnyOpportunity, reranker: Reranker = claudeReranker): Promise<MatchRunResult> {
   const run = await startRun("RERANK_ORG", opp.data.id);
   const oppInput = toOppInput(opp);
-  const profiles = await db.candidateProfile.findMany({
-    // 대리 등록 후 본인 확인 전 계정은 추천하지 않는다
-    // 본인이 기관 노출을 끈 후보자도 뺀다
-    where: { user: { status: "ACTIVE" }, searchable: true },
-    take: 1000,
-    include: {
-      jobPreference: true,
-      studyPreference: true,
-      languageScores: { orderBy: { takenAt: "desc" } },
-      user: { select: { id: true, locale: true, consents: { where: { kind: "AI_PROCESSING", revokedAt: null }, select: { id: true } } } },
-    },
-  });
+  const readProfiles = (q: { take: number; orderBy: { id: "asc" }; cursor?: { id: string }; skip?: number }) =>
+    db.candidateProfile.findMany({
+      ...q,
+      // 대리 등록 후 본인 확인 전 계정은 추천하지 않는다
+      // 본인이 기관 노출을 끈 후보자도 뺀다
+      where: { user: { status: "ACTIVE" }, searchable: true },
+      omit: { cvText: true }, // 비교에 쓰지 않는 긴 글은 읽지 않는다
+      include: {
+        jobPreference: true,
+        studyPreference: true,
+        languageScores: { orderBy: { takenAt: "desc" } },
+        user: { select: { id: true, locale: true, consents: { where: { kind: "AI_PROCESSING", revokedAt: null }, select: { id: true } } } },
+      },
+    });
 
-  const scored: Scored<{ profile: (typeof profiles)[number]; input: CandidateMatchInput; aiOk: boolean }>[] = [];
-  const sim = await similarities({ type: opp.type, id: opp.data.id }, profiles.map((p) => ({ type: "CANDIDATE" as const, id: p.id })));
-  for (const p of profiles) {
-    const input = toMatchInput(p, p.user.locale);
-    const verdict = evaluate(input, opp);
-    if (verdict.status === "INELIGIBLE") continue;
-    const prefilter = prefilterScore(input, oppInput, verdict, sim.get(`CANDIDATE:${p.id}`) ?? null).score;
-    scored.push({ key: p.id, subject: { profile: p, input, aiOk: p.user.consents.length > 0 }, verdict, prefilter, ruleReasons: ruleReasons(input, oppInput, verdict) });
+  // 나눠 읽으면서 그때까지의 상위 K명만 남긴다
+  let top: Scored<{ input: CandidateMatchInput; aiOk: boolean }>[] = [];
+  for await (const profiles of inPages(readProfiles)) {
+    const sim = await similarities(
+      { type: opp.type, id: opp.data.id },
+      profiles.map((p) => ({ type: "CANDIDATE" as const, id: p.id })),
+    );
+    for (const p of profiles) {
+      const input = toMatchInput(p, p.user.locale);
+      const verdict = evaluate(input, opp);
+      if (verdict.status === "INELIGIBLE") continue;
+      const prefilter = prefilterScore(input, oppInput, verdict, sim.get(`CANDIDATE:${p.id}`) ?? null).score;
+      top.push({ key: p.id, subject: { input, aiOk: p.user.consents.length > 0 }, verdict, prefilter, ruleReasons: [] });
+    }
+    top = top.sort((a, b) => b.prefilter - a.prefilter).slice(0, TOP_K_ORG);
   }
-  scored.sort((a, b) => b.prefilter - a.prefilter);
-  const top = scored.slice(0, TOP_K_ORG);
+  top = top.map((s) => ({ ...s, ruleReasons: ruleReasons(s.subject.input, oppInput, s.verdict) }));
 
   // 익명 별칭(c1, c2…)으로 보낸다
   const aiItems = top.filter((s) => s.subject.aiOk).map((s, i) => ({ alias: `c${i + 1}`, s }));

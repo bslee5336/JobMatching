@@ -31,6 +31,15 @@ def message_events(blocks, stop):
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
+    def do_GET(self):  # 연결 확인 (모델 정보 조회)
+        ok = self.path.startswith("/v1/models/")
+        body = json.dumps({"type": "model", "id": self.path.rsplit("/", 1)[-1], "display_name": "mock", "created_at": "2026-01-01T00:00:00Z"} if ok else {}).encode()
+        self.send_response(200 if ok else 404)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
         LOG.append({"path": self.path, "beta": self.headers.get("anthropic-beta"), "model": body.get("model"), "fallbacks": body.get("fallbacks"), "effort": (body.get("output_config") or {}).get("effort"), "stream": body.get("stream", False), "tools": [t["name"] for t in body.get("tools", [])]})

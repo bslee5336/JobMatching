@@ -3,6 +3,7 @@ import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ORG_PAGES } from "@/lib/domain/orgPages";
 import { HomeLatest } from "@/components/HomeLatest";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -152,7 +153,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                     <Icon name={icon} className="size-5" />
                   </span>
                   <div>
-                    <p className="font-semibold">{dict.roles[key].label}</p>
+                    <Link href={`/${lang}/for/${ORG_PAGES.find((o) => o.key === key)!.slug}`} className="font-semibold hover:underline">
+                      {dict.roles[key].label} →
+                    </Link>
                     <p className="text-sm text-brand-100">{h.orgPoints[key]}</p>
                   </div>
                 </li>

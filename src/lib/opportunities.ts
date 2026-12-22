@@ -4,6 +4,7 @@ import { policy } from "@/lib/rules";
 import { db } from "@/lib/db";
 import { type OppTypeCode } from "@/lib/domain/catalog";
 import { jobWhere, programWhere, serviceWhere } from "@/lib/domain/savedSearch";
+import { byDeadline } from "@/lib/domain/deadline";
 import { limitsOf } from "@/lib/domain/billing";
 import {
   evaluateAgencyService,
@@ -20,11 +21,6 @@ export type OrgBrief = { id: string; nameKo: string; nameVi: string | null; name
 /** PRO 요금제 기관(추천 기관): 목록 상단 노출 + 배지 */
 export const isFeatured = (org: { plan: string; planUntil: Date | null }) => limitsOf(org).featured;
 
-/** 추천 기관을 먼저, 나머지는 원래 순서 */
-function featuredFirst<T extends { org: { plan: string; planUntil: Date | null } }>(rows: T[]) {
-  return [...rows.filter((r) => isFeatured(r.org)), ...rows.filter((r) => !isFeatured(r.org))];
-}
-
 export function orgName(org: Pick<OrgBrief, "nameKo" | "nameVi" | "nameEn">, lang: string) {
   if (lang === "vi" && org.nameVi) return org.nameVi;
   if (lang === "en" && org.nameEn) return org.nameEn;
@@ -36,35 +32,40 @@ export function orgName(org: Pick<OrgBrief, "nameKo" | "nameVi" | "nameEn">, lan
 /** grad: 국내 대학 졸업생이 지원할 수 있는 D-10·E-7 공고만 */
 export type JobFilters = { country?: string; category?: string; q?: string; grad?: boolean };
 
-export async function listPublicJobs(f: JobFilters) {
-  const rows = await db.jobPosting.findMany({
-    where: { ...openNow(), ...jobWhere(f) },
-    include: { org: orgSelect },
-    orderBy: { createdAt: "desc" },
-    take: 60,
-  });
-  return featuredFirst(rows);
+export const LIST_PAGE = 30;
+type ListOpts = { page?: number; sort?: "deadline" | "" };
+type LightRow = { id: string; closesAt?: Date | null; org: { plan: string; planUntil: Date | null } };
+const light = { id: true, org: { select: { plan: true, planUntil: true } } } as const;
+const newest = [{ createdAt: "desc" as const }, { id: "asc" as const }];
+
+/** 순서를 먼저 정하고(마감 임박순 또는 추천 기관 먼저·최신순) 보여 줄 한 쪽만 자세히 읽는다 */
+async function onePage<T extends { id: string }>(rows: LightRow[], o: ListOpts, load: (ids: string[]) => Promise<T[]>) {
+  const now = new Date();
+  const ordered = o.sort === "deadline" ? byDeadline(rows.map((r) => ({ ...r, closesAt: r.closesAt ?? null }))) : [...rows.filter((r) => limitsOf(r.org, now).featured), ...rows.filter((r) => !limitsOf(r.org, now).featured)];
+  const pages = Math.max(1, Math.ceil(ordered.length / LIST_PAGE));
+  const page = Math.min(Math.max(1, Math.trunc(o.page ?? 1) || 1), pages);
+  const ids = ordered.slice((page - 1) * LIST_PAGE, page * LIST_PAGE).map((r) => r.id);
+  const byId = new Map((await load(ids)).map((r) => [r.id, r]));
+  return { total: ordered.length, page, pages, rows: ids.flatMap((id) => byId.get(id) ?? []) };
 }
 
-export async function listPublicAgencyServices(q?: string) {
-  const rows = await db.agencyService.findMany({
-    where: { ...publicOrgWhere, ...serviceWhere({ q }) },
-    include: { org: orgSelect },
-    orderBy: { createdAt: "desc" },
-    take: 60,
-  });
-  return featuredFirst(rows);
+export async function listPublicJobs(f: JobFilters, o: ListOpts = {}) {
+  const rows = await db.jobPosting.findMany({ where: { ...openNow(), ...jobWhere(f) }, select: { ...light, closesAt: true }, orderBy: newest });
+  return onePage(rows, o, (ids) => db.jobPosting.findMany({ where: { id: { in: ids } }, include: { org: orgSelect } }));
 }
 
-export async function listPublicPrograms(f: { level?: string; q?: string }) {
-  const rows = await db.universityProgram.findMany({
-    where: { ...openNow(), ...programWhere(f) },
-    include: { org: orgSelect },
-    orderBy: { createdAt: "desc" },
-    take: 60,
-  });
-  return featuredFirst(rows);
+export async function listPublicAgencyServices(q?: string, o: ListOpts = {}) {
+  const rows = await db.agencyService.findMany({ where: { ...publicOrgWhere, ...serviceWhere({ q }) }, select: light, orderBy: newest });
+  return onePage(rows, o, (ids) => db.agencyService.findMany({ where: { id: { in: ids } }, include: { org: orgSelect } }));
 }
+
+export async function listPublicPrograms(f: { level?: string; q?: string }, o: ListOpts = {}) {
+  const rows = await db.universityProgram.findMany({ where: { ...openNow(), ...programWhere(f) }, select: { ...light, closesAt: true }, orderBy: newest });
+  return onePage(rows, o, (ids) => db.universityProgram.findMany({ where: { id: { in: ids } }, include: { org: orgSelect } }));
+}
+
+/** 국내 대학 졸업생이 지원할 수 있는 공고 전부 (대시보드의 개수 계산용) */
+export const allGradJobs = () => db.jobPosting.findMany({ where: { ...openNow(), ...jobWhere({ grad: true }) }, include: { org: orgSelect } });
 
 /** 홈: 새로 공개된 공고·과정·서비스 */
 export async function latestPublicOpportunities(take: number): Promise<AnyOpportunity[]> {
@@ -86,9 +87,9 @@ export async function listOrgPublicOpportunities(orgId: string): Promise<AnyOppo
   return [...jobs.map((data) => ({ type: "JOB" as const, data })), ...services.map((data) => ({ type: "AGENCY_SERVICE" as const, data })), ...programs.map((data) => ({ type: "UNIV_PROGRAM" as const, data }))];
 }
 
-export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>[number];
-export type PublicAgencyService = Awaited<ReturnType<typeof listPublicAgencyServices>>[number];
-export type PublicProgram = Awaited<ReturnType<typeof listPublicPrograms>>[number];
+export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>["rows"][number];
+export type PublicAgencyService = Awaited<ReturnType<typeof listPublicAgencyServices>>["rows"][number];
+export type PublicProgram = Awaited<ReturnType<typeof listPublicPrograms>>["rows"][number];
 
 export type AnyOpportunity =
   | { type: "JOB"; data: PublicJob }

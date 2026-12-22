@@ -1,18 +1,23 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { toCandidateFacts, type CandidateProfileFull } from "@/lib/candidate";
+import { readAll } from "@/lib/pages";
+import { openNow } from "@/lib/publicWhere";
 import { orgName } from "@/lib/opportunities";
 import { policy } from "@/lib/rules";
 import { planStudyPath, type PlanProgram, type StudyPlan } from "@/lib/domain/pathplan";
 
 // AI-08 진학 경로: 공개 학위·어학과정과 Pathway 패키지를 읽어 순수 함수로 경로를 만든다 (AI 호출 없음)
 export async function studyPlanFor(profile: CandidateProfileFull, locale: string, lang: string) {
+  const where = openNow(); // 마감이 지난 과정은 경로에 넣지 않는다
   const [programs, pathways] = await Promise.all([
-    db.universityProgram.findMany({
-      where: { status: "OPEN", org: { verifyStatus: "VERIFIED" } },
-      include: { org: { select: { nameKo: true, nameVi: true, nameEn: true } } },
-      take: 500,
-    }),
+    readAll((q) =>
+      db.universityProgram.findMany({
+        ...q,
+        where,
+        include: { org: { select: { nameKo: true, nameVi: true, nameEn: true } } },
+      }),
+    ),
     db.pathway.findMany({ where: { status: "OPEN", org: { verifyStatus: "VERIFIED" } }, select: { id: true, title: true, langProgramId: true, degreeProgramId: true, minTopik: true } }),
   ]);
   const items: PlanProgram[] = programs.map((p) => ({

@@ -7,6 +7,7 @@ import { isLocale, locales } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { Header, HeaderShell } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Hit } from "@/components/Hit";
 import { ServiceWorker } from "@/components/ServiceWorker";
 
 export const viewport: Viewport = { themeColor: "#2546ea" };
@@ -56,6 +57,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <main className="flex-1">{children}</main>
         <Footer lang={lang} dict={dict} />
         <ServiceWorker />
+        <Suspense fallback={null}>
+          <Hit />
+        </Suspense>
       </body>
     </html>
   );

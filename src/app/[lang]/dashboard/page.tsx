@@ -17,7 +17,7 @@ import { missingOrgDocs } from "@/lib/domain/orgDocs";
 import { hasAiConsent } from "@/lib/matching/engine";
 import { StatusBadge } from "@/components/StatusBadge";
 import { completenessOf, getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
-import { listPublicJobs } from "@/lib/opportunities";
+import { allGradJobs } from "@/lib/opportunities";
 import { evaluateJob } from "@/lib/domain/eligibility";
 import { normalizeVisa } from "@/lib/domain/catalog";
 import { fill } from "@/lib/format";
@@ -106,7 +106,7 @@ async function CandidateHome({ user, lang, dict }: { user: CurrentUser; lang: Lo
   // 국내 대학 졸업(예정)자 또는 D-2·D-10 보유자: 졸업생 취업 연결 (F4/F5 → F1)
   const facts = profile ? toCandidateFacts(profile, user.locale) : null;
   const gradPath = !!facts && (facts.krGraduate || ["D-2", "D-10"].includes(normalizeVisa(facts.currentVisa)));
-  const gradJobs = gradPath && facts ? (await listPublicJobs({ grad: true })).filter((j) => evaluateJob(facts, j, policy()).status !== "INELIGIBLE").length : 0;
+  const gradJobs = gradPath && facts ? (await allGradJobs()).filter((j) => evaluateJob(facts, j, policy()).status !== "INELIGIBLE").length : 0;
   const steps: { icon: IconName; label: string; href: string; done: boolean }[] = [
     { icon: "user", label: d.goProfile, href: `/${lang}/profile`, done: score >= 80 },
     { icon: "sparkles", label: d.goBrowse, href: `/${lang}/opportunities`, done: apps + engs > 0 },
@@ -264,7 +264,7 @@ async function loadOrgGuide(org: { id: string; type: string; verifyStatus: strin
 }
 
 async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians, resets, orgDocs, leadsNew, emailQueue] = await Promise.all([
+  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians, resets, orgDocs, leadsNew, emailQueue, inquiries] = await Promise.all([
     db.organization.count({ where: { verifyStatus: "PENDING" } }),
     db.candidateDocument.count({ where: { status: "PENDING" } }),
     recentErrorCount(),
@@ -277,6 +277,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     db.organization.count({ where: followUpWhere }),
     db.externalLead.count({ where: { status: "NEW", kind: { in: ["JOB", "NEWS"] } } }),
     db.emailChange.count({ where: { via: "ADMIN", doneAt: null, expiresAt: { gt: new Date() } } }),
+    db.inquiry.count({ where: { status: "NEW" } }),
   ]);
   return (
     <div className="space-y-4">
@@ -296,6 +297,8 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       </Link>
     </Card>
     <Card className="grid gap-3 p-4 sm:grid-cols-2">
+      <QuickLink href={`/${lang}/admin/launch`} label={dict.launch.title} stat={dict.launch.dashStat} value="→" icon="check" />
+      <QuickLink href={`/${lang}/admin/inquiries`} label={dict.inquiries.title} stat={dict.inquiries.status.NEW} value={inquiries} icon="mail" />
       <QuickLink href={`/${lang}/admin/documents`} label={dict.nav.documents} stat={dict.docsAdmin.pending} value={docsPending} icon="clipboard" />
       <QuickLink href={`/${lang}/admin/system`} label={dict.nav.system} stat={dict.system.errors24h} value={errors24h} icon="chart" />
       <QuickLink href={`/${lang}/admin/reports`} label={dict.nav.reports} stat={dict.reportsAdmin.open} value={reportsOpen} icon="shield" />

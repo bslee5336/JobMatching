@@ -23,7 +23,6 @@ import { btn, inputCls } from "@/components/ui";
 import { listPublicLeads } from "@/lib/leads/public";
 import { ExternalJobs } from "@/components/ExternalJobs";
 import { SaveSearchForm } from "@/components/SavedForms";
-import { byDeadline } from "@/lib/domain/deadline";
 import { db } from "@/lib/db";
 import { isMeaningful, normalizeSearch, sameSearch } from "@/lib/domain/savedSearch";
 
@@ -75,20 +74,28 @@ async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
   const grad = sp.visa === "grad";
   const t = dict.opp;
 
-  let items: AnyOpportunity[];
-  if (tab === "jobs") items = (await listPublicJobs({ country, category, q, grad })).map((data) => ({ type: "JOB", data }));
-  else if (tab === "agencies") items = (await listPublicAgencyServices(q)).map((data) => ({ type: "AGENCY_SERVICE", data }));
-  else items = (await listPublicPrograms({ level, q })).map((data) => ({ type: "UNIV_PROGRAM", data }));
-
   // 마감 임박순 (공고·과정)
   const sort = sp.sort === "deadline" && tab !== "agencies" ? "deadline" : "";
-  if (sort) {
-    const end = (o: AnyOpportunity) => (o.type === "AGENCY_SERVICE" ? null : o.data.closesAt);
-    items = byDeadline(items.map((opp) => ({ opp, closesAt: end(opp) }))).map((x) => x.opp);
+  const opts = { page: Number(one(sp.page)) || 1, sort } as const;
+  let list: { total: number; page: number; pages: number };
+  let items: AnyOpportunity[];
+  if (tab === "jobs") {
+    const r = await listPublicJobs({ country, category, q, grad }, opts);
+    list = r;
+    items = r.rows.map((data) => ({ type: "JOB", data }));
+  } else if (tab === "agencies") {
+    const r = await listPublicAgencyServices(q, opts);
+    list = r;
+    items = r.rows.map((data) => ({ type: "AGENCY_SERVICE", data }));
+  } else {
+    const r = await listPublicPrograms({ level, q }, opts);
+    list = r;
+    items = r.rows.map((data) => ({ type: "UNIV_PROGRAM", data }));
   }
+  const pageHref = (n: number) => `/${lang}/opportunities?${new URLSearchParams(Object.entries({ tab, country, category, level, q, visa: grad ? "grad" : "", sort, page: String(n) }).filter(([, v]) => v !== ""))}`;
 
   // 외부 공고는 직종·비자를 알 수 없으므로 그 조건으로 찾을 때는 보여 주지 않는다
-  const external = tab === "jobs" && country !== "VN" && !category && !grad ? await listPublicLeads(q) : [];
+  const external = tab === "jobs" && list.page === 1 && country !== "VN" && !category && !grad ? await listPublicLeads(q) : [];
 
   // 후보자로 로그인했으면 항목마다 규칙 엔진 결과를 붙인다
   const user = await getCurrentUser();
@@ -182,6 +189,23 @@ async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
             <OpportunityCard key={opp.data.id} opp={opp} dict={dict} lang={lang} verdict={facts ? evaluate(facts, opp) : undefined} />
           ))}
         </div>
+      )}
+      {list.pages > 1 && (
+        <nav className="flex items-center justify-center gap-4 text-sm" aria-label={t.pages}>
+          {list.page > 1 && (
+            <Link href={pageHref(list.page - 1)} rel="prev" className={`${btn.base} ${btn.secondary} ${btn.md}`}>
+              {dict.hiring.prev}
+            </Link>
+          )}
+          <span className="text-slate-600 tabular-nums">
+            {list.page} / {list.pages}
+          </span>
+          {list.page < list.pages && (
+            <Link href={pageHref(list.page + 1)} rel="next" className={`${btn.base} ${btn.secondary} ${btn.md}`}>
+              {dict.hiring.next}
+            </Link>
+          )}
+        </nav>
       )}
       {external.length > 0 && <ExternalJobs jobs={external} lang={lang} dict={dict} />}
     </div>

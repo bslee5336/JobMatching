@@ -12,6 +12,8 @@ import { Alert } from "@/components/form";
 import { PlanNotice } from "@/components/PlanNotice";
 import { limitsOf } from "@/lib/domain/billing";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
+import { PublishDraftsButton } from "@/components/ImportForms";
+import { viewsOf } from "@/lib/traffic";
 import { DeadlinePill } from "@/components/DeadlinePill";
 import { isPast } from "@/lib/domain/deadline";
 import { Pill, statusTone } from "@/components/Pill";
@@ -51,10 +53,13 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
   const rows = await listOrgOpportunities(org.id, kind);
   // 심사 중(REVIEW)·운영자 삭제(REMOVED) 글은 사유를 보여 준다 (AD-02)
   const held = rows.filter((r) => r.status === "REVIEW" || r.status === "REMOVED").map((r) => r.id);
-  const reviews = new Map(
-    held.length ? (await db.moderationReview.findMany({ where: { oppType: kind, oppId: { in: held } } })).map((m) => [m.oppId, m]) : [],
-  );
+  const reviews = new Map(held.length ? (await db.moderationReview.findMany({ where: { oppType: kind, oppId: { in: held } } })).map((m) => [m.oppId, m]) : []);
   const verified = org.verifyStatus === "VERIFIED";
+  const views = await viewsOf(
+    kind,
+    rows.map((r) => r.id),
+  );
+  const drafts = rows.filter((r) => r.status === "DRAFT").length;
   const limit = limitsOf(org).openOpportunities;
   const openCount = rows.filter((r) => r.status === "OPEN").length;
   const full = openCount >= limit;
@@ -65,9 +70,14 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
         title={t.title}
         subtitle={t.subtitle}
         actions={
-          <Link href={`/${lang}/org/opportunities/new`} className={`${btn.base} ${btn.primary} ${btn.md}`}>
-            <span className="text-lg leading-none">+</span> {t.new}
-          </Link>
+          <>
+            <Link href={`/${lang}/org/opportunities/import`} className={`${btn.base} ${btn.secondary} ${btn.md}`}>
+              {dict.oppImport.title}
+            </Link>
+            <Link href={`/${lang}/org/opportunities/new`} className={`${btn.base} ${btn.primary} ${btn.md}`}>
+              <span className="text-lg leading-none">+</span> {t.new}
+            </Link>
+          </>
         }
       />
       {!verified && (
@@ -84,6 +94,7 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
           )}
         </div>
       )}
+      {verified && <PublishDraftsButton n={drafts > 1 ? drafts : 0} dict={dict} />}
       {rows.length === 0 ? (
         <EmptyState>{t.empty}</EmptyState>
       ) : (
@@ -105,13 +116,13 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
                 )}
                 {reviews.has(r.id) && <HeldNote review={reviews.get(r.id)!} removed={r.status === "REMOVED"} lang={lang} dict={dict} />}
               </div>
-              <Link
-                href={`/${lang}/org/applications?opp=${r.id}`}
-                className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-slate-600 hover:bg-slate-50"
-              >
+              <Link href={`/${lang}/org/applications?opp=${r.id}`} className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-slate-600 hover:bg-slate-50">
                 <Icon name="users" className="size-4" />
                 {t.applicants} <strong className="text-slate-900">{r.applicants}</strong>
               </Link>
+              <span className="text-sm text-slate-600" title={dict.traffic.viewsHint}>
+                {dict.traffic.views} <strong className="text-slate-900 tabular-nums">{views.get(r.id) ?? 0}</strong>
+              </span>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/${lang}/org/opportunities/${r.id}/matches`} className={`${btn.base} ${btn.secondary} h-8 px-3 text-xs`}>
                   <Icon name="sparkles" className="size-3.5 text-violet-600" />
@@ -154,7 +165,11 @@ function HeldNote({ review, removed, lang, dict }: { review: { flags: unknown; n
           ))}
         </ul>
       )}
-      {review.note && <p className="mt-1">{dict.moderation.adminNote}: {review.note}</p>}
+      {review.note && (
+        <p className="mt-1">
+          {dict.moderation.adminNote}: {review.note}
+        </p>
+      )}
     </div>
   );
 }

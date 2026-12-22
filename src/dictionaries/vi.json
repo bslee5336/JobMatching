@@ -477,7 +477,8 @@
     "back": "Quay lại danh sách",
     "aiTranslated": "AI dịch",
     "showOriginal": "Xem bản gốc",
-    "partnerUniversities": "Trường liên kết"
+    "partnerUniversities": "Trường liên kết",
+    "pages": "Chuyển trang"
   },
   "elig": {
     "title": "Kiểm tra điều kiện của tôi",
@@ -859,7 +860,9 @@
       "BOOKMARK_CLOSING": "'{title}' bạn đã lưu còn {n} ngày là hết hạn",
       "TWO_FACTOR_ON": "Bạn đã bật đăng nhập 2 bước",
       "TWO_FACTOR_OFF": "Đăng nhập 2 bước đã tắt. Nếu không phải bạn, hãy liên hệ ngay",
-      "RECOVERY_USED": "Có đăng nhập bằng mã khôi phục. Nếu không phải bạn, hãy đổi mật khẩu ngay"
+      "RECOVERY_USED": "Có đăng nhập bằng mã khôi phục. Nếu không phải bạn, hãy đổi mật khẩu ngay",
+      "INQUIRY_NEW": "Yêu cầu hợp tác mới: {title}",
+      "WEEKLY_REPORT": "Tóm tắt tuần trước: {title} lượt truy cập, {n} ứng viên đăng ký"
     }
   },
   "messages": {
@@ -2499,6 +2502,359 @@
         "title": "Mời thành viên",
         "body": "Mời đồng nghiệp cùng quản lý ứng viên. Nếu dùng một mình, bạn có thể đóng hướng dẫn."
       }
+    }
+  },
+  "launch": {
+    "title": "Chuẩn bị ra mắt",
+    "subtitle": "Những việc cần kiểm tra trước khi giới thiệu dịch vụ. Trang này không nhận khóa hay mật khẩu; chúng chỉ được lưu trên máy chủ.",
+    "dashStat": "Mở trang kiểm tra",
+    "ready": "Đã hoàn tất mọi mục bắt buộc.",
+    "left": "Còn {n} mục bắt buộc.",
+    "done": "Xong",
+    "todo": "Cần làm",
+    "open": "Mở trang",
+    "mark": "Đánh dấu đã kiểm tra",
+    "unmark": "Bỏ đánh dấu",
+    "levels": {
+      "must": "Bắt buộc trước khi ra mắt",
+      "should": "Nên làm",
+      "later": "Có thể làm sau"
+    },
+    "testButtons": {
+      "mail": "Gửi email thử cho tôi",
+      "ai": "Kiểm tra kết nối AI"
+    },
+    "testOk": {
+      "mail": "Đã gửi email. Hãy xem hộp thư đến và thư rác.",
+      "ai": "Kết nối được với Claude AI."
+    },
+    "testErrors": {
+      "forbidden": "Chỉ quản trị viên mới dùng được.",
+      "notConfigured": "Chưa được cài đặt.",
+      "rate": "Bạn đã thử quá nhiều lần. Hãy thử lại sau.",
+      "failed": "Không kết nối được."
+    },
+    "testSubject": "[K-Bridge VN] Email thử",
+    "testBody": "Nếu bạn thấy email này, cài đặt email đang hoạt động bình thường.",
+    "items": {
+      "mail": {
+        "title": "Gửi email",
+        "why": "Cần để gửi email đặt lại mật khẩu và thông báo. Nếu thiếu, thành viên quên mật khẩu không thể tự khôi phục.",
+        "how": [
+          "Lấy địa chỉ SMTP, tài khoản và mật khẩu từ email công ty hoặc dịch vụ gửi email.",
+          "Ghi SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM vào tệp ~/apps/chaohan/.env trên máy chủ.",
+          "Lưu lại rồi chạy systemctl --user restart chaohan-app trong terminal.",
+          "Dùng nút bên dưới để gửi email thử."
+        ]
+      },
+      "twoFactor": {
+        "title": "Đăng nhập 2 bước cho quản trị viên",
+        "why": "Nếu tài khoản quản trị bị lộ, thông tin của mọi thành viên cũng bị lộ. Mục này hoàn tất khi mọi quản trị viên đều bật.",
+        "how": [
+          "Cài ứng dụng xác thực (Google Authenticator, v.v.) trên điện thoại.",
+          "Quét mã QR trong trang tài khoản và nhập mã 6 số.",
+          "Cất mã khôi phục trên giấy hoặc trong ứng dụng quản lý mật khẩu."
+        ]
+      },
+      "legal": {
+        "title": "Luật sư xem điều khoản và chính sách bảo mật",
+        "why": "Văn bản hiện tại là bản nháp. Cần chuyên gia xác nhận phù hợp với quy định về dữ liệu cá nhân và giới thiệu việc làm của Việt Nam và Hàn Quốc.",
+        "how": [
+          "Gửi điều khoản sử dụng và chính sách bảo mật cho luật sư.",
+          "Cập nhật nội dung cần sửa rồi đánh dấu đã kiểm tra."
+        ]
+      },
+      "address": {
+        "title": "Địa chỉ dịch vụ",
+        "why": "Địa chỉ dùng trong email và liên kết mời.",
+        "how": [
+          "Ghi APP_URL bắt đầu bằng https:// vào tệp ~/apps/chaohan/.env trên máy chủ.",
+          "Lưu lại rồi chạy systemctl --user restart chaohan-app trong terminal."
+        ]
+      },
+      "backup": {
+        "title": "Sao lưu tự động",
+        "why": "Phải có bản sao lưu thành công trong 36 giờ gần nhất.",
+        "how": [
+          "Xem thời điểm sao lưu gần nhất ở trang tình trạng hệ thống.",
+          "Kiểm tra lịch bằng systemctl --user status chaohan-backup.timer trong terminal."
+        ]
+      },
+      "jobs": {
+        "title": "Tác vụ định kỳ",
+        "why": "Nhắc phỏng vấn, đóng tin hết hạn và gợi ý mới phải chạy 10 phút một lần. Mục này xem tác vụ có chạy trong 30 phút qua không.",
+        "how": [
+          "Kiểm tra JOBS_SECRET có trong tệp ~/apps/chaohan/.env trên máy chủ.",
+          "Kiểm tra lịch bằng systemctl --user status chaohan-ai.timer trong terminal."
+        ]
+      },
+      "ai": {
+        "title": "Claude AI",
+        "why": "Dùng để giải thích gợi ý, chatbot tư vấn và tóm tắt CV. Nếu thiếu, hệ thống chỉ gợi ý theo quy tắc cơ bản. Kiểm tra kết nối không mất phí.",
+        "how": [
+          "Tạo khóa API trong Claude Console (platform.claude.com) và đặt hạn mức chi tiêu hằng tháng.",
+          "Ghi vào ANTHROPIC_API_KEY trong tệp ~/apps/chaohan/.env trên máy chủ.",
+          "Lưu lại rồi chạy systemctl --user restart chaohan-app trong terminal."
+        ]
+      },
+      "orgs": {
+        "title": "Tổ chức đã xác minh",
+        "why": "Cần ít nhất một tổ chức đã xác minh để ứng viên yên tâm ứng tuyển.",
+        "how": [
+          "Gửi địa chỉ trang giới thiệu theo loại tổ chức cho người phụ trách.",
+          "Kiểm tra giấy tờ và xác minh tổ chức đã đăng ký."
+        ]
+      },
+      "postings": {
+        "title": "Tin đang tuyển",
+        "why": "Không có tin thì không có gì để gợi ý cho ứng viên mới.",
+        "how": [
+          "Hướng dẫn tổ chức đã xác minh đăng hàng loạt bằng Excel.",
+          "Tìm tổ chức để mời từ thông tin tuyển dụng công khai."
+        ]
+      },
+      "pricing": {
+        "title": "Chốt bảng giá",
+        "why": "Giá hiện tại mới là dự kiến. Cần kiểm tra quy định về giới thiệu việc làm có thu phí trước khi chốt.",
+        "how": [
+          "Xem số tiền ở trang thanh toán.",
+          "Nếu cần đổi giá, báo cho người phát triển; khi đã chốt, đánh dấu đã kiểm tra."
+        ]
+      },
+      "bank": {
+        "title": "Tài khoản nhận tiền",
+        "why": "Ngân hàng, số tài khoản và chủ tài khoản hiển thị trên hóa đơn. Nếu thiếu, hóa đơn ghi là sẽ hướng dẫn qua email.",
+        "how": [
+          "Ghi vào BILLING_BANK_INFO trong tệp ~/apps/chaohan/.env trên máy chủ.",
+          "Lưu lại rồi chạy systemctl --user restart chaohan-app trong terminal."
+        ]
+      },
+      "tools": {
+        "title": "Chương trình đọc CV",
+        "why": "Dùng để đọc CV dạng PDF, Word và bản quét.",
+        "how": [
+          "Chạy sudo apt install -y poppler-utils unzip tesseract-ocr tesseract-ocr-kor tesseract-ocr-vie trong terminal."
+        ]
+      },
+      "searchConsole": {
+        "title": "Đăng ký tìm kiếm Google",
+        "why": "Giúp Google tìm thấy tin đăng và trang giới thiệu nhanh hơn.",
+        "how": [
+          "Đăng ký địa chỉ dịch vụ trong Google Search Console.",
+          "Gửi sơ đồ trang /sitemap.xml rồi đánh dấu đã kiểm tra."
+        ]
+      },
+      "publicData": {
+        "title": "Khóa cổng dữ liệu công Hàn Quốc",
+        "why": "Thu thập thông tin tuyển công khai của trường đại học và doanh nghiệp Hàn Quốc.",
+        "how": [
+          "Đăng ký sử dụng tại data.go.kr và nhận khóa.",
+          "Ghi vào DATA_GO_KR_KEY trong tệp ~/apps/chaohan/.env trên máy chủ.",
+          "Lưu lại rồi chạy systemctl --user restart chaohan-app trong terminal."
+        ]
+      },
+      "work24": {
+        "title": "Khóa Work24",
+        "why": "Thu thập tin tuyển dụng từ Work24.",
+        "how": [
+          "Đăng ký khóa tại OPEN-API của Work24.",
+          "Ghi vào WORK24_API_KEY trong tệp ~/apps/chaohan/.env trên máy chủ.",
+          "Lưu lại rồi chạy systemctl --user restart chaohan-app trong terminal."
+        ]
+      },
+      "push": {
+        "title": "Thông báo trên điện thoại",
+        "why": "Gửi thông báo cả khi đã đóng ứng dụng.",
+        "how": [
+          "Chạy một lần lệnh tạo khóa VAPID trong deploy/README.md trên máy chủ."
+        ]
+      }
+    }
+  },
+  "recruit": {
+    "footer": "Dành cho tổ chức",
+    "start": "Đăng ký miễn phí",
+    "ask": "Hỏi trước",
+    "free": "Gói miễn phí cho phép đăng cùng lúc tối đa {n} tin. Chúng tôi không thu tiền của ứng viên.",
+    "stepsTitle": "Cách bắt đầu",
+    "steps": [
+      "Đăng ký tài khoản tổ chức và điền thông tin cơ bản.",
+      "Tải lên giấy phép kinh doanh và giấy tờ khác để quản trị viên kiểm tra.",
+      "Đăng từng tin hoặc đăng hàng loạt bằng Excel.",
+      "Sau khi đăng, bạn nhận gợi ý ứng viên phù hợp."
+    ],
+    "rules": "Chúng tôi không hỗ trợ tuyển dụng diện E-9 (EPS) vì chỉ được thực hiện qua kênh chính phủ.",
+    "formTitle": "Liên hệ hợp tác",
+    "formHelp": "Hãy để lại câu hỏi, người phụ trách sẽ trả lời qua email.",
+    "orgName": "Tên tổ chức",
+    "name": "Người liên hệ",
+    "phone": "Số điện thoại (không bắt buộc)",
+    "message": "Nội dung",
+    "consent": "Tôi đồng ý cung cấp thông tin trên để nhận phản hồi.",
+    "send": "Gửi yêu cầu",
+    "sent": "Đã nhận yêu cầu. Chúng tôi sẽ trả lời qua email bạn đã nhập.",
+    "errors": {
+      "invalid": "Vui lòng kiểm tra ô còn trống hoặc địa chỉ email.",
+      "consent": "Bạn cần đồng ý cung cấp thông tin để gửi.",
+      "rate": "Đang có nhiều yêu cầu. Vui lòng gửi lại sau."
+    },
+    "pages": {
+      "COMPANY": {
+        "link": "Dành cho doanh nghiệp",
+        "title": "Tìm nhân tài Việt Nam đúng yêu cầu tiếng Hàn và visa",
+        "lead": "Khi bạn đăng tin, hệ thống so sánh công việc, cấp TOPIK, kinh nghiệm và điều kiện visa để gợi ý ứng viên phù hợp kèm lý do.",
+        "points": [
+          {
+            "title": "Kiểm tra điều kiện trước",
+            "body": "Ứng viên không đáp ứng visa hoặc cấp tiếng Hàn sẽ không được gợi ý."
+          },
+          {
+            "title": "Từ ứng tuyển đến nhận việc ở một nơi",
+            "body": "Quản lý tin nhắn, lịch phỏng vấn, ghi chú và đánh giá nội bộ trên một màn hình."
+          },
+          {
+            "title": "Không lo ngôn ngữ",
+            "body": "Xem tin đăng và giao diện bằng tiếng Hàn, tiếng Việt và tiếng Anh."
+          },
+          {
+            "title": "Đăng hàng loạt bằng Excel",
+            "body": "Tải lên danh sách tin sẵn có, tối đa 100 tin mỗi lần."
+          }
+        ]
+      },
+      "STUDY_AGENCY": {
+        "link": "Dành cho trung tâm du học",
+        "title": "Từ yêu cầu tư vấn đến nộp hồ sơ đại học trên một màn hình",
+        "lead": "Nhận yêu cầu tư vấn từ học sinh chuẩn bị du học và nộp hồ sơ đại học thay các em khi được đồng ý.",
+        "points": [
+          {
+            "title": "Yêu cầu từ học sinh phù hợp",
+            "body": "Dịch vụ được gợi ý cho học sinh có bậc học, khu vực và ngôn ngữ tư vấn phù hợp."
+          },
+          {
+            "title": "Quản lý học sinh",
+            "body": "Theo dõi giai đoạn tư vấn, giấy tờ và lịch hẹn của từng học sinh."
+          },
+          {
+            "title": "Nộp hồ sơ thay",
+            "body": "Chỉ hồ sơ do chính học sinh xác nhận mới được gửi đến trường."
+          },
+          {
+            "title": "Công khai phí",
+            "body": "Hiển thị trước khoản phí học sinh phải trả để tạo niềm tin."
+          }
+        ]
+      },
+      "UNIVERSITY": {
+        "link": "Dành cho trường đại học",
+        "title": "Tuyển du học sinh Việt Nam đủ điều kiện",
+        "lead": "Đăng khóa học từ khóa tiếng đến cao học, hệ thống so sánh TOPIK, IELTS, điểm học tập và tài chính để gợi ý học sinh phù hợp.",
+        "points": [
+          {
+            "title": "Hồ sơ đủ điều kiện",
+            "body": "Học sinh thấy yêu cầu ngôn ngữ và tài chính trước khi nộp."
+          },
+          {
+            "title": "Quản lý trung tâm liên kết",
+            "body": "Chọn trung tâm du học hợp tác và quyết định có nhận hồ sơ nộp thay hay không."
+          },
+          {
+            "title": "Đề nghị nhập học có điều kiện",
+            "body": "Có thể mời nhập học kèm điều kiện như cấp độ ngôn ngữ."
+          },
+          {
+            "title": "Đăng khóa học hàng loạt",
+            "body": "Đăng các khóa học theo kỳ cùng lúc bằng Excel."
+          }
+        ]
+      }
+    }
+  },
+  "inquiries": {
+    "title": "Yêu cầu hợp tác",
+    "subtitle": "Yêu cầu tổ chức gửi từ trang giới thiệu. Hãy trả lời qua email và ghi trạng thái xử lý ở đây.",
+    "empty": "Không có yêu cầu.",
+    "notePh": "Ghi chú nội bộ",
+    "change": "Trạng thái",
+    "status": {
+      "NEW": "Mới",
+      "CONTACTED": "Đã liên hệ",
+      "CLOSED": "Đã xong"
+    }
+  },
+  "oppImport": {
+    "title": "Đăng hàng loạt bằng Excel",
+    "subtitle": "Lưu nháp nhiều tin cùng lúc. Tin chưa được công khai ngay.",
+    "step1": "1. Tải mẫu",
+    "step1Help": "Mỗi dòng trong mẫu là một tin, tối đa {n} tin mỗi lần. Hãy xóa dòng ví dụ thứ hai trước khi dùng.",
+    "template": "Tải mẫu",
+    "columns": "Xem giá trị dùng được cho từng cột",
+    "yes": "Có",
+    "yesHint": "Có (nếu không thì để trống)",
+    "step2": "2. Tải lên và kiểm tra",
+    "step2Help": "Hệ thống đọc trang tính đầu tiên của tệp Excel (.xlsx) hoặc CSV. Lỗi được báo trước, sau đó bạn mới bấm lưu.",
+    "choose": "Chọn tệp",
+    "line": "Dòng {n}",
+    "checkCells": "Cột cần kiểm tra:",
+    "hasErrors": "Cần sửa {n} trong {total} tin. Hãy sửa tệp rồi tải lên lại. Chưa có gì được lưu.",
+    "allGood": "Cả {n} tin đều hợp lệ.",
+    "save": "Lưu nháp {n} tin",
+    "created": "Đã lưu nháp {n} tin. Hãy kiểm tra trong danh sách rồi đăng.",
+    "publishAll": "Đăng tất cả {n} tin nháp",
+    "publishResult": "Đã đăng {a}, đang chờ quản trị viên {b}, chưa đăng được {c} (hãy kiểm tra giới hạn gói hoặc hạn nộp)",
+    "sampleTitle": "Ví dụ: hãy xóa dòng này",
+    "sampleBody": "Ghi công việc, giờ làm, cách ứng tuyển, v.v.",
+    "errors": {
+      "forbidden": "Tổ chức này không thể đăng.",
+      "file": "Không đọc được tệp. Hãy tải lên tệp .xlsx hoặc .csv dưới 900KB.",
+      "columns": "Dòng đầu thiếu các cột:",
+      "empty": "Không có nội dung dưới dòng đầu.",
+      "tooMany": "Mỗi lần chỉ tải lên tối đa 100 tin.",
+      "rate": "Bạn đã thử quá nhiều lần. Hãy thử lại sau."
+    }
+  },
+  "traffic": {
+    "title": "Truy cập và chuyển đổi",
+    "csv": "Tải báo cáo (CSV)",
+    "visits": "Lượt truy cập theo ngày",
+    "signups": "Ứng viên đăng ký theo ngày",
+    "funnelTitle": "Số lượng theo từng bước",
+    "funnel": {
+      "visits": "Truy cập",
+      "signups": "Đăng ký",
+      "cvs": "Tải CV",
+      "applied": "Người ứng tuyển",
+      "interviewed": "Phỏng vấn",
+      "hired": "Trúng tuyển"
+    },
+    "funnelNote": "Đây là số việc xảy ra trong cùng thời gian, không phải tỷ lệ theo dõi cùng một người.",
+    "sources": "Nguồn truy cập",
+    "none": "Chưa có dữ liệu.",
+    "newOrgs": "Tổ chức mới",
+    "inquiries": "Yêu cầu hợp tác",
+    "privacy": "Chỉ lưu tổng lượt truy cập theo ngày. Không tính trình duyệt bật chế độ không theo dõi, thành viên tổ chức và quản trị viên.",
+    "views": "Lượt xem",
+    "viewsHint": "Lượt xem 30 ngày gần nhất (không tính thành viên tổ chức)",
+    "chart": {
+      "table": "Xem dạng bảng",
+      "day": "Ngày",
+      "count": "Số lượng",
+      "total": "Tổng"
+    },
+    "sourceNames": {
+      "direct": "Truy cập trực tiếp",
+      "other-site": "Trang khác",
+      "google": "Google",
+      "naver": "Naver",
+      "kakao": "Kakao·Daum",
+      "coccoc": "Cốc Cốc",
+      "bing": "Bing",
+      "facebook": "Facebook",
+      "zalo": "Zalo",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn"
     }
   }
 }

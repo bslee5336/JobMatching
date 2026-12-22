@@ -13,7 +13,7 @@ export async function getCandidateProfile(userId: string) {
 export type CandidateProfileFull = NonNullable<Awaited<ReturnType<typeof getCandidateProfile>>>;
 
 /** 규칙 엔진 입력. 언어 점수는 시험별 최고 기록을 쓴다. */
-export function toCandidateFacts(p: CandidateProfileFull, locale: string): CandidateFacts {
+export function toCandidateFacts(p: Omit<CandidateProfileFull, "cvText">, locale: string): CandidateFacts {
   const topik = p.languageScores.filter((s) => s.test.startsWith("TOPIK")).map((s) => s.level ?? 0);
   const ielts = p.languageScores.filter((s) => s.test === "IELTS").map((s) => s.score ?? 0);
   return {

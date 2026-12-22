@@ -48,7 +48,7 @@ export function extraItems(role: string | undefined, dict: Dictionary): NavItem[
 export function adminItems(dict: Dictionary): NavItem[] {
   const n = dict.nav;
   return [
-    ["orgs", dict.admin.orgReviewTitle], ["leads", n.leads], ["leads/sources", n.leadSources], ["reports", n.reports], ["moderation", n.moderation], ["documents", n.documents], ["guardians", n.guardians], ["users", n.users], ["accounts", n.accounts], ["audit", n.audit],
+    ["launch", dict.launch.title], ["orgs", dict.admin.orgReviewTitle], ["inquiries", dict.inquiries.title], ["leads", n.leads], ["leads/sources", n.leadSources], ["reports", n.reports], ["moderation", n.moderation], ["documents", n.documents], ["guardians", n.guardians], ["users", n.users], ["accounts", n.accounts], ["audit", n.audit],
     ["rules", n.rules], ["ai", n.aiAdmin], ["knowledge", n.knowledge], ["conversations", n.conversations], ["billing", n.billing], ["stats", n.stats], ["system", n.system],
   ].map(([p, label]) => ({ path: `/admin/${p}`, label }));
 }
