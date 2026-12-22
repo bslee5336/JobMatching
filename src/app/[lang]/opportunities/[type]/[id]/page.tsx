@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { jobPostingLd, ldJson, pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/opportunit
   const { lang, type: slug, id } = await params;
   const type = SLUG_OPP[slug];
   if (!isLocale(lang) || !type) return {};
+  await connection();
   const opp = await getOpportunity(type, id, true);
   if (!opp) return { robots: { index: false } };
   const d = opp.data;
@@ -121,6 +123,7 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
   const dict = await getDictionary(lang);
   const type = SLUG_OPP[slug];
   if (!type) notFound();
+  await connection(); // 마감 여부는 지금 시각으로 판단한다
   const opp = await getOpportunity(type, id, true);
   if (!opp) notFound();
 

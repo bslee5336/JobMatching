@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
@@ -64,6 +65,7 @@ function ListSkeleton() {
 
 async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: Promise<SP> }) {
   const sp = await searchParams;
+  await connection(); // 마감 여부는 지금 시각으로 판단하므로 미리 만들어 두지 않는다
   const tab: Tab = isOneOf(TABS, sp.tab) ? sp.tab : "jobs";
   const q = one(sp.q);
   const country = isOneOf(["KR", "VN"] as const, sp.country) ? sp.country : "";

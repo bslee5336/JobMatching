@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { cache, Suspense } from "react";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -46,6 +47,7 @@ export default function OrgPublicPage({ params }: PageProps<"/[lang]/orgs/[id]">
 async function Profile({ params }: { params: Promise<{ lang: string; id: string }> }) {
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();
+  await connection();
   const org = await publicOrg(id);
   if (!org) notFound();
   const [dict, opps, user] = await Promise.all([getDictionary(lang), listOrgPublicOpportunities(id), getCurrentUser()]);
