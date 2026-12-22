@@ -5,6 +5,8 @@ import { declineInvitation } from "@/app/actions/hiring";
 import { guardianBlocks } from "@/lib/guardian";
 import { Alert } from "@/components/form";
 import { AgencyTrust } from "@/components/AgencyTrust";
+import type { Metadata } from "next";
+import { jobPostingLd, ldJson, pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -23,6 +25,17 @@ import { OppFacts } from "@/components/OpportunityCards";
 import { PageSkeleton } from "@/components/PageHeader";
 import { Pill, statusTone } from "@/components/Pill";
 import { Card, Icon, btn } from "@/components/ui";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/opportunities/[type]/[id]">): Promise<Metadata> {
+  const { lang, type: slug, id } = await params;
+  const type = SLUG_OPP[slug];
+  if (!isLocale(lang) || !type) return {};
+  const opp = await getOpportunity(type, id, true);
+  if (!opp) return { robots: { index: false } };
+  const d = opp.data;
+  const translated = ((d.translations ?? {}) as Record<string, string>)[lang];
+  return pageMeta(lang, `/opportunities/${slug}/${id}`, `${d.title} · ${orgName(d.org, lang)}`, (d.descLang === lang ? d.description : translated) || d.description || d.title);
+}
 
 export default function OpportunityDetailPage({ params }: PageProps<"/[lang]/opportunities/[type]/[id]">) {
   // [type]/[id]는 요청 시점에만 알 수 있으므로 params는 Suspense 안에서 읽는다
@@ -144,6 +157,7 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
 
   return (
     <div className="space-y-6">
+      {opp.type === "JOB" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jobPostingLd(opp.data, name)) }} />}
       <Link href={`/${lang}/opportunities?tab=${slug}`} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800">
         <Icon name="arrow" className="size-4 rotate-180" />
         {t.back}
@@ -171,7 +185,10 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
             )}
             <h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight text-slate-900 sm:text-3xl">{opp.data.title}</h1>
             <p className="mt-2 text-sm text-slate-600">
-              {name} · {dict.countries[org.country as "KR" | "VN"] ?? org.country} {org.region}
+              <Link href={`/${lang}/orgs/${org.id}`} className="font-medium text-brand-700 hover:underline">
+                {name}
+              </Link>{" "}
+              · {dict.countries[org.country as "KR" | "VN"] ?? org.country} {org.region}
             </p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
               <OppFacts opp={opp} dict={dict} lang={lang} />

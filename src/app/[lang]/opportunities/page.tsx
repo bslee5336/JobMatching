@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -27,6 +29,13 @@ const TABS = ["jobs", "agencies", "programs"] as const;
 type Tab = (typeof TABS)[number];
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim().slice(0, 100) : "");
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/opportunities">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const dict = await getDictionary(lang);
+  return pageMeta(lang, "/opportunities", dict.opp.title, dict.opp.subtitle);
+}
 
 export default async function OpportunitiesPage({ params, searchParams }: PageProps<"/[lang]/opportunities">) {
   const { lang } = await params;

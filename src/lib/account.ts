@@ -133,7 +133,7 @@ export async function eraseAccount(user: CurrentUser) {
 
   const org = user.role === "ORG_MEMBER" ? await getMyOrg(user.id) : null;
   const closesOrg = !!org && (await orgRole(user.id, org.id)) === "OWNER";
-  if (org && closesOrg) files.push(...(await db.orgDocument.findMany({ where: { orgId: org.id }, select: { file: true } })).map((d) => d.file));
+  if (org && closesOrg) files.push(...(await db.orgDocument.findMany({ where: { orgId: org.id }, select: { file: true } })).map((d) => d.file), ...(org.logoFile ? [org.logoFile] : []));
 
   await db.$transaction(async (tx) => {
     if (profile) {
@@ -152,7 +152,7 @@ export async function eraseAccount(user: CurrentUser) {
         await tx.orgInvite.deleteMany({ where: { orgId: org.id } });
         await tx.orgDocument.deleteMany({ where: { orgId: org.id } });
         await tx.agencyPartnership.updateMany({ where: { OR: [{ agencyOrgId: org.id }, { universityOrgId: org.id }], status: { in: ["REQUESTED", "ACTIVE"] } }, data: { status: "ENDED" } });
-        await tx.organization.update({ where: { id: org.id }, data: { verifyStatus: "SUSPENDED", suspendReason: "CLOSED_BY_OWNER", planUntil: now } });
+        await tx.organization.update({ where: { id: org.id }, data: { verifyStatus: "SUSPENDED", suspendReason: "CLOSED_BY_OWNER", planUntil: now, logoFile: null, description: null, website: null } });
       }
     }
     const mine = { where: { userId: user.id } };
@@ -163,6 +163,7 @@ export async function eraseAccount(user: CurrentUser) {
     await tx.savedSearch.deleteMany(mine);
     await tx.bookmark.deleteMany(mine);
     await tx.passwordReset.deleteMany(mine);
+    await tx.emailChange.deleteMany(mine);
     await tx.proxyRegistration.deleteMany(mine);
     await tx.orgInvite.deleteMany({ where: { email: user.email } });
     await tx.rateLimit.deleteMany({ where: { key: `login:u:${user.email}` } });

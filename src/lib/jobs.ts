@@ -15,6 +15,7 @@ export async function purgeExpired(now = new Date()) {
     db.chatConversation.deleteMany({ where: { expiresAt: { lt: now } } }),
     db.passwordReset.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 7 * 86400_000) } } }),
   ]);
+  await db.emailChange.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 7 * 86400_000) } } });
   return chats.count + resets.count;
 }
 

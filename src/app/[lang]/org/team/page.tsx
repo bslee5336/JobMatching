@@ -9,6 +9,7 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { date, fill } from "@/lib/format";
 import { PageHeader, PageSkeleton } from "@/components/PageHeader";
+import { TransferForm } from "@/components/OrgProfileForms";
 import { InviteForm } from "@/components/TeamForms";
 import { Alert } from "@/components/form";
 import { Pill } from "@/components/Pill";
@@ -95,6 +96,13 @@ async function Team({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </Card>
       ) : (
         <p className="text-sm text-slate-500">{t.ownerOnly}</p>
+      )}
+      {role === "OWNER" && members.length > 1 && (
+        <Card className="space-y-4 p-5">
+          <h2 className="font-semibold">{dict.orgProfile.transferTitle}</h2>
+          <p className="text-sm text-slate-600">{dict.orgProfile.transferHelp}</p>
+          <TransferForm dict={dict} members={members.filter((m) => m.role === "MEMBER").map((m) => ({ id: m.id, name: `${m.user.name} (${m.user.email})` }))} />
+        </Card>
       )}
     </div>
   );

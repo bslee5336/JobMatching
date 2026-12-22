@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -11,6 +13,13 @@ import { Pill } from "@/components/Pill";
 import { Card, Icon, btn } from "@/components/ui";
 
 // 통합 경로: 어학연수 → 학위과정 → (졸업 후) 한국 취업
+export async function generateMetadata({ params }: PageProps<"/[lang]/pathways">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const dict = await getDictionary(lang);
+  return pageMeta(lang, "/pathways", dict.pathway.title, dict.pathway.subtitle);
+}
+
 export default async function PathwaysPage({ params }: PageProps<"/[lang]/pathways">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

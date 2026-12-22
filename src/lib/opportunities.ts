@@ -66,6 +66,13 @@ export async function listPublicPrograms(f: { level?: string; q?: string }) {
   return featuredFirst(rows);
 }
 
+/** 한 기관이 공개한 공고·서비스·과정 */
+export async function listOrgPublicOpportunities(orgId: string): Promise<AnyOpportunity[]> {
+  const q = { where: { ...publicWhere, orgId }, include: { org: orgSelect }, orderBy: { createdAt: "desc" as const }, take: 60 };
+  const [jobs, services, programs] = await Promise.all([db.jobPosting.findMany(q), db.agencyService.findMany(q), db.universityProgram.findMany(q)]);
+  return [...jobs.map((data) => ({ type: "JOB" as const, data })), ...services.map((data) => ({ type: "AGENCY_SERVICE" as const, data })), ...programs.map((data) => ({ type: "UNIV_PROGRAM" as const, data }))];
+}
+
 export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>[number];
 export type PublicAgencyService = Awaited<ReturnType<typeof listPublicAgencyServices>>[number];
 export type PublicProgram = Awaited<ReturnType<typeof listPublicPrograms>>[number];

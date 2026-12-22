@@ -133,7 +133,7 @@
   "dashboard": {
     "welcome": "Chào mừng, {name}",
     "candidateTitle": "Hồ sơ của tôi",
-    "candidateNext": "Ở giai đoạn tiếp theo, bạn sẽ có thể tạo hồ sơ việc làm/du học và nhận gợi ý từ AI.",
+    "candidateNext": "Hãy hoàn thiện hồ sơ để nhận gợi ý việc làm và chương trình phù hợp.",
     "orgTitle": "Tổ chức của tôi",
     "noOrg": "Bạn chưa thuộc tổ chức nào.",
     "status": {
@@ -143,7 +143,7 @@
       "SUSPENDED": "Bị tạm khóa"
     },
     "pendingNote": "Quản trị viên đang xem xét thông tin tổ chức bạn đã gửi.",
-    "verifiedNote": "Tổ chức đã được xác minh. Chức năng đăng tin/chương trình sẽ mở ở giai đoạn tiếp theo.",
+    "verifiedNote": "Tổ chức đã được xác minh. Bạn có thể đăng tin tuyển dụng và chương trình.",
     "rejectedNote": "Lý do từ chối",
     "adminLink": "Đi đến xét duyệt tổ chức"
   },
@@ -227,15 +227,15 @@
     "aiAdmin": "Quản lý AI bot",
     "knowledge": "Tài liệu hướng dẫn",
     "conversations": "Xem lại hội thoại",
-    "adminMenu": "Menu quản trị",
     "studyPath": "Lộ trình du học",
     "saved": "Đã lưu",
     "team": "Thành viên",
     "guardians": "Đồng ý của phụ huynh",
-    "accounts": "Đặt lại mật khẩu",
+    "accounts": "Yêu cầu tài khoản",
     "candidates": "Tìm ứng viên",
     "leads": "Duyệt dữ liệu công khai",
-    "leadSources": "Nguồn dữ liệu"
+    "leadSources": "Nguồn dữ liệu",
+    "menu": "Menu"
   },
   "enums": {
     "jobCategory": {
@@ -357,7 +357,7 @@
   },
   "profile": {
     "title": "Hồ sơ của tôi",
-    "subtitle": "Thông tin càng chính xác, kết quả kiểm tra điều kiện và gợi ý AI (Giai đoạn 2) càng chính xác.",
+    "subtitle": "Thông tin càng chính xác, kết quả kiểm tra điều kiện và gợi ý AI càng chính xác.",
     "sections": {
       "basic": "Thông tin cơ bản",
       "education": "Học vấn · Kinh nghiệm",
@@ -463,7 +463,7 @@
     "scholarships": "Học bổng",
     "major": "Ngành",
     "origLang": "Ngôn ngữ gốc",
-    "aiTranslateSoon": "Dịch tự động sẽ có ở Giai đoạn 2.",
+    "aiTranslateSoon": "Chưa có bản dịch.",
     "requirements": "Điều kiện",
     "details": "Chi tiết",
     "by": "Tổ chức đăng",
@@ -476,7 +476,7 @@
   },
   "elig": {
     "title": "Kiểm tra điều kiện của tôi",
-    "subtitle": "Kết quả dựa trên quy tắc. Gợi ý AI (Giai đoạn 2) cũng không thể thay đổi kết quả này.",
+    "subtitle": "Kết quả dựa trên quy tắc. Gợi ý AI cũng không thể thay đổi kết quả này.",
     "status": {
       "ELIGIBLE": "Đủ điều kiện",
       "NEEDS_ACTION": "Cần bổ sung",
@@ -553,7 +553,7 @@
     "empty": "Chưa có tin nào.",
     "applicants": "Ứng viên",
     "notVerified": "Có thể đăng sau khi tổ chức được xác minh.",
-    "unsupported": "Chức năng cho đơn vị phái cử lao động sẽ có ở Giai đoạn 4.",
+    "unsupported": "Loại tổ chức của bạn không dùng được trang này.",
     "newTitle": {
       "JOB": "Đăng tin tuyển dụng",
       "AGENCY_SERVICE": "Đăng dịch vụ du học",
@@ -607,7 +607,7 @@
       "tuitionKrwPerSem": "Học phí mỗi kỳ (KRW)",
       "dormKrwPerSem": "Ký túc xá mỗi kỳ (KRW)",
       "minFundsUsd": "Mức chứng minh tài chính (USD)",
-      "acceptsAgencyApplications": "Cho phép trung tâm nộp hồ sơ thay (Giai đoạn 3)",
+      "acceptsAgencyApplications": "Nhận hồ sơ do trung tâm du học nộp",
       "none": "Không yêu cầu"
     },
     "resubmit": "Sửa xong, gửi đăng lại",
@@ -841,7 +841,10 @@
       "INVITE_DECLINED": "Ứng viên đã từ chối lời mời ứng tuyển '{title}'",
       "LEADS_NEW": "Có {n} mục dữ liệu công khai mới cần duyệt",
       "LEAD_JOINED": "Đơn vị đã đăng ký qua link mời: {title}",
-      "LEAD_DRAFT": "Đã tạo bản nháp từ tin trên Work24. Hãy kiểm tra visa, mức lương rồi đăng: {title}"
+      "LEAD_DRAFT": "Đã tạo bản nháp từ tin trên Work24. Hãy kiểm tra visa, mức lương rồi đăng: {title}",
+      "OWNER_RECEIVED": "Bạn đã nhận quyền chủ tổ chức của {title}",
+      "EMAIL_CHANGED": "Email đăng nhập của bạn đã được thay đổi. Nếu không phải bạn, hãy liên hệ ngay",
+      "EMAIL_QUEUE": "Có yêu cầu đổi email: {title}"
     }
   },
   "messages": {
@@ -1943,7 +1946,7 @@
       "confirm": "Hãy đánh dấu vào ô xác nhận.",
       "expired": "Liên kết đã hết hạn hoặc đã được sử dụng. Hãy gửi yêu cầu mới.",
       "admin": "Không thể xử lý tài khoản quản trị tại đây.",
-      "orgMembers": "Tổ chức còn thành viên khác. Hãy xóa họ trong trang Thành viên trước.",
+      "orgMembers": "Tổ chức còn thành viên khác. Hãy chuyển quyền chủ tổ chức hoặc xóa họ trong trang Thành viên trước.",
       "orgActive": "Còn hồ sơ, tư vấn hoặc ủy quyền phái cử đang xử lý. Hãy hoàn tất trước khi xóa tài khoản.",
       "orgUnpaid": "Còn hóa đơn chưa thanh toán. Hãy thanh toán trước khi xóa tài khoản."
     }
@@ -2206,5 +2209,86 @@
     "signupPrefilled": "Đã điền sẵn từ thông tin công khai. Vui lòng kiểm tra và sửa nếu cần.",
     "inviteMessageOrg": "Kính gửi {org},\nK-Bridge VN kết nối ứng viên Việt Nam với việc làm và du học Hàn Quốc. Quý đơn vị có thể tạo tài khoản và tự đăng tin tại link sau (hiệu lực {days} ngày):\n{link}",
     "inviteMessageJob": "Kính gửi bộ phận tuyển dụng {org},\nChúng tôi thấy tin \"{title}\" trên Work24. Quý công ty có thể tạo tài khoản trên K-Bridge VN để tự đăng tin tới ứng viên Việt Nam (hiệu lực {days} ngày):\n{link}"
+  },
+  "emailChange": {
+    "title": "Email đăng nhập",
+    "help": "Chúng tôi gửi liên kết xác nhận đến địa chỉ mới; email chỉ đổi sau khi bạn xác nhận. Khi đó mọi thiết bị sẽ được đăng xuất.",
+    "newEmail": "Email mới",
+    "submit": "Yêu cầu đổi email",
+    "cancel": "Hủy yêu cầu",
+    "mailed": "Đã gửi email xác nhận đến địa chỉ mới. Hãy bấm liên kết trong vòng 24 giờ.",
+    "queued": "Đã nhận yêu cầu. Quản trị viên sẽ liên hệ để xác minh rồi đổi email cho bạn.",
+    "waitingMail": "Đang chờ xác nhận từ {email}.",
+    "waitingAdmin": "Đang yêu cầu đổi sang {email}. Quản trị viên đang kiểm tra.",
+    "confirmTitle": "Xác nhận đổi email",
+    "confirmHelp": "Email đăng nhập sẽ được đổi sang địa chỉ dưới đây.",
+    "confirm": "Đổi sang địa chỉ này",
+    "done": "Đã đổi email. Hãy đăng nhập lại bằng địa chỉ mới.",
+    "adminTitle": "Yêu cầu đổi email",
+    "approve": "Đổi email",
+    "reject": "Từ chối",
+    "noteNeeded": "Hãy ghi cách bạn đã xác minh người này.",
+    "mailSubject": "[K-Bridge VN] Xác nhận email mới",
+    "mailBody": "Chào {name},\n\nĐể dùng địa chỉ này làm email đăng nhập K-Bridge VN, hãy xác nhận tại liên kết dưới đây. Liên kết có hiệu lực 24 giờ.\n\n{link}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.",
+    "oldSubject": "[K-Bridge VN] Email đăng nhập đã được thay đổi",
+    "oldBody": "Chào {name},\n\nEmail đăng nhập K-Bridge VN của bạn đã được đổi sang địa chỉ khác. Nếu không phải bạn thực hiện, hãy liên hệ ngay.\n\nbzcomvina@gmail.com · +84 (2432) 004 887",
+    "errors": {
+      "forbidden": "Hiện không thể đổi email.",
+      "invalid": "Hãy kiểm tra địa chỉ email.",
+      "same": "Đây là email bạn đang dùng.",
+      "taken": "Email này đã được đăng ký.",
+      "current": "Mật khẩu hiện tại không đúng.",
+      "rate": "Bạn đã thử quá nhiều lần. Hãy thử lại sau.",
+      "expired": "Yêu cầu đã hết hạn hoặc đã được xử lý."
+    }
+  },
+  "orgProfile": {
+    "title": "Hồ sơ công khai",
+    "subtitle": "Phần giới thiệu tổ chức mà người tìm việc và du học sinh nhìn thấy.",
+    "publicState": "Công khai",
+    "viewPublic": "Xem trang công khai",
+    "notPublicYet": "Hồ sơ sẽ công khai sau khi tổ chức được xác minh. Bạn có thể soạn trước.",
+    "ownerOnly": "Chỉ chủ tổ chức được sửa hồ sơ công khai.",
+    "info": "Giới thiệu tổ chức",
+    "nameLocked": "Tên này đã được xét duyệt nên không thể đổi. Hãy liên hệ quản trị viên nếu cần thay đổi.",
+    "nameVi": "Tên tiếng Việt",
+    "nameEn": "Tên tiếng Anh",
+    "website": "Trang web",
+    "description": "Giới thiệu",
+    "descriptionHint": "Lĩnh vực hoạt động, quy mô, điểm mạnh… Không ghi số điện thoại hoặc tài khoản nhắn tin.",
+    "descLang": "Ngôn ngữ của phần giới thiệu",
+    "save": "Lưu",
+    "saved": "Đã lưu.",
+    "logo": "Logo",
+    "logoUpload": "Tải logo lên",
+    "logoRemove": "Xóa logo",
+    "logoHint": "PNG, JPG, tối đa 1MB",
+    "logoErrors": {
+      "tooLarge": "Hãy tải ảnh nhỏ hơn 1MB.",
+      "format": "Chỉ nhận ảnh PNG hoặc JPG.",
+      "rate": "Hãy thử lại sau ít phút.",
+      "forbidden": "Chỉ chủ tổ chức được tải logo."
+    },
+    "errors": {
+      "forbidden": "Chỉ chủ tổ chức được sửa.",
+      "invalid": "Hãy kiểm tra thông tin đã nhập.",
+      "website": "Hãy kiểm tra địa chỉ trang web. Chỉ nhận địa chỉ http hoặc https.",
+      "fee": "Không được yêu cầu người tìm việc trả tiền đặt cọc hoặc phí môi giới.",
+      "discrimination": "Không được ghi điều kiện phân biệt tuổi, giới tính hay hôn nhân.",
+      "contact": "Hãy bỏ số điện thoại hoặc tài khoản nhắn tin khỏi phần giới thiệu."
+    },
+    "openings": "Đang tuyển: {n}",
+    "noOpenings": "Hiện chưa có tin tuyển dụng hoặc chương trình nào đang mở.",
+    "metaDesc": "Giới thiệu và tin đang mở của {name} ({type}, {region}) trên K-Bridge VN.",
+    "transferTitle": "Chuyển quyền chủ tổ chức",
+    "transferHelp": "Khi chọn thành viên khác làm chủ, bạn sẽ trở thành thành viên. Muốn đổi lại, chủ mới phải chuyển quyền cho bạn.",
+    "newOwner": "Chủ mới",
+    "transfer": "Chuyển quyền",
+    "transferErrors": {
+      "forbidden": "Chỉ chủ tổ chức được chuyển quyền.",
+      "invalid": "Hãy chọn thành viên sẽ làm chủ mới.",
+      "password": "Mật khẩu hiện tại không đúng.",
+      "rate": "Bạn đã thử quá nhiều lần. Hãy thử lại sau."
+    }
   }
 }

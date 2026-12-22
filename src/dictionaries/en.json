@@ -133,7 +133,7 @@
   "dashboard": {
     "welcome": "Welcome, {name}",
     "candidateTitle": "My profile",
-    "candidateNext": "Job and study profiles and AI recommendations open in the next phase.",
+    "candidateNext": "Complete your profile to get matching jobs and programs.",
     "orgTitle": "My organization",
     "noOrg": "You don't belong to an organization.",
     "status": {
@@ -143,7 +143,7 @@
       "SUSPENDED": "Suspended"
     },
     "pendingNote": "An admin is reviewing the organization details you submitted.",
-    "verifiedNote": "Your organization is verified. Posting jobs and programs opens in the next phase.",
+    "verifiedNote": "Your organization is verified. You can now publish postings and programs.",
     "rejectedNote": "Reason for rejection",
     "adminLink": "Go to organization review"
   },
@@ -227,15 +227,15 @@
     "aiAdmin": "AI bot",
     "knowledge": "Guides",
     "conversations": "Conversation review",
-    "adminMenu": "Admin menu",
     "studyPath": "Study path",
     "saved": "Saved",
     "team": "Team",
     "guardians": "Guardian consent",
-    "accounts": "Password resets",
+    "accounts": "Account requests",
     "candidates": "Find candidates",
     "leads": "Public data review",
-    "leadSources": "Data sources"
+    "leadSources": "Data sources",
+    "menu": "Menu"
   },
   "enums": {
     "jobCategory": {
@@ -357,7 +357,7 @@
   },
   "profile": {
     "title": "My profile",
-    "subtitle": "The more accurate your profile, the more accurate the eligibility check and (Phase 2) AI recommendations.",
+    "subtitle": "The more accurate your profile, the more accurate the eligibility check and AI recommendations.",
     "sections": {
       "basic": "Basic info",
       "education": "Education · Experience",
@@ -463,7 +463,7 @@
     "scholarships": "Scholarships",
     "major": "Major",
     "origLang": "Original language",
-    "aiTranslateSoon": "Automatic translation arrives in Phase 2.",
+    "aiTranslateSoon": "No translation yet.",
     "requirements": "Requirements",
     "details": "Details",
     "by": "Posted by",
@@ -476,7 +476,7 @@
   },
   "elig": {
     "title": "My eligibility check",
-    "subtitle": "Rule-based result. AI recommendations (Phase 2) cannot override it.",
+    "subtitle": "Rule-based result. AI recommendations cannot override it.",
     "status": {
       "ELIGIBLE": "Eligible",
       "NEEDS_ACTION": "Needs attention",
@@ -553,7 +553,7 @@
     "empty": "No listings yet.",
     "applicants": "Applicants",
     "notVerified": "You can publish once your organization is verified.",
-    "unsupported": "Labor-agent features arrive in Phase 4.",
+    "unsupported": "This page is not available for your type of organization.",
     "newTitle": {
       "JOB": "New job posting",
       "AGENCY_SERVICE": "New agency service",
@@ -607,7 +607,7 @@
       "tuitionKrwPerSem": "Tuition per semester (KRW)",
       "dormKrwPerSem": "Dormitory per semester (KRW)",
       "minFundsUsd": "Proof of funds (USD)",
-      "acceptsAgencyApplications": "Accept applications via agencies (Phase 3)",
+      "acceptsAgencyApplications": "Accept applications via agencies",
       "none": "No requirement"
     },
     "resubmit": "Fix and resubmit",
@@ -841,7 +841,10 @@
       "INVITE_DECLINED": "A candidate declined your invitation to apply for '{title}'",
       "LEADS_NEW": "{n} new public data items to review",
       "LEAD_JOINED": "An organization signed up from an invite link: {title}",
-      "LEAD_DRAFT": "A draft was created from your Work24 posting. Check the visa and pay, then publish: {title}"
+      "LEAD_DRAFT": "A draft was created from your Work24 posting. Check the visa and pay, then publish: {title}",
+      "OWNER_RECEIVED": "You are now the owner of {title}",
+      "EMAIL_CHANGED": "Your sign-in email was changed. If this wasn't you, contact us right away",
+      "EMAIL_QUEUE": "Email change request: {title}"
     }
   },
   "messages": {
@@ -1943,7 +1946,7 @@
       "confirm": "Please tick the confirmation box.",
       "expired": "This link has expired or was already used. Please request a new one.",
       "admin": "Administrator accounts cannot be handled here.",
-      "orgMembers": "Your organization still has other members. Remove them on the Team page first.",
+      "orgMembers": "Your organization still has other members. Transfer ownership or remove them on the Team page first.",
       "orgActive": "There are open applications, consultations or labor-sending authorizations. Finish them before deleting your account.",
       "orgUnpaid": "There are unpaid invoices. Settle them before deleting your account."
     }
@@ -2206,5 +2209,86 @@
     "signupPrefilled": "Filled in from public information. Please check it and correct anything that is wrong.",
     "inviteMessageOrg": "Hello {org},\nK-Bridge VN connects Vietnamese candidates with jobs and study in Korea. Create your organization account with this link to post openings yourself (valid for {days} days):\n{link}",
     "inviteMessageJob": "Hello {org} hiring team,\nWe saw your posting \"{title}\" on Work24. Create an account on K-Bridge VN to post it yourself for Vietnamese candidates (valid for {days} days):\n{link}"
+  },
+  "emailChange": {
+    "title": "Sign-in email",
+    "help": "We send a confirmation link to the new address, and the email changes only after you confirm. All devices are then signed out.",
+    "newEmail": "New email",
+    "submit": "Request email change",
+    "cancel": "Cancel request",
+    "mailed": "We sent a confirmation email to the new address. Open the link within 24 hours.",
+    "queued": "Request received. An administrator will contact you to confirm it is you, then make the change.",
+    "waitingMail": "Waiting for confirmation from {email}.",
+    "waitingAdmin": "Change to {email} requested. An administrator is checking it.",
+    "confirmTitle": "Confirm email change",
+    "confirmHelp": "Your sign-in email will change to this address.",
+    "confirm": "Change to this address",
+    "done": "Your email is changed. Please sign in again with the new address.",
+    "adminTitle": "Email change requests",
+    "approve": "Change email",
+    "reject": "Reject",
+    "noteNeeded": "Write how you confirmed this person.",
+    "mailSubject": "[K-Bridge VN] Confirm your new email",
+    "mailBody": "Hello {name},\n\nTo use this address to sign in to K-Bridge VN, confirm it with the link below. It works for 24 hours.\n\n{link}\n\nIf you didn't ask for this, ignore this email.",
+    "oldSubject": "[K-Bridge VN] Your sign-in email was changed",
+    "oldBody": "Hello {name},\n\nYour K-Bridge VN sign-in email was changed to a different address. If this wasn't you, contact us right away.\n\nbzcomvina@gmail.com · +84 (2432) 004 887",
+    "errors": {
+      "forbidden": "The email cannot be changed right now.",
+      "invalid": "Check the email address.",
+      "same": "This is already your email.",
+      "taken": "This email is already registered.",
+      "current": "The current password is not correct.",
+      "rate": "Too many attempts. Please try again later.",
+      "expired": "This request has expired or was already handled."
+    }
+  },
+  "orgProfile": {
+    "title": "Public profile",
+    "subtitle": "How job seekers and students see your organization.",
+    "publicState": "Public",
+    "viewPublic": "View public page",
+    "notPublicYet": "Your profile becomes public once your organization is verified. You can write it now.",
+    "ownerOnly": "Only the owner can edit the public profile.",
+    "info": "About the organization",
+    "nameLocked": "This name was reviewed and cannot be changed here. Contact an administrator to change it.",
+    "nameVi": "Vietnamese name",
+    "nameEn": "English name",
+    "website": "Website",
+    "description": "About",
+    "descriptionHint": "What you do, your size, your strengths. Do not include phone numbers or messenger accounts.",
+    "descLang": "Language of this text",
+    "save": "Save",
+    "saved": "Saved.",
+    "logo": "Logo",
+    "logoUpload": "Upload logo",
+    "logoRemove": "Remove logo",
+    "logoHint": "PNG or JPG, up to 1MB",
+    "logoErrors": {
+      "tooLarge": "Upload an image smaller than 1MB.",
+      "format": "Only PNG or JPG images can be uploaded.",
+      "rate": "Please try again in a while.",
+      "forbidden": "Only the owner can upload a logo."
+    },
+    "errors": {
+      "forbidden": "Only the owner can edit this.",
+      "invalid": "Check what you entered.",
+      "website": "Check the website address. Only http or https addresses are allowed.",
+      "fee": "You cannot ask job seekers for deposits or placement fees.",
+      "discrimination": "You cannot set conditions on age, gender or marital status.",
+      "contact": "Remove phone numbers and messenger accounts from the text."
+    },
+    "openings": "Open now: {n}",
+    "noOpenings": "There are no open postings or programs right now.",
+    "metaDesc": "About {name} ({type}, {region}) and its open postings on K-Bridge VN.",
+    "transferTitle": "Transfer ownership",
+    "transferHelp": "When you choose another member as owner, you become a regular member. Only the new owner can give it back.",
+    "newOwner": "New owner",
+    "transfer": "Transfer ownership",
+    "transferErrors": {
+      "forbidden": "Only the owner can transfer ownership.",
+      "invalid": "Choose the member who will be the new owner.",
+      "password": "The current password is not correct.",
+      "rate": "Too many attempts. Please try again later."
+    }
   }
 }

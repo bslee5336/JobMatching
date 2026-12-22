@@ -8,6 +8,7 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { dateTime, fill } from "@/lib/format";
 import { IssueResetForm } from "@/components/AccountForms";
+import { EmailDecisionForm } from "@/components/EmailForms";
 import { Alert } from "@/components/form";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { Pill } from "@/components/Pill";
@@ -35,8 +36,31 @@ async function Queue({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     orderBy: { createdAt: "asc" },
     include: { user: { select: { name: true, email: true, role: true, createdAt: true, candidate: { select: { phone: true } }, memberships: { select: { org: { select: { nameKo: true } } } } } } },
   });
+  const changes = await db.emailChange.findMany({
+    where: { via: "ADMIN", doneAt: null, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "asc" },
+    include: { user: { select: { name: true, email: true, candidate: { select: { phone: true } }, memberships: { select: { org: { select: { nameKo: true } } } } } } },
+  });
   return (
     <div className="space-y-4">
+      {changes.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-semibold">{dict.emailChange.adminTitle}</h2>
+          {changes.map((c) => (
+            <Card key={c.id} className="space-y-3 p-5 text-sm">
+              <p className="break-all">
+                <strong>{c.user.name}</strong>
+                {c.user.memberships[0] && ` · ${c.user.memberships[0].org.nameKo}`} · {c.user.email} → <strong>{c.newEmail}</strong>
+              </p>
+              <p className="text-xs text-slate-500">
+                {fill(t.requestedAt, { date: dateTime(c.createdAt, lang) })} · {t.phoneOnFile}: {c.user.candidate?.phone ?? "—"}
+              </p>
+              <EmailDecisionForm id={c.id} dict={dict} />
+            </Card>
+          ))}
+          <h2 className="pt-4 font-semibold">{t.adminTitle}</h2>
+        </section>
+      )}
       {!mailConfigured() && <Alert tone="info">{t.adminNoMail}</Alert>}
       {rows.length === 0 ? (
         <EmptyState>{t.adminEmpty}</EmptyState>

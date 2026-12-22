@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/auth/guards";
 import { currentSessionId } from "@/lib/auth/session";
 import { orgLeaveBlock } from "@/lib/account";
 import { endSessions, setSearchable } from "@/app/actions/account";
+import { cancelEmailChange } from "@/app/actions/email";
+import { EmailForm } from "@/components/EmailForms";
 import { deviceName } from "@/lib/domain/account";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -33,10 +35,11 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await requireUser(lang);
   const t = dict.account;
   const sid = await currentSessionId();
-  const [sessions, profile, block] = await Promise.all([
+  const [sessions, profile, block, change] = await Promise.all([
     db.session.findMany({ where: { userId: user.id, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, take: 30 }),
     user.role === "CANDIDATE" ? db.candidateProfile.findUnique({ where: { userId: user.id }, select: { searchable: true } }) : null,
     user.role === "ORG_MEMBER" ? orgLeaveBlock(user.id) : null,
+    db.emailChange.findFirst({ where: { userId: user.id, doneAt: null, expiresAt: { gt: new Date() } } }),
   ]);
   const others = sessions.filter((s) => s.id !== sid).length;
   return (
@@ -44,6 +47,19 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <FormSection title={t.password}>
         <p className="mb-4 text-sm text-slate-600">{fill(t.signedInAs, { email: user.email })}</p>
         <PasswordForm dict={dict} />
+      </FormSection>
+
+      <FormSection title={dict.emailChange.title}>
+        <p className="mb-4 text-sm text-slate-600">{dict.emailChange.help}</p>
+        {change && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <span className="break-all">{fill(change.via === "MAIL" ? dict.emailChange.waitingMail : dict.emailChange.waitingAdmin, { email: change.newEmail })}</span>
+            <form action={cancelEmailChange}>
+              <button className="text-xs font-medium text-red-600 hover:underline">{dict.emailChange.cancel}</button>
+            </form>
+          </div>
+        )}
+        <EmailForm dict={dict} />
       </FormSection>
 
       <FormSection title={t.devices}>

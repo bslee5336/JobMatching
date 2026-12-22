@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -6,6 +8,13 @@ import { leadByToken, orgTypeOfLead } from "@/lib/leads/public";
 import { SignupForm } from "@/components/AuthForms";
 import { AuthLayout } from "@/components/AuthLayout";
 import { PageSkeleton } from "@/components/PageHeader";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/signup">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const dict = await getDictionary(lang);
+  return pageMeta(lang, "/signup", dict.auth.signupTitle, dict.home.heroBody);
+}
 
 export default async function SignupPage({ params, searchParams }: PageProps<"/[lang]/signup">) {
   const { lang } = await params;

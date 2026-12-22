@@ -228,7 +228,7 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
 }
 
 async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians, resets, orgDocs, leadsNew] = await Promise.all([
+  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians, resets, orgDocs, leadsNew, emailQueue] = await Promise.all([
     db.organization.count({ where: { verifyStatus: "PENDING" } }),
     db.candidateDocument.count({ where: { status: "PENDING" } }),
     recentErrorCount(),
@@ -240,6 +240,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     db.passwordReset.count({ where: { via: "ADMIN", usedAt: null, tokenHash: null, expiresAt: { gt: new Date() } } }),
     db.orgDocument.count({ where: { status: "PENDING", org: { verifyStatus: "VERIFIED" } } }),
     db.externalLead.count({ where: { status: "NEW", kind: { in: ["JOB", "NEWS"] } } }),
+    db.emailChange.count({ where: { via: "ADMIN", doneAt: null, expiresAt: { gt: new Date() } } }),
   ]);
   return (
     <div className="space-y-4">
@@ -265,7 +266,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <QuickLink href={`/${lang}/admin/moderation`} label={dict.nav.moderation} stat={dict.moderation.queue} value={modOpen} icon="clipboard" />
       <QuickLink href={`/${lang}/admin/ai`} label={dict.nav.aiAdmin} stat={dict.aiAdmin.escalated} value={escalated} icon="sparkles" />
       <QuickLink href={`/${lang}/admin/guardians`} label={dict.nav.guardians} stat={dict.guardian.adminPending} value={guardians} icon="users" />
-      <QuickLink href={`/${lang}/admin/accounts`} label={dict.nav.accounts} stat={dict.account.waiting} value={resets} icon="user" />
+      <QuickLink href={`/${lang}/admin/accounts`} label={dict.nav.accounts} stat={dict.account.waiting} value={resets + emailQueue} icon="user" />
       <QuickLink href={`/${lang}/admin/orgs?status=DOCS`} label={dict.orgDocs.adminTab} stat={dict.docsAdmin.pending} value={orgDocs} icon="building" />
       <QuickLink href={`/${lang}/admin/leads`} label={dict.nav.leads} stat={dict.leads.statuses.NEW} value={leadsNew} icon="inbox" />
       <QuickLink href={`/${lang}/admin/rules`} label={dict.nav.rules} stat={dict.rulesAdmin.current} value={`v${policyV?.version ?? 0}`} icon="check" />
@@ -292,7 +293,7 @@ function QuickLink({ href, label, stat, value, icon }: { href: string; label: st
 }
 
 /** 요금제 카드 + 유형별 추가 메뉴 (송출기관: 근로자, 대학: Pathway) */
-async function OrgExtraLinks({ org, lang, dict }: { org: { id: string; type: string; plan: string; planUntil: Date | null }; lang: Locale; dict: Dictionary }) {
+async function OrgExtraLinks({ org, lang, dict }: { org: { id: string; type: string; verifyStatus: string; plan: string; planUntil: Date | null }; lang: Locale; dict: Dictionary }) {
   const d = dict.dash;
   const plan = effectivePlan(org);
   const [workers, pathways, docs, invites] = await Promise.all([
@@ -305,6 +306,7 @@ async function OrgExtraLinks({ org, lang, dict }: { org: { id: string; type: str
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {org.type === "LABOR_AGENT" && <QuickLink href={`/${lang}/org/workers`} label={d.goWorkers} stat={d.workerCount} value={workers} icon="plane" />}
       {org.type === "UNIVERSITY" && <QuickLink href={`/${lang}/org/pathways`} label={d.goPathways} stat={d.orgOpenCount} value={pathways} icon="graduation" />}
+      <QuickLink href={`/${lang}/org/profile`} label={dict.orgProfile.title} stat={dict.orgProfile.publicState} value={org.verifyStatus === "VERIFIED" ? dict.account.on : dict.account.off} icon="globe" />
       <QuickLink href={`/${lang}/org/verify`} label={dict.orgDocs.title} stat={dict.orgDocs.uploadedCount} value={docs} icon="shield" />
       {(org.type === "COMPANY" || org.type === "UNIVERSITY") && <QuickLink href={`/${lang}/org/candidates`} label={dict.nav.candidates} stat={dict.hiring.pendingInvites} value={invites} icon="users" />}
       <QuickLink href={`/${lang}/org/billing`} label={d.goBilling} stat={d.currentPlan} value={dict.billing.plans[plan].name} icon="chart" />

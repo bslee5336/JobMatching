@@ -6,7 +6,9 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getMyOrg } from "@/lib/auth/org";
 import { db } from "@/lib/db";
 import { logout } from "@/app/actions/auth";
+import { adminItems, extraItems, navItems, type NavItem } from "@/lib/nav";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { NavMenu } from "./NavMenu";
 import { Icon, Logo, btn } from "./ui";
 
 /** 세션 확인 전에도 그대로 보이는 정적 헤더 틀 */
@@ -26,14 +28,23 @@ export function HeaderShell({ lang, children }: { lang: Locale; children?: React
   );
 }
 
-/** wide: 화면이 넓을 때(xl)만 보이는 보조 메뉴 */
-function NavLink({ href, children, wide = false }: { href: string; children: ReactNode; wide?: boolean }) {
+function NavLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className={`${btn.base} ${btn.ghost} ${btn.md} ${wide ? "max-xl:hidden" : "max-lg:hidden"}`}>
+    <Link href={href} className={`${btn.base} ${btn.ghost} ${btn.md} max-lg:hidden`}>
       {children}
     </Link>
   );
 }
+
+function MenuLinks({ lang, items }: { lang: Locale; items: NavItem[] }) {
+  return items.map((i) => (
+    <Link key={i.path} href={`/${lang}${i.path}`} className="rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+      {i.label}
+    </Link>
+  ));
+}
+
+const PANEL = "absolute right-0 z-50 mt-1 grid max-h-[calc(100dvh-5rem)] gap-0.5 overflow-y-auto rounded-xl border bg-white p-1.5 whitespace-normal shadow-lg";
 
 export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
@@ -43,98 +54,22 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
     ? await Promise.all([user.role === "ORG_MEMBER" ? getMyOrg(user.id) : null, db.notification.count({ where: { userId: user.id, readAt: null } })])
     : [null, 0];
 
+  const items = navItems(user?.role, org?.type, dict);
+  const isAdmin = user?.role === "ADMIN";
+
   return (
     <HeaderShell lang={lang}>
-      {(!user || user.role === "CANDIDATE") && <NavLink href={`/${lang}/opportunities`}>{n.opportunities}</NavLink>}
-      {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/matches`}>{n.matches}</NavLink>}
-      {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/chat`}>{n.chat}</NavLink>}
-      {user?.role === "CANDIDATE" && (
-        <NavLink href={`/${lang}/study-path`} wide>
-          {n.studyPath}
-        </NavLink>
-      )}
-      {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/my/applications`}>{n.myApplications}</NavLink>}
-      {user?.role === "CANDIDATE" && (
-        <NavLink href={`/${lang}/saved`} wide>
-          {n.saved}
-        </NavLink>
-      )}
-      {user?.role === "ORG_MEMBER" && org?.type === "LABOR_AGENT" && <NavLink href={`/${lang}/org/workers`}>{n.workers}</NavLink>}
-      {user?.role === "ORG_MEMBER" && org?.type !== "LABOR_AGENT" && (
-        <>
-          <NavLink href={`/${lang}/org/opportunities`}>{n.orgOpportunities}</NavLink>
-          <NavLink href={`/${lang}/org/applications`}>{n.orgApplications}</NavLink>
-          {(org?.type === "COMPANY" || org?.type === "UNIVERSITY") && (
-            <NavLink href={`/${lang}/org/candidates`} wide>
-              {n.candidates}
-            </NavLink>
-          )}
-          {org?.type === "UNIVERSITY" && (
-            <NavLink href={`/${lang}/org/pathways`} wide>
-              {n.pathways}
-            </NavLink>
-          )}
-          {org?.type === "STUDY_AGENCY" && <NavLink href={`/${lang}/org/students`}>{n.students}</NavLink>}
-          {(org?.type === "STUDY_AGENCY" || org?.type === "UNIVERSITY") && (
-            <NavLink href={`/${lang}/org/partners`} wide>
-              {n.partners}
-            </NavLink>
-          )}
-          <NavLink href={`/${lang}/org/assistant`} wide>
-            {n.assistant}
+      {items
+        .filter((i) => !i.wide)
+        .map((i) => (
+          <NavLink key={i.path} href={`/${lang}${i.path}`}>
+            {i.label}
           </NavLink>
-          <NavLink href={`/${lang}/org/team`} wide>
-            {n.team}
-          </NavLink>
-        </>
-      )}
-      {user && user.role !== "ADMIN" && (
-        <NavLink href={`/${lang}/messages`} wide>
-          {n.messages}
-        </NavLink>
-      )}
-      <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
+        ))}
+      <span className="mx-1 hidden h-5 w-px bg-slate-200 lg:block" />
+      {isAdmin && <NavLink href={`/${lang}/admin/orgs`}>{dict.admin.orgReviewTitle}</NavLink>}
       {user ? (
         <>
-          {user.role === "ADMIN" && (
-            <>
-              <Link href={`/${lang}/admin/orgs`} className={`${btn.base} ${btn.ghost} ${btn.md} max-sm:hidden`}>
-                {t.admin}
-              </Link>
-              <details className="relative max-sm:hidden">
-                <summary className={`${btn.base} ${btn.ghost} ${btn.md} cursor-pointer list-none`}>
-                  {n.adminMenu}
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth={2}>
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </summary>
-                <div className="absolute right-0 z-50 mt-1 grid w-56 gap-0.5 rounded-xl border bg-white p-1.5 shadow-lg">
-                  {(
-                    [
-                      ["leads", n.leads],
-                      ["leads/sources", n.leadSources],
-                      ["reports", n.reports],
-                      ["moderation", n.moderation],
-                      ["documents", n.documents],
-                      ["guardians", n.guardians],
-                      ["accounts", n.accounts],
-                      ["rules", n.rules],
-                      ["ai", n.aiAdmin],
-                      ["knowledge", n.knowledge],
-                      ["conversations", n.conversations],
-                      ["billing", n.billing],
-                      ["stats", n.stats],
-                      ["system", n.system],
-                    ] as const
-                  ).map(([path, label]) => (
-                    <Link key={path} href={`/${lang}/admin/${path}`} className="rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                      {label}
-                    </Link>
-                  ))}
-                </div>
-              </details>
-            </>
-          )}
           <Link href={`/${lang}/notifications`} aria-label={n.notifications} title={n.notifications} className={`${btn.base} ${btn.ghost} relative size-9 p-0`}>
             <Icon name="bell" className="size-5" />
             {unread > 0 && (
@@ -143,30 +78,49 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
               </span>
             )}
           </Link>
-          <Link href={`/${lang}/dashboard`} className={`${btn.base} ${btn.ghost} h-10 px-1 text-sm sm:px-4`}>
-            <span className="grid size-6 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
-              {user.name.slice(0, 1).toUpperCase()}
-            </span>
-            <span className="hidden sm:inline">{t.dashboard}</span>
+          <Link href={`/${lang}/dashboard`} className={`${btn.base} ${btn.ghost} ${btn.md} max-sm:hidden`}>
+            <span className="grid size-6 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{user.name.slice(0, 1).toUpperCase()}</span>
+            {t.dashboard}
           </Link>
-          <form action={logout}>
-            <input type="hidden" name="lang" value={lang} />
-            <button aria-label={t.logout} title={t.logout} className={`${btn.base} ${btn.secondary} size-9 p-0 text-sm sm:h-10 sm:w-auto sm:px-4`}>
-              <Icon name="logout" className="size-4 sm:hidden" />
-              <span className="max-sm:hidden">{t.logout}</span>
-            </button>
-          </form>
         </>
       ) : (
         <>
           <Link href={`/${lang}/login`} className={`${btn.base} ${btn.ghost} ${btn.md} max-sm:hidden`}>
             {t.login}
           </Link>
-          <Link href={`/${lang}/signup`} className={`${btn.base} ${btn.primary} h-9 px-3 text-sm sm:h-10 sm:px-4`}>
+          <Link href={`/${lang}/signup`} className={`${btn.base} ${btn.primary} h-9 px-3 text-sm max-[389px]:hidden sm:h-10 sm:px-4`}>
             {t.signup}
           </Link>
         </>
       )}
+      {/* 모든 메뉴: 헤더에 바로 보이지 않는 것까지 */}
+      <NavMenu
+        label={n.menu}
+        className="relative"
+        panelClassName={`${PANEL} w-64`}
+        trigger={
+          <span className={`${btn.base} ${btn.secondary} size-9 p-0 sm:size-10`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </span>
+        }
+      >
+        {user && <MenuLinks lang={lang} items={[{ path: "/dashboard", label: t.dashboard }]} />}
+        <MenuLinks lang={lang} items={[...items, ...extraItems(user?.role, dict), ...(isAdmin ? adminItems(dict) : [])]} />
+        <hr className="my-1" />
+        {user ? (
+          <>
+            <MenuLinks lang={lang} items={[{ path: "/account", label: dict.account.title }]} />
+            <form action={logout} className="p-1">
+              <input type="hidden" name="lang" value={lang} />
+              <button className={`${btn.base} ${btn.secondary} ${btn.md} w-full`}>{t.logout}</button>
+            </form>
+          </>
+        ) : (
+          <MenuLinks lang={lang} items={[{ path: "/login", label: t.login }, { path: "/signup", label: t.signup }]} />
+        )}
+      </NavMenu>
     </HeaderShell>
   );
 }
