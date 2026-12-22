@@ -1,6 +1,7 @@
 import { policy } from "@/lib/rules";
 import { ReportButton } from "@/components/ReportButton";
 import { toggleBookmark } from "@/app/actions/saved";
+import { declineInvitation } from "@/app/actions/hiring";
 import { guardianBlocks } from "@/lib/guardian";
 import { Alert } from "@/components/form";
 import { AgencyTrust } from "@/components/AgencyTrust";
@@ -126,6 +127,7 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
     }
   }
 
+  const invite = profile ? await db.invitation.findFirst({ where: { candidateId: profile.id, oppType: type, oppId: id, status: "PENDING", expiresAt: { gt: new Date() } }, select: { id: true, message: true } }) : null;
   const needGuardian = profile ? await guardianBlocks(profile, type) : false;
   const bookmarked = profile && user ? !!(await db.bookmark.findUnique({ where: { userId_oppType_oppId: { userId: user.id, oppType: type, oppId: id } } })) : false;
   const descLang = opp.data.descLang;
@@ -249,6 +251,17 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-24">
+          {invite && !existing && (
+            <Card className="space-y-3 border-brand-200 bg-brand-50/60 p-5 text-sm">
+              <p className="font-semibold text-brand-900">{fill(dict.hiring.invitedBanner, { org: name })}</p>
+              {invite.message && <p className="whitespace-pre-line text-slate-700">{invite.message}</p>}
+              <p className="text-xs text-slate-600">{dict.hiring.receivedHelp}</p>
+              <form action={declineInvitation}>
+                <input type="hidden" name="id" value={invite.id} />
+                <button className="text-xs text-slate-600 hover:underline">{dict.hiring.decline}</button>
+              </form>
+            </Card>
+          )}
           {verdict && (
             <Card className="p-5">
               <EligibilityPanel verdict={verdict} dict={dict} lang={lang} />

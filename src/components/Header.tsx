@@ -17,7 +17,7 @@ export function HeaderShell({ lang, children }: { lang: Locale; children?: React
         <Link href={`/${lang}`} aria-label="K-Bridge VN">
           <Logo />
         </Link>
-        <nav className="flex items-center gap-1.5 whitespace-nowrap text-sm sm:gap-2">
+        <nav className="flex items-center gap-1 whitespace-nowrap text-sm sm:gap-2">
           <LanguageSwitcher current={lang} />
           {children}
         </nav>
@@ -64,6 +64,11 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
         <>
           <NavLink href={`/${lang}/org/opportunities`}>{n.orgOpportunities}</NavLink>
           <NavLink href={`/${lang}/org/applications`}>{n.orgApplications}</NavLink>
+          {(org?.type === "COMPANY" || org?.type === "UNIVERSITY") && (
+            <NavLink href={`/${lang}/org/candidates`} wide>
+              {n.candidates}
+            </NavLink>
+          )}
           {org?.type === "UNIVERSITY" && (
             <NavLink href={`/${lang}/org/pathways`} wide>
               {n.pathways}
@@ -110,6 +115,7 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
                       ["moderation", n.moderation],
                       ["documents", n.documents],
                       ["guardians", n.guardians],
+                      ["accounts", n.accounts],
                       ["rules", n.rules],
                       ["ai", n.aiAdmin],
                       ["knowledge", n.knowledge],
@@ -135,7 +141,7 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
               </span>
             )}
           </Link>
-          <Link href={`/${lang}/dashboard`} className={`${btn.base} ${btn.ghost} ${btn.md}`}>
+          <Link href={`/${lang}/dashboard`} className={`${btn.base} ${btn.ghost} h-10 px-1 text-sm sm:px-4`}>
             <span className="grid size-6 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
               {user.name.slice(0, 1).toUpperCase()}
             </span>

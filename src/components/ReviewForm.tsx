@@ -20,7 +20,11 @@ export function ReviewForm({ orgId, lang, t }: { orgId: string; lang: Locale; t:
           {t.reject}
         </button>
       </div>
-      {state?.error === "noteRequired" && <p className="text-xs text-red-600">{t.noteRequired}</p>}
+      {(state?.error === "noteRequired" || state?.error === "docsMissing") && (
+        <p role="alert" className="text-xs text-red-600">
+          {t[state.error]}
+        </p>
+      )}
     </form>
   );
 }

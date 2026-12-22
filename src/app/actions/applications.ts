@@ -45,6 +45,10 @@ export async function applyToOpportunity(_prev: ApplyState, formData: FormData):
 
   const orgId = opp.data.org.id;
   const consentKind = `SHARE_WITH_ORG:${orgId}`;
+  // 기관의 제안을 받고 지원하면(CO-04) 이미 서로 관심이 있으므로 검토 단계에서 시작한다 → 바로 메시지 가능
+  const invite =
+    opp.type === "AGENCY_SERVICE" ? null : await db.invitation.findFirst({ where: { candidateId: profile.id, oppType: opp.type, oppId: id, status: "PENDING", expiresAt: { gt: new Date() } }, select: { id: true } });
+  const startAt = invite ? "SCREENING" : "SUBMITTED";
 
   try {
     await db.$transaction(async (tx) => {
@@ -63,12 +67,13 @@ export async function applyToOpportunity(_prev: ApplyState, formData: FormData):
             oppId: id,
             orgId,
             message,
-            status: "SUBMITTED",
+            status: startAt,
             submittedAt: new Date(),
             pathwayId: pathway?.id ?? null,
-            events: { create: { from: "", to: "SUBMITTED", actorId: me.user.id, note: pathway ? "PATHWAY" : null } },
+            events: { create: { from: "", to: startAt, actorId: me.user.id, note: invite ? "INVITED" : pathway ? "PATHWAY" : null } },
           },
         });
+        if (invite) await tx.invitation.update({ where: { id: invite.id }, data: { status: "ACCEPTED", respondedAt: new Date() } });
       }
     });
   } catch (e) {

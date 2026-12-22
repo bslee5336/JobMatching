@@ -14,6 +14,8 @@ import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { FeedbackButtons, MatchExplain, ScoreRing, SourcePill } from "@/components/MatchParts";
 import { VerdictBadge } from "@/components/EligibilityPanel";
 import { RefreshOrgMatches } from "@/components/RefreshMatches";
+import { InviteCandidateForm } from "@/components/HiringForms";
+import { searchSideOf } from "@/lib/domain/hiring";
 import { Alert } from "@/components/form";
 import { Pill } from "@/components/Pill";
 import { Card, Icon } from "@/components/ui";
@@ -46,6 +48,7 @@ async function OrgMatches({ params }: { params: Promise<{ lang: string; id: stri
     where: { id: { in: matches.map((m) => m.candidateId) } },
     select: { id: true, highestEdu: true, experienceMonths: true, skills: true, languageScores: { select: { test: true, level: true, score: true } } },
   });
+  const canInvite = !!searchSideOf(org.type) && org.verifyStatus === "VERIFIED" && opp.data.status === "OPEN";
   const byId = new Map(profiles.map((p) => [p.id, p]));
 
   return (
@@ -95,6 +98,7 @@ async function OrgMatches({ params }: { params: Promise<{ lang: string; id: stri
                         ))}
                       </div>
                       <MatchExplain reasons={m.reasons as Reason[]} gaps={m.gaps as StoredGap[]} lang={lang} dict={dict} />
+                      {canInvite && <InviteCandidateForm candidateId={m.candidateId} opps={[{ id, title: opp.data.title }]} dict={dict} />}
                       <FeedbackButtons id={m.id} feedback={m.feedback} dict={dict} />
                     </div>
                   </div>

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { acceptInvite, inviteMember } from "@/app/actions/team";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { LegalLinks } from "./AuthForms";
 import { Alert, Field } from "./form";
 import { btn, inputCls } from "./ui";
 
@@ -52,6 +53,7 @@ export function JoinForm({ token, lang, dict }: { token: string; lang: string; d
         <input type="checkbox" name="consentCrossBorder" required className="mt-1 size-4 accent-brand-600" />
         {dict.auth.consentCrossBorder}
       </label>
+      <LegalLinks lang={lang} dict={dict} />
       {state?.error && <Alert tone="error">{t.joinErrors[state.error]}</Alert>}
       <button disabled={pending} className={`${btn.base} ${btn.primary} ${btn.lg} w-full`}>
         {pending ? dict.common.loading : t.join}

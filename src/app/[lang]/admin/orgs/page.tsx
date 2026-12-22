@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/guards";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { StatusBadge } from "@/components/StatusBadge";
+import { missingOrgDocs } from "@/lib/domain/orgDocs";
+import { OrgDocList } from "@/components/OrgDocList";
 import { ReviewForm } from "@/components/ReviewForm";
 import { Card, Icon } from "@/components/ui";
 
@@ -37,22 +39,28 @@ async function OrgReview({
   await requireAdmin(lang);
   const sp = await searchParams;
   const raw = typeof sp.status === "string" ? sp.status : "PENDING";
-  const status = (STATUSES as readonly string[]).includes(raw) ? (raw as Status) : raw === "ALL" ? null : "PENDING";
+  const status = (STATUSES as readonly string[]).includes(raw) ? (raw as Status) : raw === "ALL" || raw === "DOCS" ? null : "PENDING";
+  // DOCS: 이미 인증된 기관이 새로 올린, 확인을 기다리는 서류
+  const docsTab = raw === "DOCS";
+  const docsWhere = { verifyStatus: "VERIFIED" as const, documents: { some: { status: "PENDING" } } };
+  const active = docsTab ? "DOCS" : (status ?? "ALL");
 
   const orgs = await db.organization.findMany({
-    where: status ? { verifyStatus: status } : undefined,
+    where: docsTab ? docsWhere : status ? { verifyStatus: status } : undefined,
     orderBy: { createdAt: "asc" },
-    include: { members: { where: { role: "OWNER" }, include: { user: { select: { name: true, email: true } } } } },
+    include: { documents: { orderBy: { createdAt: "desc" } }, members: { where: { role: "OWNER" }, include: { user: { select: { name: true, email: true } } } } },
   });
 
   const counts = Object.fromEntries(
     (await db.organization.groupBy({ by: ["verifyStatus"], _count: true })).map((g) => [g.verifyStatus, g._count]),
   ) as Partial<Record<Status, number>>;
+  const docsCount = await db.organization.count({ where: docsWhere });
   const total = Object.values(counts).reduce((a, b) => a + (b ?? 0), 0);
 
   const t = dict.admin;
   const tabs: { key: string; label: string; count: number }[] = [
     ...STATUSES.map((s) => ({ key: s, label: dict.dashboard.status[s], count: counts[s] ?? 0 })),
+    { key: "DOCS", label: dict.orgDocs.adminTab, count: docsCount },
     { key: "ALL", label: t.filterAll, count: total },
   ];
 
@@ -70,12 +78,12 @@ async function OrgReview({
             key={tab.key}
             href={`/${lang}/admin/orgs?status=${tab.key}`}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-medium transition ${
-              (status ?? "ALL") === tab.key ? "bg-slate-900 text-white" : "border bg-white text-slate-600 hover:bg-slate-50"
+              active === tab.key ? "bg-slate-900 text-white" : "border bg-white text-slate-600 hover:bg-slate-50"
             }`}
           >
             {tab.label}
             <span
-              className={`rounded-full px-1.5 text-xs ${(status ?? "ALL") === tab.key ? "bg-white/20" : "bg-slate-100"}`}
+              className={`rounded-full px-1.5 text-xs ${active === tab.key ? "bg-white/20" : "bg-slate-100"}`}
             >
               {tab.count}
             </span>
@@ -105,8 +113,10 @@ async function OrgReview({
             <tbody>
               {orgs.map((org) => {
                 const owner = org.members[0]?.user;
+                const missing = missingOrgDocs(org.type, org.documents);
                 return (
-                  <tr key={org.id} className="border-t align-top transition hover:bg-slate-50/60">
+                  <Fragment key={org.id}>
+                  <tr className="border-t align-top transition hover:bg-slate-50/60">
                     <td className="px-4 py-4">
                       <div className="font-medium">{org.nameKo}</div>
                       <div className="text-xs text-slate-500">{org.nameVi ?? org.nameEn ?? ""}</div>
@@ -137,6 +147,26 @@ async function OrgReview({
                       )}
                     </td>
                   </tr>
+                  {(org.documents.length > 0 || org.verifyStatus === "PENDING") && (
+                    <tr>
+                      <td colSpan={7} className="px-4 pb-5">
+                        <details open={org.documents.some((d) => d.status === "PENDING")}>
+                          <summary className="cursor-pointer text-xs font-medium text-slate-600">
+                            {dict.orgDocs.title} ({org.documents.length})
+                            {missing.length > 0 && (
+                              <span className="ml-2 text-amber-700">
+                                {dict.orgDocs.missing}: {missing.map((k) => dict.orgDocs.kinds[k]).join(", ")}
+                              </span>
+                            )}
+                          </summary>
+                          <div className="mt-2">
+                            <OrgDocList docs={org.documents} dict={dict} lang={lang} mode="ADMIN" />
+                          </div>
+                        </details>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
             </tbody>

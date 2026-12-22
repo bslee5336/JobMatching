@@ -19,6 +19,19 @@ function ErrorBox({ state, t }: { state: AuthState; t: Dictionary["auth"] }) {
   );
 }
 
+export function LegalLinks({ lang, dict }: { lang: string; dict: Dictionary }) {
+  return (
+    <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+      <Link href={`/${lang}/terms`} target="_blank" className="text-brand-700 hover:underline">
+        {dict.account.terms}
+      </Link>
+      <Link href={`/${lang}/privacy`} target="_blank" className="text-brand-700 hover:underline">
+        {dict.account.privacy}
+      </Link>
+    </p>
+  );
+}
+
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-1.5 text-sm">
@@ -40,6 +53,11 @@ export function LoginForm({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <Field label={t.passwordLogin}>
         <input name="password" type="password" required autoComplete="current-password" className={input} />
       </Field>
+      <p className="text-right text-sm">
+        <Link href={`/${lang}/forgot`} className="text-slate-600 hover:text-brand-700 hover:underline">
+          {dict.account.forgotTitle}
+        </Link>
+      </p>
       <ErrorBox state={state} t={t} />
       <button disabled={pending} className={button}>
         {pending ? dict.common.loading : t.loginTitle}
@@ -167,6 +185,7 @@ export function SignupForm({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <input type="checkbox" name="consentCrossBorder" required className="mt-0.5 size-4 accent-brand-600" />
           <span>{t.consentCrossBorder}</span>
         </label>
+        <LegalLinks lang={lang} dict={dict} />
       </div>
 
       <ErrorBox state={state} t={t} />

@@ -37,6 +37,11 @@ deploy/devsrv2/deploy.sh          # HEAD 배포 (다른 커밋·태그: deploy.s
 - 주기 작업: `.env`에 `JOBS_SECRET`(임의 값, `openssl rand -hex 32`)이 있으면 `chaohan-ai.timer`가 10분마다 `POST http://127.0.0.1:3100/api/jobs`를 불러 면접·상담 하루 전 알림과 저장 검색 새 글 알림을 보냅니다. 없으면 이 둘은 꺼져 있습니다
 - 구성원 초대·보호자 동의는 메일(SMTP)이 있어야 링크가 자동으로 갑니다. 메일이 없으면 초대 링크는 기관 대표 화면에 한 번 보이고, 보호자 동의는 `/ko/admin/guardians`에서 운영자가 직접 확인해 처리합니다
 
+### 운영 화면 (Phase 8)
+
+- 비밀번호 재설정 요청: `/ko/admin/accounts`. SMTP를 설정하기 전에는 모든 요청이 여기로 옵니다. 등록된 연락처로 본인을 확인하고 확인 방법을 적은 뒤 링크를 만들어 전달하세요. 운영자 계정은 메일로만 재설정됩니다.
+- 기관 심사: `/ko/admin/orgs`에서 서류를 열어 보고 승인·반려합니다. 이미 인증된 기관이 추가로 올린 서류는 '추가 서류 확인' 탭에 모입니다.
+
 ### 운영 명령
 ```bash
 systemctl --user status chaohan-app chaohan-db

@@ -9,6 +9,15 @@ import { jobWhere, normalizeSearch, programWhere, publishedAfter, searchPath, se
 
 // 주기 작업 (chaohan-ai.timer → POST /api/jobs, 10분마다). 할 일이 없으면 곧바로 끝난다.
 
+/** 보존 기한이 지난 상담 대화(180일)와 끝난 비밀번호 재설정 요청을 지운다 */
+export async function purgeExpired(now = new Date()) {
+  const [chats, resets] = await Promise.all([
+    db.chatConversation.deleteMany({ where: { expiresAt: { lt: now } } }),
+    db.passwordReset.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 7 * 86400_000) } } }),
+  ]);
+  return chats.count + resets.count;
+}
+
 /** 확정 일정 전날 알림 (양쪽 모두) */
 export async function runMeetingReminders(now = new Date()) {
   const due = await db.meeting.findMany({

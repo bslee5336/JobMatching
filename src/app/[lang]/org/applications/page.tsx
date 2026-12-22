@@ -11,7 +11,7 @@ import { evaluate, loadOpportunityMap, needsVisa } from "@/lib/opportunities";
 import { evaluateAgencyService } from "@/lib/domain/eligibility";
 import { oppKindOf } from "@/lib/org-opportunities";
 import { transitionApplication, transitionEngagement } from "@/app/actions/applications";
-import { APPLICATION_PIPELINE, ENGAGEMENT_PIPELINE, OFFERABLE_STAGES, canMessage, nextApplicationStatuses, nextEngagementStatuses, nextOfferStatuses, offerConditionMet } from "@/lib/domain/workflow";
+import { APPLICATION_PIPELINE, APPLICATION_STATUSES, visibleToOrg, ENGAGEMENT_PIPELINE, OFFERABLE_STAGES, canMessage, nextApplicationStatuses, nextEngagementStatuses, nextOfferStatuses, offerConditionMet } from "@/lib/domain/workflow";
 import { settleOffer } from "@/app/actions/linkage";
 import { OfferForm } from "@/components/LinkageForms";
 import { orgName } from "@/lib/opportunities";
@@ -25,6 +25,7 @@ import { Pipeline } from "@/components/Pipeline";
 import { Card, Icon, btn } from "@/components/ui";
 import { DeploymentTracker } from "@/components/DeploymentTracker";
 import { VideoPlayer } from "@/components/VideoPlayer";
+import { InternalPanel } from "@/components/InternalPanel";
 import { DocumentList } from "@/components/DocumentList";
 import { isKrGraduate } from "@/lib/domain/eligibility";
 
@@ -32,6 +33,8 @@ type SP = Record<string, string | string[] | undefined>;
 
 const CONTACT_FROM_APP = ["INTERVIEW", "OFFERED", "ACCEPTED", "VISA_PROCESSING", "COMPLETED"];
 const CONTACT_FROM_ENG = ["ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS", "COMPLETED"];
+
+const noteInclude = { include: { author: { select: { name: true } } }, orderBy: { createdAt: "asc" as const } };
 
 const candidateInclude = {
   user: { select: { name: true, email: true, locale: true } },
@@ -190,7 +193,7 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
       db.agencyEngagement.findMany({
         where: { agencyOrgId: org.id, ...(oppFilter ? { serviceId: oppFilter } : {}), ...(mineOnly ? { counselorId: user.id } : {}) },
         orderBy: { createdAt: "desc" },
-        include: { service: true, candidate: { include: candidateInclude }, counselor: { select: { name: true } } },
+        include: { service: true, candidate: { include: candidateInclude }, counselor: { select: { name: true } }, notes: noteInclude },
       }),
       db.orgMember.findMany({ where: { orgId: org.id }, include: { user: { select: { id: true, name: true } } }, orderBy: { createdAt: "asc" } }),
       orgRole(user.id, org.id),
@@ -254,6 +257,7 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
                   )}
                 </div>
               )}
+              <InternalPanel kind="eng" id={g.id} notes={g.notes} userId={user.id} isOwner={role === "OWNER"} lang={lang} dict={dict} />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <MoveButtons action={transitionEngagement} id={g.id} options={nextEngagementStatuses(g.status, "ORG")} labels={e.engStatus} dangerous="DECLINED" dangerLabel={t.decline} />
                 <div className="flex gap-2">
@@ -268,13 +272,33 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
     );
   }
 
+  // 학생 확인 전 대행 초안(PENDING_STUDENT)은 대학에 보이지 않는다
+  const base = { orgId: org.id, oppType: kind, ...(oppFilter ? { oppId: oppFilter } : {}) };
+  const stage = typeof sp.stage === "string" && visibleToOrg(sp.stage) && (APPLICATION_STATUSES as readonly string[]).includes(sp.stage) ? sp.stage : null;
+  const [counts, role] = await Promise.all([db.application.groupBy({ by: ["status"], where: { ...base, status: { not: "PENDING_STUDENT" } }, _count: true }), orgRole(user.id, org.id)]);
+  const total = counts.reduce((a, c) => a + c._count, 0);
+  const stageHref = (s: string | null) => `/${lang}/org/applications?${new URLSearchParams({ ...(oppFilter ? { opp: oppFilter } : {}), ...(s ? { stage: s } : {}) })}`;
+  const stageBar = total > 0 && (
+    <nav aria-label={dict.hiring.stages} className="flex flex-wrap gap-2 text-sm">
+      {[null, ...APPLICATION_STATUSES.filter((s) => counts.some((c) => c.status === s))].map((s) => (
+        <Link key={s ?? "all"} href={stageHref(s)} aria-current={stage === s ? "true" : undefined} className={`rounded-full px-3 py-1 ${stage === s ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>
+          {s ? e.appStatus[s as keyof typeof e.appStatus] : t.filterAll} {s ? counts.find((c) => c.status === s)?._count : total}
+        </Link>
+      ))}
+    </nav>
+  );
   const apps = await db.application.findMany({
-    // 학생 확인 전 대행 초안(PENDING_STUDENT)은 대학에 보이지 않는다
-    where: { orgId: org.id, oppType: kind, status: { not: "PENDING_STUDENT" }, ...(oppFilter ? { oppId: oppFilter } : {}) },
+    where: { ...base, status: stage ?? { not: "PENDING_STUDENT" } },
     orderBy: { createdAt: "desc" },
-    include: { candidate: { include: candidateInclude }, offer: true, deployment: true, pathway: { select: { title: true } } },
+    include: { candidate: { include: candidateInclude }, offer: true, deployment: true, pathway: { select: { title: true } }, notes: noteInclude, evaluations: { include: { author: { select: { name: true } } }, orderBy: { createdAt: "asc" } } },
   });
-  if (apps.length === 0) return <EmptyState>{t.empty}</EmptyState>;
+  if (apps.length === 0)
+    return (
+      <div className="space-y-4">
+        {stageBar}
+        <EmptyState>{t.empty}</EmptyState>
+      </div>
+    );
   const opps = await loadOpportunityMap(apps);
   const l = dict.linkage;
   const agencyIds = [...new Set(apps.map((a) => a.submittedByAgencyId).filter((x): x is string => !!x))];
@@ -285,6 +309,7 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
   return (
     <div className="space-y-4">
       {oppFilter && <ClearFilter lang={lang} label={t.filterAll} />}
+      {stageBar}
       {apps.map((a) => {
         const opp = opps.get(a.oppId) ?? null;
         const visa = opp ? needsVisa(opp) : kind === "UNIV_PROGRAM";
@@ -343,6 +368,7 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
               </div>
             )}
             {kind === "UNIV_PROGRAM" && OFFERABLE_STAGES.includes(a.status) && (!offer || ["WITHDRAWN", "DECLINED"].includes(offer.status)) && <OfferForm applicationId={a.id} dict={dict} />}
+            <InternalPanel kind="app" id={a.id} notes={a.notes} evaluations={a.evaluations} userId={user.id} isOwner={role === "OWNER"} lang={lang} dict={dict} />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <MoveButtons action={transitionApplication} id={a.id} options={moves} labels={e.appStatus} dangerous="REJECTED" dangerLabel={t.reject} />
               <div className="flex gap-2">

@@ -1,0 +1,100 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { db } from "@/lib/db";
+import { requireUser } from "@/lib/auth/guards";
+import { currentSessionId } from "@/lib/auth/session";
+import { orgLeaveBlock } from "@/lib/account";
+import { endSessions, setSearchable } from "@/app/actions/account";
+import { deviceName } from "@/lib/domain/account";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { date, fill } from "@/lib/format";
+import { DeleteAccountForm, PasswordForm } from "@/components/AccountForms";
+import { Alert, FormSection } from "@/components/form";
+import { PageHeader, PageSkeleton } from "@/components/PageHeader";
+import { Pill } from "@/components/Pill";
+import { btn } from "@/components/ui";
+
+export default async function AccountPage({ params }: PageProps<"/[lang]/account">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const dict = await getDictionary(lang);
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <PageHeader title={dict.account.title} subtitle={dict.account.subtitle} />
+      <Suspense fallback={<PageSkeleton />}>
+        <Account lang={lang} dict={dict} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const user = await requireUser(lang);
+  const t = dict.account;
+  const sid = await currentSessionId();
+  const [sessions, profile, block] = await Promise.all([
+    db.session.findMany({ where: { userId: user.id, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, take: 30 }),
+    user.role === "CANDIDATE" ? db.candidateProfile.findUnique({ where: { userId: user.id }, select: { searchable: true } }) : null,
+    user.role === "ORG_MEMBER" ? orgLeaveBlock(user.id) : null,
+  ]);
+  const others = sessions.filter((s) => s.id !== sid).length;
+  return (
+    <div className="space-y-5">
+      <FormSection title={t.password}>
+        <p className="mb-4 text-sm text-slate-600">{fill(t.signedInAs, { email: user.email })}</p>
+        <PasswordForm dict={dict} />
+      </FormSection>
+
+      <FormSection title={t.devices}>
+        <ul className="divide-y rounded-xl border text-sm">
+          {sessions.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <span>
+                <span className="font-medium">{deviceName(s.userAgent) ?? t.unknownDevice}</span>
+                <span className="ml-2 text-xs text-slate-500">{fill(t.signedInOn, { date: date(s.createdAt, lang) })}</span>
+              </span>
+              {s.id === sid ? (
+                <Pill tone="emerald">{t.thisDevice}</Pill>
+              ) : (
+                <form action={endSessions}>
+                  <input type="hidden" name="id" value={s.id.slice(0, 16)} />
+                  <button className="text-xs font-medium text-red-600 hover:underline">{t.endSession}</button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+        {others > 0 && (
+          <form action={endSessions} className="mt-4">
+            <button className={`${btn.base} ${btn.secondary} ${btn.md}`}>{t.endOthers}</button>
+          </form>
+        )}
+      </FormSection>
+
+      {profile && (
+        <FormSection title={t.visibility} aside={<Pill tone={profile.searchable ? "emerald" : "slate"}>{profile.searchable ? t.on : t.off}</Pill>}>
+          <p className="mb-4 text-sm leading-relaxed text-slate-600">{t.visibilityHelp}</p>
+          <form action={setSearchable}>
+            <input type="hidden" name="on" value={profile.searchable ? "0" : "1"} />
+            <button className={`${btn.base} ${btn.secondary} ${btn.md}`}>{profile.searchable ? t.turnOff : t.turnOn}</button>
+          </form>
+        </FormSection>
+      )}
+
+      <FormSection title={t.export}>
+        <p className="mb-4 text-sm leading-relaxed text-slate-600">{t.exportHelp}</p>
+        <a href="/api/account/export" download className={`${btn.base} ${btn.secondary} ${btn.md}`}>
+          {t.exportButton}
+        </a>
+      </FormSection>
+
+      {user.role !== "ADMIN" && (
+        <FormSection title={t.delete}>
+          <p className="mb-4 text-sm leading-relaxed text-slate-600">{user.role === "CANDIDATE" ? t.deleteHelpCandidate : t.deleteHelpOrg}</p>
+          {block ? <Alert tone="info">{t.errors[block]}</Alert> : <DeleteAccountForm lang={lang} dict={dict} />}
+        </FormSection>
+      )}
+    </div>
+  );
+}

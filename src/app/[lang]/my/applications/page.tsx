@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { declineInvitation } from "@/app/actions/hiring";
 import { saveReview } from "@/app/actions/reviews";
 import { canReview } from "@/lib/domain/trust";
 import { Stars } from "@/components/AgencyTrust";
@@ -63,7 +64,8 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
   const t = dict.myApps;
   const e = dict.enums;
 
-  const [apps, engagements] = await Promise.all([
+  const [allInvites, apps, engagements] = await Promise.all([
+    db.invitation.findMany({ where: { candidateId: profile.id, status: "PENDING", expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, include: { org: { select: { nameKo: true, nameVi: true, nameEn: true } } } }),
     db.application.findMany({ where: { candidateId: profile.id }, orderBy: { updatedAt: "desc" }, include: { offer: true, pathway: true, deployment: true } }),
     db.agencyEngagement.findMany({
       where: { candidateId: profile.id },
@@ -71,7 +73,9 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
       include: { service: { select: { id: true, title: true } }, agency: { select: { nameKo: true, nameVi: true, nameEn: true } }, review: true },
     }),
   ]);
-  const opps = await loadOpportunityMap(apps);
+  // 유학원 대행 등 다른 길로 이미 지원한 항목은 제안에서 뺀다
+  const invites = allInvites.filter((i) => !apps.some((a) => a.oppId === i.oppId));
+  const [opps, inviteOpps] = await Promise.all([loadOpportunityMap(apps), loadOpportunityMap(invites)]);
   const delegations = new Set(
     (await db.consent.findMany({ where: { userId: user.id, kind: { startsWith: "AGENCY_DELEGATION:" }, revokedAt: null }, select: { kind: true } })).map((c) => c.kind),
   );
@@ -86,7 +90,7 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
   const topik = full ? toCandidateFacts(full, user.locale).topikLevel : null;
   const appByOpp = new Map(apps.map((a) => [a.oppId, a]));
 
-  if (apps.length === 0 && engagements.length === 0) {
+  if (apps.length === 0 && engagements.length === 0 && invites.length === 0) {
     return (
       <EmptyState
         action={
@@ -102,6 +106,32 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
 
   return (
     <div className="space-y-8">
+      {invites.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">{dict.hiring.received}</h2>
+          {invites.map((i) => (
+            <Card key={i.id} className="space-y-3 border-brand-100 p-5">
+              <div>
+                <p className="text-xs text-slate-500">
+                  {orgName(i.org, lang)} · {fill(dict.hiring.until, { date: date(i.expiresAt, lang) })}
+                </p>
+                <p className="mt-1 font-semibold">{inviteOpps.get(i.oppId)?.data.title ?? "—"}</p>
+              </div>
+              {i.message && <p className="rounded-xl bg-slate-50 p-3 text-sm whitespace-pre-line text-slate-700">{i.message}</p>}
+              <p className="text-xs text-slate-500">{dict.hiring.receivedHelp}</p>
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/${lang}/opportunities/${OPP_SLUG[i.oppType]}/${i.oppId}`} className={`${btn.base} ${btn.primary} h-9 px-3 text-xs`}>
+                  {dict.hiring.reviewApply}
+                </Link>
+                <form action={declineInvitation}>
+                  <input type="hidden" name="id" value={i.id} />
+                  <button className={`${btn.base} ${btn.secondary} h-9 px-3 text-xs`}>{dict.hiring.decline}</button>
+                </form>
+              </div>
+            </Card>
+          ))}
+        </section>
+      )}
       {laborIds.length > 0 && (
         <Card className="space-y-2 p-5 text-sm">
           <p className="font-semibold">{dict.labor.myAgents}</p>

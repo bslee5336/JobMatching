@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { db } from "@/lib/db";
 
 const COOKIE_NAME = "kb_session";
@@ -13,7 +13,8 @@ function hashToken(token: string) {
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-  await db.session.create({ data: { id: hashToken(token), userId, expiresAt } });
+  const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
+  await db.session.create({ data: { id: hashToken(token), userId, expiresAt, userAgent } });
   (await cookies()).set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -21,6 +22,12 @@ export async function createSession(userId: string) {
     path: "/",
     expires: expiresAt,
   });
+}
+
+/** 지금 요청의 세션 id (기기 목록에서 "이 기기" 표시, 다른 기기만 로그아웃할 때) */
+export async function currentSessionId() {
+  const token = (await cookies()).get(COOKIE_NAME)?.value;
+  return token ? hashToken(token) : null;
 }
 
 export async function deleteSession() {

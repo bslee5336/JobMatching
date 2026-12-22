@@ -60,6 +60,15 @@ export const NOTIFY_KINDS = [
   "GUARDIAN_APPROVED",
   "GUARDIAN_DECLINED",
   "GUARDIAN_QUEUE",
+  "PASSWORD_CHANGED",
+  "RESET_ISSUED",
+  "RESET_QUEUE",
+  "CANDIDATE_LEFT",
+  "ORG_DOC_NEW",
+  "ORG_DOC_REJECTED",
+  "ORG_RESUBMITTED",
+  "INVITE_NEW",
+  "INVITE_DECLINED",
 ] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 

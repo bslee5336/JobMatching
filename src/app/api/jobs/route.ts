@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { runMeetingReminders, runSavedSearchAlerts } from "@/lib/jobs";
+import { purgeExpired, runMeetingReminders, runSavedSearchAlerts } from "@/lib/jobs";
 
 // 주기 작업 실행 (서버 안에서만): deploy/devsrv2/ai-jobs.sh가 10분마다 127.0.0.1로 부른다.
 // JOBS_SECRET이 없으면 꺼져 있다. nginx는 Host를 공개 도메인으로 넘기므로, Host가 루프백이 아닌 요청은 받지 않는다.
@@ -17,5 +17,6 @@ export async function POST(req: Request) {
   const now = new Date();
   const reminders = await runMeetingReminders(now);
   const alerts = await runSavedSearchAlerts(now);
-  return Response.json({ reminders, alerts });
+  const purged = await purgeExpired(now);
+  return Response.json({ reminders, alerts, purged });
 }

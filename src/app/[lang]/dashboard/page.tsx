@@ -61,6 +61,9 @@ async function Dashboard({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             <span className="text-xs font-semibold uppercase tracking-wider text-brand-200">{x.roleLabel[user.role]}</span>
             <h1 className="text-2xl font-bold">{t.welcome.replace("{name}", user.name)}</h1>
           </div>
+          <Link href={`/${lang}/account`} className={`${btn.base} ml-auto h-9 bg-white/15 px-3 text-sm text-white hover:bg-white/25`}>
+            {dict.account.title}
+          </Link>
         </div>
       </div>
 
@@ -207,6 +210,11 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
               {org.verifyStatus === "VERIFIED" && t.verifiedNote}
               {rejected && `${t.rejectedNote}: ${org.reviewNote ?? "-"}`}
             </p>
+            {(org.verifyStatus === "PENDING" || rejected) && (
+              <Link href={`/${lang}/org/verify`} className={`${btn.base} ${btn.primary} ${btn.md} mt-3`}>
+                {dict.orgDocs.cta}
+              </Link>
+            )}
             <OrgQuickLinks orgId={org.id} orgType={org.type} lang={lang} dict={dict} />
             <div className="mt-4">
               <UpcomingMeetings where={{ orgId: org.id }} lang={lang} dict={dict} />
@@ -220,7 +228,7 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
 }
 
 async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians] = await Promise.all([
+  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians, resets, orgDocs] = await Promise.all([
     db.organization.count({ where: { verifyStatus: "PENDING" } }),
     db.candidateDocument.count({ where: { status: "PENDING" } }),
     recentErrorCount(),
@@ -229,6 +237,8 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     db.chatConversation.count({ where: { escalated: true, reviewedAt: null } }),
     db.rulePolicy.findFirst({ where: { active: true }, select: { version: true } }),
     db.guardianConsent.count({ where: { status: "PENDING" } }),
+    db.passwordReset.count({ where: { via: "ADMIN", usedAt: null, tokenHash: null, expiresAt: { gt: new Date() } } }),
+    db.orgDocument.count({ where: { status: "PENDING", org: { verifyStatus: "VERIFIED" } } }),
   ]);
   return (
     <div className="space-y-4">
@@ -254,6 +264,8 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <QuickLink href={`/${lang}/admin/moderation`} label={dict.nav.moderation} stat={dict.moderation.queue} value={modOpen} icon="clipboard" />
       <QuickLink href={`/${lang}/admin/ai`} label={dict.nav.aiAdmin} stat={dict.aiAdmin.escalated} value={escalated} icon="sparkles" />
       <QuickLink href={`/${lang}/admin/guardians`} label={dict.nav.guardians} stat={dict.guardian.adminPending} value={guardians} icon="users" />
+      <QuickLink href={`/${lang}/admin/accounts`} label={dict.nav.accounts} stat={dict.account.waiting} value={resets} icon="user" />
+      <QuickLink href={`/${lang}/admin/orgs?status=DOCS`} label={dict.orgDocs.adminTab} stat={dict.docsAdmin.pending} value={orgDocs} icon="building" />
       <QuickLink href={`/${lang}/admin/rules`} label={dict.nav.rules} stat={dict.rulesAdmin.current} value={`v${policyV?.version ?? 0}`} icon="check" />
     </Card>
     </div>
@@ -281,14 +293,18 @@ function QuickLink({ href, label, stat, value, icon }: { href: string; label: st
 async function OrgExtraLinks({ org, lang, dict }: { org: { id: string; type: string; plan: string; planUntil: Date | null }; lang: Locale; dict: Dictionary }) {
   const d = dict.dash;
   const plan = effectivePlan(org);
-  const [workers, pathways] = await Promise.all([
+  const [workers, pathways, docs, invites] = await Promise.all([
     org.type === "LABOR_AGENT" ? db.consent.count({ where: { kind: `LABOR_DELEGATION:${org.id}`, revokedAt: null } }) : 0,
     org.type === "UNIVERSITY" ? db.pathway.count({ where: { orgId: org.id, status: "OPEN" } }) : 0,
+    db.orgDocument.count({ where: { orgId: org.id, status: { not: "REJECTED" } } }),
+    db.invitation.count({ where: { orgId: org.id, status: "PENDING", expiresAt: { gt: new Date() } } }),
   ]);
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {org.type === "LABOR_AGENT" && <QuickLink href={`/${lang}/org/workers`} label={d.goWorkers} stat={d.workerCount} value={workers} icon="plane" />}
       {org.type === "UNIVERSITY" && <QuickLink href={`/${lang}/org/pathways`} label={d.goPathways} stat={d.orgOpenCount} value={pathways} icon="graduation" />}
+      <QuickLink href={`/${lang}/org/verify`} label={dict.orgDocs.title} stat={dict.orgDocs.uploadedCount} value={docs} icon="shield" />
+      {(org.type === "COMPANY" || org.type === "UNIVERSITY") && <QuickLink href={`/${lang}/org/candidates`} label={dict.nav.candidates} stat={dict.hiring.pendingInvites} value={invites} icon="users" />}
       <QuickLink href={`/${lang}/org/billing`} label={d.goBilling} stat={d.currentPlan} value={dict.billing.plans[plan].name} icon="chart" />
     </div>
   );

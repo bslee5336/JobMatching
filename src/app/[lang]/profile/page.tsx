@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { INTERNAL_TEST } from "@/lib/domain/levelTest";
 import { Suspense } from "react";
 import { requireCandidate } from "@/lib/auth/org";
 import { completenessOf, getCandidateProfile } from "@/lib/candidate";
@@ -114,7 +116,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             </div>
             <DocumentUpload
               dict={dict}
-              scores={p.languageScores.map((s) => ({ id: s.id, label: `${dict.enums.langTest[s.test as keyof typeof dict.enums.langTest] ?? s.test} ${s.level ?? s.score} · ${date(s.takenAt, lang)}` }))}
+              scores={p.languageScores.filter((s) => s.test !== INTERNAL_TEST).map((s) => ({ id: s.id, label: `${dict.enums.langTest[s.test as keyof typeof dict.enums.langTest] ?? s.test} ${s.level ?? s.score} · ${date(s.takenAt, lang)}` }))}
             />
           </FormSection>
         </div>
@@ -130,7 +132,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                     <span className="font-semibold">{dict.enums.langTest[s.test as keyof typeof dict.enums.langTest] ?? s.test}</span>
                     <span className="text-slate-700">{s.level ?? s.score}</span>
                     <span className="text-slate-400">· {date(s.takenAt, lang)}</span>
-                    {s.verified === "VERIFIED" ? <Pill tone="emerald">{dict.docs.verifiedBadge}</Pill> : s.verified === "REJECTED" ? <Pill tone="red">{dict.docs.status.REJECTED}</Pill> : <Pill>{t.unverified}</Pill>}
+                    {s.verified === "VERIFIED" ? <Pill tone="emerald">{dict.docs.verifiedBadge}</Pill> : s.verified === "REJECTED" ? <Pill tone="red">{dict.docs.status.REJECTED}</Pill> : <Pill>{s.test === INTERNAL_TEST ? dict.levelTest.reference : t.unverified}</Pill>}
                   </span>
                   <form action={removeLanguageScore}>
                     <input type="hidden" name="id" value={s.id} />
@@ -141,6 +143,12 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             </ul>
           )}
           <LanguageScoreForm dict={dict} />
+          <p className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            {dict.levelTest.profileHint}{" "}
+            <Link href={`/${lang}/level-test`} className="font-semibold text-brand-700 hover:underline">
+              {dict.levelTest.title}
+            </Link>
+          </p>
         </FormSection>
       </div>
 

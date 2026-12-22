@@ -215,7 +215,8 @@ export async function runOrgMatching(opp: AnyOpportunity, reranker: Reranker = c
   const oppInput = toOppInput(opp);
   const profiles = await db.candidateProfile.findMany({
     // 대리 등록 후 본인 확인 전 계정은 추천하지 않는다
-    where: { user: { status: "ACTIVE" } },
+    // 본인이 기관 노출을 끈 후보자도 뺀다
+    where: { user: { status: "ACTIVE" }, searchable: true },
     take: 1000,
     include: {
       jobPreference: true,
