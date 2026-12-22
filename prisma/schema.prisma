@@ -83,6 +83,15 @@ model User {
   counseling    AgencyEngagement[]    @relation("Counselor")
   /// 탈퇴 시각 (status = DELETED). 개인정보는 지우고 감사 기록 연결용 행만 남긴다
   deletedAt     DateTime?
+  /// 2단계 로그인 (TOTP). 비밀값은 SESSION_SECRET에서 만든 키로 암호화해 둔다. totpEnabledAt이 없으면 설정 중
+  totpSecret    String?
+  totpEnabledAt DateTime?
+  /// 마지막으로 쓴 코드의 시간 칸 (같은 코드를 두 번 쓰지 못하게)
+  totpLastStep  Int?
+  recoveryCodes RecoveryCode[]
+  challenges    LoginChallenge[]
+  /// 첫 이용 안내를 닫은 시각
+  guideHiddenAt DateTime?
   resets        PasswordReset[]
   emailChanges  EmailChange[]
   notes         ApplicantNote[]
@@ -612,16 +621,17 @@ model Notification {
 
 /// 1:1 메시지 (C-06). 지원 또는 유학원 상담 건에 붙는다. 원문은 그대로 두고 번역은 translations에 캐시한다.
 model Message {
-  id            String            @id @default(cuid())
+  id            String             @id @default(cuid())
   applicationId String?
   engagementId  String?
   senderId      String
   body          String
-  translations  Json              @default("{}")
-  createdAt     DateTime          @default(now())
-  sender        User              @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  application   Application?      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  engagement    AgencyEngagement? @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  translations  Json               @default("{}")
+  createdAt     DateTime           @default(now())
+  attachment    MessageAttachment?
+  sender        User               @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  application   Application?       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  engagement    AgencyEngagement?  @relation(fields: [engagementId], references: [id], onDelete: Cascade)
 
   @@index([applicationId, createdAt])
   @@index([engagementId, createdAt])
@@ -1258,4 +1268,39 @@ model MatchQueue {
 
   @@unique([oppType, oppId])
   @@index([createdAt])
+}
+
+// ───────────── Phase 12: 2단계 로그인·메시지 첨부 ─────────────
+
+/// 휴대폰을 잃어버렸을 때 쓰는 일회용 복구 코드 (해시만 저장)
+model RecoveryCode {
+  id       String    @id @default(cuid())
+  userId   String
+  codeHash String
+  usedAt   DateTime?
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, codeHash])
+}
+
+/// 비밀번호까지 맞고 2단계 코드를 기다리는 로그인. id는 쿠키 토큰의 SHA-256
+model LoginChallenge {
+  id        String   @id
+  userId    String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+/// 메시지에 붙인 파일 (DATA_DIR/documents). 보낸 사람이 지우면 file이 비고 이름만 남는다
+model MessageAttachment {
+  id        String  @id @default(cuid())
+  messageId String  @unique
+  file      String?
+  title     String
+  mime      String
+  size      Int
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
 }

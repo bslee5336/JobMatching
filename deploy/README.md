@@ -45,8 +45,14 @@ deploy/devsrv2/deploy.sh          # HEAD 배포 (다른 커밋·태그: deploy.s
 ### 운영 화면 (Phase 11)
 
 - 회원 관리 `/ko/admin/users`, 처리 기록 `/ko/admin/audit`.
-- 이력서를 읽으려면 서버에 `pdftotext`(poppler-utils)와 `unzip`이 있어야 합니다. devsrv-2에는 이미 있습니다. 새 서버는 `sudo apt install -y poppler-utils unzip`.
+- 이력서를 읽으려면 서버에 poppler-utils, unzip, tesseract-ocr가 있어야 합니다. devsrv-2에는 이미 있습니다. 새 서버는 `sudo apt install -y poppler-utils unzip tesseract-ocr tesseract-ocr-kor tesseract-ocr-vie`.
 - 마감 처리, 마감 임박 알림, 남은 매칭은 10분 작업(`/api/jobs`)이 합니다.
+
+### 2단계 로그인 (Phase 12)
+
+- 운영자는 처음 운영 화면에 들어갈 때 계정 설정으로 이동해 인증 앱을 등록합니다. **복구 코드를 꼭 따로 보관하세요.**
+- 휴대폰과 복구 코드를 모두 잃었을 때: `cd ~/apps/chaohan/current && set -a && . ~/apps/chaohan/.env && set +a && npx tsx scripts/reset-2fa.ts 이메일`
+- `.env`의 `SESSION_SECRET`을 바꾸면 등록된 인증 앱이 모두 무효가 됩니다. 백업을 다른 서버로 옮길 때도 이 값을 함께 옮기세요.
 
 ### 운영 명령
 ```bash

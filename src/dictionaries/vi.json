@@ -856,7 +856,10 @@
       "MATCH_NEW": "Có cơ hội mới phù hợp với bạn: {title}",
       "MATCH_ORG_NEW": "Đã tìm thấy {n} ứng viên mới phù hợp với '{title}'",
       "OPP_CLOSED": "'{title}' đã tự động đóng vì hết hạn",
-      "BOOKMARK_CLOSING": "'{title}' bạn đã lưu còn {n} ngày là hết hạn"
+      "BOOKMARK_CLOSING": "'{title}' bạn đã lưu còn {n} ngày là hết hạn",
+      "TWO_FACTOR_ON": "Bạn đã bật đăng nhập 2 bước",
+      "TWO_FACTOR_OFF": "Đăng nhập 2 bước đã tắt. Nếu không phải bạn, hãy liên hệ ngay",
+      "RECOVERY_USED": "Có đăng nhập bằng mã khôi phục. Nếu không phải bạn, hãy đổi mật khẩu ngay"
     }
   },
   "messages": {
@@ -2314,7 +2317,7 @@
     "body": "Tải CV lên, chúng tôi sẽ điền các mục còn trống trong hồ sơ và tìm ngay việc làm, chương trình học phù hợp với bạn. Nội dung bạn đã nhập không bị thay đổi.",
     "privacyAi": "Chỉ gửi cho AI phần nội dung đã tự động xóa họ tên, liên hệ, ngày sinh và địa chỉ.",
     "privacyRules": "Tệp chỉ được đọc trên máy chủ của chúng tôi. Nếu bạn đồng ý xử lý bằng AI, phân tích sẽ chi tiết hơn.",
-    "formats": "PDF, DOCX, tối đa 8MB.",
+    "formats": "PDF, DOCX, JPG, PNG, tối đa 8MB. CV quét hoặc chụp ảnh có thể mất tối đa 1 phút để đọc.",
     "current": "CV đã tải lên: {title} ({date})",
     "upload": "Tải CV lên",
     "replace": "Tải CV mới",
@@ -2331,11 +2334,12 @@
     "profileSaved": "Đã lưu. Đang tính lại gợi ý cho bạn.",
     "errors": {
       "tooLarge": "Tệp quá lớn (tối đa 8MB).",
-      "format": "Chỉ đọc được CV dạng PDF hoặc DOCX.",
-      "noText": "Không tìm thấy chữ trong tệp. Hãy tải bản PDF hoặc DOCX gốc, không phải ảnh quét.",
+      "format": "Chỉ đọc được CV dạng PDF, DOCX, JPG hoặc PNG.",
+      "noText": "Không tìm thấy chữ trong tệp. Hãy tải ảnh chụp rõ nét, đủ sáng hoặc tệp gốc.",
       "rate": "Hãy thử lại sau ít phút.",
       "forbidden": "Hãy đăng nhập bằng tài khoản người tìm việc hoặc du học sinh.",
-      "failed": "Không xử lý được. Hãy thử lại."
+      "failed": "Không xử lý được. Hãy thử lại.",
+      "busy": "Hệ thống đang đọc CV khác. Hãy thử lại sau ít phút."
     }
   },
   "deadline": {
@@ -2402,5 +2406,99 @@
     "empty": "Chưa có tin nào.",
     "latest": "Cơ hội mới",
     "more": "Xem tất cả"
+  },
+  "twoFactor": {
+    "title": "Đăng nhập 2 bước",
+    "help": "Sau khi nhập mật khẩu, bạn nhập thêm mã từ ứng dụng xác thực trên điện thoại (Google Authenticator, Microsoft Authenticator…). Tài khoản vẫn an toàn dù mật khẩu bị lộ.",
+    "adminMust": "Hãy bật đăng nhập 2 bước trước khi dùng trang quản trị.",
+    "turnOn": "Bắt đầu cài đặt",
+    "turnOff": "Tắt",
+    "renew": "Lấy mã khôi phục mới",
+    "scan": "Quét mã QR bằng ứng dụng xác thực rồi nhập mã 6 số hiện trong ứng dụng.",
+    "qrAlt": "Mã QR để đăng ký ứng dụng xác thực",
+    "manual": "Nếu không quét được, hãy nhập khóa này.",
+    "confirm": "Xác nhận mã và bật",
+    "cancel": "Hủy cài đặt",
+    "code": "Mã xác thực",
+    "codeHint": "Mã 6 số hoặc mã khôi phục",
+    "left": "Mã khôi phục còn lại: {n}",
+    "codesTitle": "Hãy lưu mã khôi phục ngay",
+    "codesHelp": "Khi mất điện thoại, mỗi mã giúp bạn đăng nhập một lần. Bạn không thể xem lại sau khi rời trang này.",
+    "verifyTitle": "Xác minh bước 2",
+    "verifyHelp": "Nhập mã 6 số trong ứng dụng xác thực. Nếu không có điện thoại, hãy nhập mã khôi phục.",
+    "adminReset": "Tắt đăng nhập 2 bước",
+    "errors": {
+      "forbidden": "Hiện không thể thực hiện. Hãy tải lại trang.",
+      "password": "Mật khẩu hiện tại không đúng.",
+      "code": "Mã không đúng hoặc đã được dùng. Hãy nhập mã mới trong ứng dụng.",
+      "rate": "Bạn đã thử quá nhiều lần. Hãy thử lại sau.",
+      "expired": "Đã hết thời gian. Hãy đăng nhập hoặc cài đặt lại từ đầu.",
+      "unavailable": "Máy chủ chưa được cấu hình cho tính năng này."
+    }
+  },
+  "attach": {
+    "button": "Gửi tệp",
+    "hint": "PDF, JPG, PNG, tối đa 8MB. Tệp được gửi ngay khi chọn và chỉ người trong cuộc trò chuyện này xem được.",
+    "deleted": "người gửi đã xóa",
+    "errors": {
+      "tooLarge": "Tệp quá lớn (tối đa 8MB).",
+      "format": "Chỉ gửi được tệp PDF, JPG hoặc PNG.",
+      "closed": "Cuộc trò chuyện đã đóng.",
+      "rate": "Hãy thử lại sau ít phút.",
+      "forbidden": "Bạn không có quyền gửi trong cuộc trò chuyện này.",
+      "failed": "Không gửi được. Hãy thử lại."
+    }
+  },
+  "guide": {
+    "title": "Bắt đầu như thế nào",
+    "progress": "Đã xong {n}/{total} bước",
+    "hide": "Đóng hướng dẫn",
+    "go": "Thực hiện",
+    "steps": {
+      "cv": {
+        "title": "Tải CV và hoàn thiện hồ sơ",
+        "body": "Tải CV lên để tự động điền các mục còn trống, hoặc tự nhập."
+      },
+      "score": {
+        "title": "Thêm điểm tiếng Hàn",
+        "body": "Nhập điểm TOPIK, hoặc làm bài kiểm tra trình độ nếu chưa có."
+      },
+      "consent": {
+        "title": "Bật gợi ý bằng AI",
+        "body": "Khi đồng ý xử lý bằng AI, bạn sẽ thấy lý do gợi ý chi tiết. Bạn có thể bỏ qua nếu không muốn."
+      },
+      "matches": {
+        "title": "Xem cơ hội phù hợp",
+        "body": "Xem việc làm và chương trình học phù hợp với bạn."
+      },
+      "apply": {
+        "title": "Ứng tuyển lần đầu",
+        "body": "Ứng tuyển tin bạn thích hoặc đăng ký tư vấn du học. Hoàn toàn miễn phí."
+      },
+      "docs": {
+        "title": "Tải giấy tờ xác minh",
+        "body": "Tải giấy đăng ký kinh doanh và giấy tờ bắt buộc để được xét duyệt nhanh hơn."
+      },
+      "verified": {
+        "title": "Được xác minh",
+        "body": "Quản trị viên đang kiểm tra giấy tờ. Chúng tôi sẽ thông báo kết quả."
+      },
+      "profile": {
+        "title": "Viết hồ sơ công khai",
+        "body": "Thêm phần giới thiệu và logo mà ứng viên sẽ thấy đầu tiên."
+      },
+      "posting": {
+        "title": "Soạn tin đầu tiên",
+        "body": "Soạn tin tuyển dụng hoặc chương trình. Bạn có thể lưu nháp và đăng sau."
+      },
+      "publish": {
+        "title": "Đăng tin",
+        "body": "Ngay khi đăng, chúng tôi sẽ tìm ứng viên phù hợp cho bạn."
+      },
+      "team": {
+        "title": "Mời thành viên",
+        "body": "Mời đồng nghiệp cùng quản lý ứng viên. Nếu dùng một mình, bạn có thể đóng hướng dẫn."
+      }
+    }
   }
 }

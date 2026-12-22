@@ -11,7 +11,7 @@ import { hasAiConsent } from "@/lib/matching/engine";
 import { extractProfile, type Extraction } from "@/lib/matching/extract";
 import { allow } from "@/lib/ratelimit";
 
-const MIME = { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } as const;
+const MIME = { png: "image/png", jpg: "image/jpeg", pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } as const;
 
 /**
  * 이력서 올리기 (후보자 본인): 글 뽑기 → 개인정보 지우기 → 구조화(AI 또는 규칙) → 프로필 빈 칸 채우기.
@@ -31,8 +31,9 @@ export async function POST(req: Request) {
   if (body.length > CV_MAX_BYTES) return Response.json({ error: "tooLarge" }, { status: 413 });
   const kind = sniffCv(body.subarray(0, 8));
   const raw = kind ? await cvToText(kind, body) : null;
+  if (raw === "busy") return Response.json({ error: "busy" }, { status: 503 });
   if (!kind || raw === null) return Response.json({ error: "format" }, { status: 415 });
-  const text = scrubCv(raw, user.name);
+  const text = scrubCv(raw.text, user.name, raw.ocr);
   if (text.replace(/\s/g, "").length < CV_TEXT_MIN) return Response.json({ error: "noText" }, { status: 422 });
 
   // AI에는 동의한 사람의, 개인정보를 지운 글만 보낸다. 쓸 수 없으면 낱말 규칙으로 찾는다
@@ -94,6 +95,6 @@ export async function POST(req: Request) {
   });
   for (const d of p.documents) await removeDocumentFile(d.file);
   await refreshCompleteness(p.id);
-  await db.auditLog.create({ data: { actorId: user.id, action: "CV_UPLOADED", target: `CandidateProfile:${p.id}`, meta: { source, filled, conflicts } } });
+  await db.auditLog.create({ data: { actorId: user.id, action: "CV_UPLOADED", target: `CandidateProfile:${p.id}`, meta: { source, ocr: raw.ocr, filled, conflicts } } });
   return Response.json({ source, filled, conflicts, extractionId, extraction });
 }

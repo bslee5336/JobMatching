@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { startChallenge } from "@/lib/auth/twoFactor";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n/config";
 import { leadByToken, orgTypeOfLead } from "@/lib/leads/public";
@@ -141,6 +142,11 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   // 비밀번호가 맞을 때만 정지 사실을 알린다 (계정 상태를 남에게 흘리지 않게)
   if (user.status === "SUSPENDED") return { error: "suspended" };
   if (user.status !== "ACTIVE") return { error: "credentials" };
+  // 2단계 로그인을 켠 계정은 코드까지 맞아야 세션을 만든다
+  if (user.totpEnabledAt) {
+    await startChallenge(user.id);
+    redirect(`/${lang}/login/verify`);
+  }
 
   await createSession(user.id);
   redirect(`/${lang}/dashboard`);

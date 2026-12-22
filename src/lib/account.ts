@@ -53,7 +53,7 @@ export async function exportUserData(userId: string) {
       id: true, email: true, name: true, role: true, locale: true, createdAt: true, emailNotify: true,
       consents: { select: { kind: true, version: true, grantedAt: true, revokedAt: true } },
       memberships: { select: { role: true, createdAt: true, org: { select: { nameKo: true, nameVi: true, nameEn: true, type: true } } } },
-      messages: { select: { body: true, createdAt: true, applicationId: true, engagementId: true }, orderBy: { createdAt: "asc" } },
+      messages: { select: { attachment: { select: { title: true, mime: true, size: true } }, body: true, createdAt: true, applicationId: true, engagementId: true }, orderBy: { createdAt: "asc" } },
       notifications: { select: { kind: true, params: true, createdAt: true, readAt: true }, orderBy: { createdAt: "asc" } },
       chats: { select: { title: true, createdAt: true, rating: true, messages: { select: { role: true, text: true, createdAt: true }, orderBy: { seq: "asc" } } } },
       savedSearches: { select: { tab: true, label: true, params: true, alert: true, createdAt: true } },
@@ -122,6 +122,9 @@ export async function eraseAccount(user: CurrentUser) {
   if (profile) {
     files.push(...profile.documents.map((d) => d.file));
     video = profile.videoFile;
+    // 지원·상담 메시지가 함께 지워지므로 거기 붙은 파일도 지운다 (양쪽이 보낸 것 모두)
+    const sent = await db.messageAttachment.findMany({ where: { file: { not: null }, message: { OR: [{ application: { candidateId: profile.id } }, { engagement: { candidateId: profile.id } }] } }, select: { file: true } });
+    files.push(...sent.map((a) => a.file!));
     for (const a of profile.applications) {
       inform.push({ orgId: a.orgId, link: "/org/applications" });
       if (a.submittedByAgencyId) inform.push({ orgId: a.submittedByAgencyId, link: "/org/students" });
@@ -163,12 +166,14 @@ export async function eraseAccount(user: CurrentUser) {
     await tx.savedSearch.deleteMany(mine);
     await tx.bookmark.deleteMany(mine);
     await tx.passwordReset.deleteMany(mine);
+    await tx.recoveryCode.deleteMany(mine);
+    await tx.loginChallenge.deleteMany(mine);
     await tx.emailChange.deleteMany(mine);
     await tx.proxyRegistration.deleteMany(mine);
     await tx.orgInvite.deleteMany({ where: { email: user.email } });
     await tx.rateLimit.deleteMany({ where: { key: `login:u:${user.email}` } });
     await tx.consent.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: now } });
-    await tx.user.update({ where: { id: user.id }, data: { email: deletedEmail(user.id), name: "—", passwordHash: "", status: "DELETED", deletedAt: now, emailNotify: false } });
+    await tx.user.update({ where: { id: user.id }, data: { email: deletedEmail(user.id), name: "—", passwordHash: "", totpSecret: null, totpEnabledAt: null, totpLastStep: null, status: "DELETED", deletedAt: now, emailNotify: false } });
     await tx.auditLog.create({ data: { actorId: user.id, action: "ACCOUNT_DELETED", target: `User:${user.id}`, meta: org && closesOrg ? { closedOrg: org.id } : undefined } });
   });
 

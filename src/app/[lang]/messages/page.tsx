@@ -36,7 +36,8 @@ async function Threads({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const profile = user.role === "CANDIDATE" ? await db.candidateProfile.findUnique({ where: { userId: user.id }, select: { id: true } }) : null;
   if (!org && !profile) return <EmptyState>{dict.messages.empty}</EmptyState>;
 
-  const lastMsg = { orderBy: { createdAt: "desc" as const }, take: 1, select: { body: true, createdAt: true } };
+  const lastMsg = { orderBy: { createdAt: "desc" as const }, take: 1, select: { body: true, createdAt: true, attachment: { select: { title: true, file: true } } } };
+  const preview = (m: { body: string; attachment: { title: string } | null }) => (m.attachment ? `📎 ${m.attachment.title}` : m.body);
   const [apps, engs] = await Promise.all([
     db.application.findMany({
       where: profile ? { candidateId: profile.id } : { orgId: org!.id, status: { not: "PENDING_STUDENT" } },
@@ -61,7 +62,7 @@ async function Threads({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         counterpart: profile ? orgName(a.org, lang) : a.candidate.user.name,
         status: a.status,
         statusLabel: e.appStatus[a.status as keyof typeof e.appStatus] ?? a.status,
-        last: a.messages[0] && { body: a.messages[0].body, at: a.messages[0].createdAt },
+        last: a.messages[0] && { body: preview(a.messages[0]), at: a.messages[0].createdAt },
       })),
     ...engs
       .filter((g) => canMessage("eng", g.status))
@@ -71,7 +72,7 @@ async function Threads({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         counterpart: profile ? orgName(g.agency, lang) : g.candidate.user.name,
         status: g.status,
         statusLabel: e.engStatus[g.status as keyof typeof e.engStatus] ?? g.status,
-        last: g.messages[0] && { body: g.messages[0].body, at: g.messages[0].createdAt },
+        last: g.messages[0] && { body: preview(g.messages[0]), at: g.messages[0].createdAt },
       })),
   ].sort((a, b) => (b.last?.at.getTime() ?? 0) - (a.last?.at.getTime() ?? 0));
 

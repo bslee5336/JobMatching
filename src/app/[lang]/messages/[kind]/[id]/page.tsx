@@ -8,7 +8,8 @@ import { hasAiConsent } from "@/lib/matching/engine";
 import { isThreadKind, loadThread, threadWhere } from "@/lib/messages";
 import { ReportButton } from "@/components/ReportButton";
 import { MeetingPanel } from "@/components/MeetingPanel";
-import { translateMessage } from "@/app/actions/messages";
+import { AttachButton } from "@/components/AttachButton";
+import { deleteAttachment, translateMessage } from "@/app/actions/messages";
 import { orgName } from "@/lib/opportunities";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -42,7 +43,7 @@ async function ThreadView({ lang, dict, kind, id }: { lang: Locale; dict: Dictio
   const t = await loadThread(kind, id, user);
   if (!t) notFound();
   const m = dict.messages;
-  const messages = await db.message.findMany({ where: threadWhere(kind, id), orderBy: { createdAt: "asc" }, include: { sender: { select: { id: true, name: true, role: true } } } });
+  const messages = await db.message.findMany({ where: threadWhere(kind, id), orderBy: { createdAt: "asc" }, include: { attachment: true, sender: { select: { id: true, name: true, role: true } } } });
   const ai = aiConfigured();
   // 후보자가 쓴 메시지는 그 후보자가 AI 처리에 동의했을 때만 번역할 수 있다
   const candidateConsent = ai ? await hasAiConsent(t.candidateUserId) : false;
@@ -69,7 +70,7 @@ async function ThreadView({ lang, dict, kind, id }: { lang: Locale; dict: Dictio
         {messages.map((msg) => {
           const mine = msg.sender.id === user.id;
           const tr = ((msg.translations ?? {}) as Record<string, string>)[lang];
-          const canTranslate = ai && !mine && !tr && (msg.sender.role !== "CANDIDATE" || candidateConsent);
+          const canTranslate = ai && !!msg.body && !mine && !tr && (msg.sender.role !== "CANDIDATE" || candidateConsent);
           return (
             <div key={msg.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[85%] space-y-1 rounded-2xl px-4 py-2.5 text-sm ${mine ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-800"}`}>
@@ -82,8 +83,27 @@ async function ThreadView({ lang, dict, kind, id }: { lang: Locale; dict: Dictio
                     </details>
                   </>
                 ) : (
-                  <p className="whitespace-pre-wrap">{msg.body}</p>
+                  msg.body && <p className="whitespace-pre-wrap">{msg.body}</p>
                 )}
+                {msg.attachment &&
+                  (msg.attachment.file ? (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <a href={`/api/messages/attachments/${msg.attachment.id}`} target="_blank" rel="noopener noreferrer" className="font-medium break-all underline underline-offset-2">
+                        📎 {msg.attachment.title}
+                      </a>
+                      <span className="text-xs opacity-75">{Math.max(1, Math.round(msg.attachment.size / 1024))} KB</span>
+                      {mine && (
+                        <form action={deleteAttachment}>
+                          <input type="hidden" name="id" value={msg.attachment.id} />
+                          <button className="text-xs underline opacity-80 hover:opacity-100">{dict.profile.remove}</button>
+                        </form>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="break-all italic opacity-75">
+                      {msg.attachment.title} — {dict.attach.deleted}
+                    </p>
+                  ))}
                 <div className={`flex items-center gap-2 text-[11px] ${mine ? "text-white/70" : "text-slate-400"}`}>
                   <span>
                     {mine ? m.you : msg.sender.name} · {dateTime(msg.createdAt, lang)}
@@ -108,6 +128,7 @@ async function ThreadView({ lang, dict, kind, id }: { lang: Locale; dict: Dictio
       {t.open ? (
         <Card className="space-y-3 p-5">
           <MessageComposer kind={kind} id={id} dict={dict} />
+          <AttachButton kind={kind} id={id} dict={dict} />
           {ai && <p className="text-xs text-slate-500">{m.aiNotice}</p>}
         </Card>
       ) : (

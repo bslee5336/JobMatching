@@ -856,7 +856,10 @@
       "MATCH_NEW": "A new opportunity matches you: {title}",
       "MATCH_ORG_NEW": "New candidates matching '{title}': {n}",
       "OPP_CLOSED": "'{title}' closed automatically because its deadline passed",
-      "BOOKMARK_CLOSING": "'{title}', which you saved, closes in {n} day(s)"
+      "BOOKMARK_CLOSING": "'{title}', which you saved, closes in {n} day(s)",
+      "TWO_FACTOR_ON": "You turned on two-step sign-in",
+      "TWO_FACTOR_OFF": "Two-step sign-in was turned off. If this wasn't you, contact us right away",
+      "RECOVERY_USED": "A recovery code was used to sign in. If this wasn't you, change your password now"
     }
   },
   "messages": {
@@ -2314,7 +2317,7 @@
     "body": "Upload your résumé and we fill the blanks in your profile, then find jobs and study programs that suit you right away. Nothing you already wrote is changed.",
     "privacyAi": "Only text with your name, contact details, date of birth and address automatically removed is sent to the AI.",
     "privacyRules": "The file is read only on our server. If you agree to AI processing, the analysis is more detailed.",
-    "formats": "PDF or DOCX, up to 8MB.",
+    "formats": "PDF, DOCX, JPG or PNG, up to 8MB. Scanned or photographed résumés can take up to a minute to read.",
     "current": "Uploaded résumé: {title} ({date})",
     "upload": "Upload résumé",
     "replace": "Upload a new résumé",
@@ -2331,11 +2334,12 @@
     "profileSaved": "Saved. Your matches are being recalculated.",
     "errors": {
       "tooLarge": "The file is too large (up to 8MB).",
-      "format": "Only PDF or DOCX résumés can be read.",
-      "noText": "We found no text in this file. Upload the original PDF or DOCX, not a scanned image.",
+      "format": "Only PDF, DOCX, JPG or PNG résumés can be read.",
+      "noText": "We found no text in this file. Upload a clear, well-lit photo or the original file.",
       "rate": "Please try again in a while.",
       "forbidden": "Sign in as a job seeker or student.",
-      "failed": "Something went wrong. Please try again."
+      "failed": "Something went wrong. Please try again.",
+      "busy": "Another résumé is being read. Please try again shortly."
     }
   },
   "deadline": {
@@ -2402,5 +2406,99 @@
     "empty": "No news yet.",
     "latest": "New opportunities",
     "more": "See all"
+  },
+  "twoFactor": {
+    "title": "Two-step sign-in",
+    "help": "After your password, you also enter a code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator and others). Your account stays safe even if your password leaks.",
+    "adminMust": "Turn on two-step sign-in before using the admin pages.",
+    "turnOn": "Start setup",
+    "turnOff": "Turn off",
+    "renew": "Get new recovery codes",
+    "scan": "Scan this QR code with your authenticator app, then enter the 6-digit code it shows.",
+    "qrAlt": "QR code for your authenticator app",
+    "manual": "If you cannot scan it, enter this key by hand.",
+    "confirm": "Check code and turn on",
+    "cancel": "Cancel setup",
+    "code": "Code",
+    "codeHint": "6-digit code or a recovery code",
+    "left": "Recovery codes left: {n}",
+    "codesTitle": "Save your recovery codes now",
+    "codesHelp": "If you lose your phone, each code signs you in once. You cannot see them again after leaving this page.",
+    "verifyTitle": "Second step",
+    "verifyHelp": "Enter the 6-digit code from your authenticator app. Without your phone, enter a recovery code.",
+    "adminReset": "Turn off two-step sign-in",
+    "errors": {
+      "forbidden": "This isn't possible right now. Refresh the page.",
+      "password": "The current password is not correct.",
+      "code": "The code is wrong or was already used. Enter a new code from the app.",
+      "rate": "Too many attempts. Please try again later.",
+      "expired": "Time ran out. Sign in or start setup again.",
+      "unavailable": "The server is not set up for this feature."
+    }
+  },
+  "attach": {
+    "button": "Send file",
+    "hint": "PDF, JPG or PNG, up to 8MB. It is sent as soon as you choose it, and only people in this conversation can see it.",
+    "deleted": "deleted by sender",
+    "errors": {
+      "tooLarge": "The file is too large (up to 8MB).",
+      "format": "Only PDF, JPG or PNG files can be sent.",
+      "closed": "This conversation is closed.",
+      "rate": "Please try again in a while.",
+      "forbidden": "You cannot send to this conversation.",
+      "failed": "The file was not sent. Please try again."
+    }
+  },
+  "guide": {
+    "title": "Getting started",
+    "progress": "{n} of {total} steps done",
+    "hide": "Hide guide",
+    "go": "Go",
+    "steps": {
+      "cv": {
+        "title": "Upload your résumé and fill in your profile",
+        "body": "Your résumé fills the blanks for you. You can also type them in."
+      },
+      "score": {
+        "title": "Add your Korean score",
+        "body": "Enter your TOPIK score, or take the level test if you have none."
+      },
+      "consent": {
+        "title": "Turn on AI matching",
+        "body": "If you agree to AI processing, you see detailed reasons for each match. You can skip this."
+      },
+      "matches": {
+        "title": "See what suits you",
+        "body": "Check the jobs and study programs that fit your profile."
+      },
+      "apply": {
+        "title": "Make your first application",
+        "body": "Apply to a posting you like, or ask an agency for advice. It is free."
+      },
+      "docs": {
+        "title": "Upload verification documents",
+        "body": "Upload your business registration and other required documents to speed up review."
+      },
+      "verified": {
+        "title": "Get verified",
+        "body": "An administrator is checking your documents. We will notify you of the result."
+      },
+      "profile": {
+        "title": "Write your public profile",
+        "body": "Add the introduction and logo applicants see first."
+      },
+      "posting": {
+        "title": "Write your first posting",
+        "body": "Write a job or program. You can save a draft and publish later."
+      },
+      "publish": {
+        "title": "Publish it",
+        "body": "As soon as you publish, we look for matching candidates."
+      },
+      "team": {
+        "title": "Invite your team",
+        "body": "Invite colleagues to manage applicants together. If you work alone, hide this guide."
+      }
+    }
   }
 }

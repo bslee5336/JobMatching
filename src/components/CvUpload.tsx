@@ -67,7 +67,7 @@ export function CvUpload({ lang, dict, current, aiOn }: { lang: string; dict: Di
           {current ? t.replace : t.upload}
           <input
             type="file"
-            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            accept=".pdf,.docx,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="sr-only"
             disabled={busy}
             onChange={(e) => {

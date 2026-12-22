@@ -7,6 +7,10 @@ import { orgLeaveBlock } from "@/lib/account";
 import { endSessions, setSearchable } from "@/app/actions/account";
 import { cancelEmailChange } from "@/app/actions/email";
 import { EmailForm } from "@/components/EmailForms";
+import QRCode from "qrcode";
+import { openSecret } from "@/lib/auth/twoFactor";
+import { otpauthUri } from "@/lib/domain/totp";
+import { TwoFactorPanel } from "@/components/TwoFactorForms";
 import { deviceName } from "@/lib/domain/account";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -17,7 +21,7 @@ import { PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { Pill } from "@/components/Pill";
 import { btn } from "@/components/ui";
 
-export default async function AccountPage({ params }: PageProps<"/[lang]/account">) {
+export default async function AccountPage({ params, searchParams }: PageProps<"/[lang]/account">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
@@ -25,28 +29,43 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <PageHeader title={dict.account.title} subtitle={dict.account.subtitle} />
       <Suspense fallback={<PageSkeleton />}>
-        <Account lang={lang} dict={dict} />
+        <Account lang={lang} dict={dict} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+async function Account({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser(lang);
   const t = dict.account;
   const sid = await currentSessionId();
-  const [sessions, profile, block, change] = await Promise.all([
+  const mustSetup = (await searchParams).setup === "2fa";
+  const [sessions, profile, block, change, tf, left] = await Promise.all([
     db.session.findMany({ where: { userId: user.id, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, take: 30 }),
     user.role === "CANDIDATE" ? db.candidateProfile.findUnique({ where: { userId: user.id }, select: { searchable: true } }) : null,
     user.role === "ORG_MEMBER" ? orgLeaveBlock(user.id) : null,
     db.emailChange.findFirst({ where: { userId: user.id, doneAt: null, expiresAt: { gt: new Date() } } }),
+    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { totpSecret: true, totpEnabledAt: true } }),
+    db.recoveryCode.count({ where: { userId: user.id, usedAt: null } }),
   ]);
+  const secret = tf.totpSecret && !tf.totpEnabledAt ? openSecret(tf.totpSecret) : null;
+  const setup = secret ? { secret, qr: await QRCode.toDataURL(otpauthUri(secret, user.email), { margin: 1, width: 360 }) } : null;
   const others = sessions.filter((s) => s.id !== sid).length;
   return (
     <div className="space-y-5">
       <FormSection title={t.password}>
         <p className="mb-4 text-sm text-slate-600">{fill(t.signedInAs, { email: user.email })}</p>
         <PasswordForm dict={dict} />
+      </FormSection>
+
+      <FormSection title={dict.twoFactor.title} aside={<Pill tone={tf.totpEnabledAt ? "emerald" : "slate"}>{tf.totpEnabledAt ? t.on : t.off}</Pill>}>
+        <p className="mb-4 text-sm leading-relaxed text-slate-600">{dict.twoFactor.help}</p>
+        {mustSetup && user.role === "ADMIN" && !tf.totpEnabledAt && (
+          <div className="mb-4">
+            <Alert tone="info">{dict.twoFactor.adminMust}</Alert>
+          </div>
+        )}
+        <TwoFactorPanel enabled={!!tf.totpEnabledAt} setup={setup} left={left} dict={dict} />
       </FormSection>
 
       <FormSection title={dict.emailChange.title}>

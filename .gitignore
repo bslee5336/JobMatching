@@ -50,3 +50,5 @@ next-env.d.ts
 
 # 영상 자기소개 등 업로드 파일 (Phase 4)
 /data/
+
+__pycache__/

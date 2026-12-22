@@ -11,6 +11,10 @@ import { requireUser } from "@/lib/auth/guards";
 import type { CurrentUser } from "@/lib/auth/session";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { Guide } from "@/components/Guide";
+import { candidateGuide, orgGuide } from "@/lib/domain/guide";
+import { missingOrgDocs } from "@/lib/domain/orgDocs";
+import { hasAiConsent } from "@/lib/matching/engine";
 import { StatusBadge } from "@/components/StatusBadge";
 import { completenessOf, getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
 import { listPublicJobs } from "@/lib/opportunities";
@@ -62,7 +66,7 @@ async function Dashboard({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             <span className="text-xs font-semibold uppercase tracking-wider text-brand-200">{x.roleLabel[user.role]}</span>
             <h1 className="text-2xl font-bold">{t.welcome.replace("{name}", user.name)}</h1>
           </div>
-          <Link href={`/${lang}/account`} className={`${btn.base} ml-auto h-9 bg-white/15 px-3 text-sm text-white hover:bg-white/25`}>
+          <Link href={`/${lang}/account`} className={`${btn.base} ml-auto h-9 max-sm:hidden bg-white/15 px-3 text-sm text-white hover:bg-white/25`}>
             {dict.account.title}
           </Link>
         </div>
@@ -87,6 +91,18 @@ async function CandidateHome({ user, lang, dict }: { user: CurrentUser; lang: Lo
         db.agencyEngagement.count({ where: { candidateId: profile.id } }),
       ])
     : [0, 0];
+  // 첫 이용 안내 (닫지 않았을 때만 계산)
+  const hidden = (await db.user.findUnique({ where: { id: user.id }, select: { guideHiddenAt: true } }))?.guideHiddenAt;
+  const guide =
+    profile && !hidden
+      ? candidateGuide({
+          completeness: score,
+          hasScore: profile.languageScores.length > 0,
+          aiConsent: await hasAiConsent(user.id),
+          hasMatches: (await db.match.count({ where: { candidateId: profile.id, direction: "TO_CANDIDATE" } })) > 0,
+          applied: apps + engs > 0,
+        })
+      : null;
   // 국내 대학 졸업(예정)자 또는 D-2·D-10 보유자: 졸업생 취업 연결 (F4/F5 → F1)
   const facts = profile ? toCandidateFacts(profile, user.locale) : null;
   const gradPath = !!facts && (facts.krGraduate || ["D-2", "D-10"].includes(normalizeVisa(facts.currentVisa)));
@@ -99,6 +115,7 @@ async function CandidateHome({ user, lang, dict }: { user: CurrentUser; lang: Lo
 
   return (
     <div className="space-y-5">
+    {guide && <Guide steps={guide} lang={lang} dict={dict} />}
     <UpcomingMeetings where={{ candidateUserId: user.id }} lang={lang} dict={dict} />
     {gradPath && (
       <Card className="flex flex-wrap items-center justify-between gap-4 border-violet-100 bg-gradient-to-r from-violet-50 to-white p-6">
@@ -157,8 +174,14 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
 
   if (memberships.length === 0) return <Card className="p-6 text-sm text-slate-600">{t.noOrg}</Card>;
 
+  // 첫 이용 안내는 대표에게만 (서류·프로필·초대는 대표만 할 수 있다)
+  const first = memberships[0];
+  const hidden = (await db.user.findUnique({ where: { id: user.id }, select: { guideHiddenAt: true } }))?.guideHiddenAt;
+  const guide = first.role === "OWNER" && !hidden && first.org.verifyStatus !== "SUSPENDED" ? await loadOrgGuide(first.org) : null;
+
   return (
     <div className="space-y-5">
+      {guide && <Guide steps={guide} lang={lang} dict={dict} />}
       {memberships.map(({ org }) => {
         const stage = org.verifyStatus === "VERIFIED" ? 3 : 2;
         const rejected = org.verifyStatus === "REJECTED";
@@ -226,6 +249,18 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
       })}
     </div>
   );
+}
+
+async function loadOrgGuide(org: { id: string; type: string; verifyStatus: string; description: string | null }) {
+  const mine = { where: { orgId: org.id } };
+  const open = { where: { orgId: org.id, status: "OPEN" } };
+  const [docs, members, ...n] = await Promise.all([
+    db.orgDocument.findMany({ where: { orgId: org.id }, select: { kind: true, status: true } }),
+    db.orgMember.count(mine),
+    db.jobPosting.count(mine), db.agencyService.count(mine), db.universityProgram.count(mine),
+    db.jobPosting.count(open), db.agencyService.count(open), db.universityProgram.count(open),
+  ]);
+  return orgGuide({ type: org.type, missingDocs: missingOrgDocs(org.type, docs).length > 0, verified: org.verifyStatus === "VERIFIED", hasProfile: !!org.description, postings: n[0] + n[1] + n[2], published: n[3] + n[4] + n[5], members });
 }
 
 async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {

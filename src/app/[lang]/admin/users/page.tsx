@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/guards";
+import { resetMemberTwoFactor } from "@/app/actions/twoFactor";
 import { liftSanction, suspendMember } from "@/app/actions/reports";
 import { isOneOf } from "@/lib/domain/catalog";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -54,7 +55,7 @@ async function Users({ lang, dict, searchParams }: { lang: Locale; dict: Diction
       skip: (page - 1) * PAGE,
       take: PAGE,
       select: {
-        id: true, name: true, email: true, role: true, status: true, createdAt: true, deletedAt: true,
+        id: true, name: true, email: true, role: true, status: true, totpEnabledAt: true, createdAt: true, deletedAt: true,
         memberships: { select: { role: true, org: { select: { nameKo: true } } } },
         candidate: { select: { completeness: true, _count: { select: { applications: true, engagements: true } } } },
         sessions: { select: { createdAt: true }, orderBy: { createdAt: "desc" }, take: 1 },
@@ -85,6 +86,7 @@ async function Users({ lang, dict, searchParams }: { lang: Locale; dict: Diction
               </p>
             </div>
             <span className="flex gap-1.5">
+              {u.totpEnabledAt && <Pill tone="violet">{dict.twoFactor.title}</Pill>}
               <Pill tone="brand">{dict.dashboardExtra.roleLabel[u.role]}</Pill>
               <Pill tone={u.status === "ACTIVE" ? "emerald" : u.status === "SUSPENDED" ? "red" : "slate"}>{t.status[u.status as keyof typeof t.status] ?? u.status}</Pill>
             </span>
@@ -104,6 +106,13 @@ async function Users({ lang, dict, searchParams }: { lang: Locale; dict: Diction
                 <input type="hidden" name="id" value={u.id} />
                 <input name="note" required minLength={2} maxLength={1000} placeholder={t.reasonPh} aria-label={t.reasonPh} className="h-8 min-w-48 rounded-lg border px-2 text-xs" />
                 <button className="h-8 rounded-lg border border-red-200 px-3 text-xs font-semibold text-red-600 hover:bg-red-50">{t.suspend}</button>
+              </form>
+            )}
+            {u.role !== "ADMIN" && u.totpEnabledAt && (
+              <form action={resetMemberTwoFactor} className="flex flex-wrap gap-2">
+                <input type="hidden" name="id" value={u.id} />
+                <input name="note" required minLength={2} maxLength={300} placeholder={dict.account.verifyNotePh} aria-label={dict.account.verifyNotePh} className="h-8 min-w-48 rounded-lg border px-2 text-xs" />
+                <button className={`${btn.base} ${btn.secondary} h-8 px-3 text-xs`}>{dict.twoFactor.adminReset}</button>
               </form>
             )}
             {u.status === "SUSPENDED" && (

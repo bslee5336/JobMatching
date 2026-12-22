@@ -8,6 +8,7 @@ import { translateText } from "@/lib/ai/translate";
 import { hasAiConsent } from "@/lib/matching/engine";
 import { isThreadKind, loadThread, threadWhere } from "@/lib/messages";
 import { notify, orgMemberIds } from "@/lib/notify";
+import { removeDocumentFile } from "@/lib/documents";
 import { isLocale } from "@/lib/i18n/config";
 
 export type SendState = { error?: string; done?: number } | undefined;
@@ -30,6 +31,17 @@ export async function sendMessage(_prev: SendState, formData: FormData): Promise
   return { done: Date.now() };
 }
 
+/** 보낸 사람이 첨부 파일을 지운다 (잘못 보낸 여권 사본 등). 파일은 바로 없애고 이름만 남긴다 */
+export async function deleteAttachment(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) return;
+  const a = await db.messageAttachment.findFirst({ where: { id: String(formData.get("id") ?? ""), message: { senderId: user.id } } });
+  if (!a?.file) return;
+  await db.messageAttachment.update({ where: { id: a.id }, data: { file: null } });
+  await removeDocumentFile(a.file);
+  refresh();
+}
+
 /**
  * 메시지를 읽는 사람의 언어로 번역한다 (원문은 그대로, 번역은 캐시).
  * 후보자가 쓴 메시지는 그 후보자가 AI 처리에 동의했을 때만 AI로 보낸다.
@@ -41,7 +53,7 @@ export async function translateMessage(formData: FormData) {
   const lang = String(formData.get("lang") ?? "");
   if (!isLocale(lang)) return;
   const m = await db.message.findUnique({ where: { id: messageId }, include: { sender: { select: { id: true, role: true } } } });
-  if (!m) return;
+  if (!m || !m.body) return;
   const kind = m.applicationId ? "app" : "eng";
   const t = await loadThread(kind, (m.applicationId ?? m.engagementId)!, user);
   if (!t) return;

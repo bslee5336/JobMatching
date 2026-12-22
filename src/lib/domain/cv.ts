@@ -8,9 +8,30 @@ export const CV_TEXT_MAX = 8000;
 export const CV_TEXT_MIN = 80;
 
 /** 앞부분 바이트로 형식 확인. DOCX는 ZIP이라 안의 document.xml까지 읽어 봐야 확정된다 */
-export function sniffCv(head: Uint8Array): "pdf" | "docx" | null {
+export type CvKind = "pdf" | "docx" | "png" | "jpg";
+export function sniffCv(head: Uint8Array): CvKind | null {
   if (head.length >= 5 && String.fromCharCode(...head.subarray(0, 5)) === "%PDF-") return "pdf";
   if (head.length >= 4 && head[0] === 0x50 && head[1] === 0x4b && head[2] === 3 && head[3] === 4) return "docx";
+  if (head.length >= 4 && head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47) return "png";
+  if (head.length >= 3 && head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return "jpg";
+  return null;
+}
+
+/** PNG·JPEG 머리글에서 가로·세로를 읽는다 (압축을 풀기 전에 지나치게 큰 그림을 거르려고) */
+export function imageSize(b: Buffer): { w: number; h: number } | null {
+  if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.length < 4 || b.readUInt16BE(0) !== 0xffd8) return null;
+  for (let i = 2; i + 9 < b.length; ) {
+    if (b[i] !== 0xff) return null;
+    const m = b[i + 1];
+    if (m === 0xff) {
+      i++;
+      continue;
+    }
+    // SOF0~SOF15 (DHT·JPG·DAC 제외)
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+    i += 2 + b.readUInt16BE(i + 2);
+  }
   return null;
 }
 
@@ -32,17 +53,35 @@ const PERSONAL_LABEL =
 
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
+/** 글자 인식에서 성조가 빠지거나 틀린 이름표도 잡도록, 성조를 없앤 글로도 본다 */
+const LOOSE_LABEL =
+  /^[^a-z0-9]*(ho\s*(va|&)?\s*ten|ngay\s*(thang\s*nam\s*)?sinh|nam\s*sinh|sinh\s*ngay|gioi\s*tinh|dia\s*chi|noi\s*o|que\s*quan|ho\s*khau|cmnd|cccd|so\s*(cmnd|cccd|ho\s*chieu|dien\s*thoai)|(tinh\s*trang\s*)?hon\s*nhan|ton\s*giao|dan\s*toc|dien\s*thoai|sdt|e-?mail|facebook|zalo|date\s*of\s*birth)\b/;
+
+/** 두 글의 편집 거리 (한도를 넘으면 한도+1) */
+function distance(a: string, b: string, max: number) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = row;
+  }
+  return prev[b.length];
+}
+
 /**
  * AI로 보내거나 저장하기 전에 개인 식별 정보를 지운다: 이름표가 붙은 줄, 본인 이름, 이메일·전화·링크·긴 번호, 생년월일.
  * 자동으로 지우는 것이라 완벽하지 않다 — 방침에도 그렇게 적는다.
  */
-export function scrubCv(text: string, name: string) {
+export function scrubCv(text: string, name: string, fromOcr = false) {
   const own = fold(name).split(/\s+/).filter(Boolean).join(" ");
   const lines = text
     .normalize("NFC")
     .replace(/\r/g, "")
     .split("\n")
-    .filter((l) => !PERSONAL_LABEL.test(l))
+    .filter((l) => !PERSONAL_LABEL.test(l) && !(fromOcr && LOOSE_LABEL.test(fold(l))))
+    // 글자 인식이 이름을 한두 글자 틀리게 읽은 줄
+    .filter((l) => !(fromOcr && own.length >= 5 && distance(fold(l).replace(/[^\p{L} ]/gu, "").replace(/\s+/g, " ").trim(), own, 2) <= 2))
     // 이름만 적힌 줄(이력서 맨 위)과 이름이 들어간 부분
     .filter((l) => !own || fold(l).replace(/\s+/g, " ").trim() !== own)
     .map((l) => (own && fold(l).replace(/\s+/g, " ").includes(own) ? l.replace(new RegExp(name.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"), "gi"), "[…]") : l));

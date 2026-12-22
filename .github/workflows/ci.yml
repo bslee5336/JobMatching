@@ -1,0 +1,30 @@
+# 푸시·PR마다 기본 검사 (타입, 린트, 단위 테스트, 빌드). 실제 서버 테스트는 npm run test:e2e로 로컬에서 돌린다
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # 빌드에 필요한 모양만 갖춘 값 (접속하지 않는다)
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx next typegen
+      - run: npm run typecheck
+      - run: npx eslint src scripts e2e
+      - run: npm test
+      - run: npm run build
