@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { localeLabels, locales, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { Suspense } from "react";
+import { FeedbackLink } from "./FeedbackLink";
 import { Logo } from "./ui";
 
 // 운영사 정보 (www.bzcom.vn 공개 정보 기준)
@@ -57,7 +59,13 @@ export function Footer({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               </Link>
             ))}
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-x-3 gap-y-1">
+            <Suspense>
+              <FeedbackLink lang={lang} label={dict.feedback.title} />
+            </Suspense>
+            <Link href={`/${lang}/guide/candidate`} className="hover:text-slate-800">
+              {dict.feedback.guide}
+            </Link>
             <Link href={`/${lang}/for/company`} className="hover:text-slate-800">
               {dict.recruit.footer}
             </Link>

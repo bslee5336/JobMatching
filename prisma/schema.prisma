@@ -80,6 +80,7 @@ model User {
   reports       Report[]              @relation("ReportsMade")
   savedSearches SavedSearch[]
   bookmarks     Bookmark[]
+  feedback      Feedback[]
   counseling    AgencyEngagement[]    @relation("Counselor")
   /// 탈퇴 시각 (status = DELETED). 개인정보는 지우고 감사 기록 연결용 행만 남긴다
   deletedAt     DateTime?
@@ -1353,4 +1354,29 @@ model Inquiry {
   updatedAt   DateTime @updatedAt
 
   @@index([status, createdAt])
+}
+
+/// 이용자 의견 (Phase 14 시범 운영). 로그인하지 않아도 보낼 수 있다. 탈퇴하면 함께 지운다
+model Feedback {
+  id        String    @id @default(cuid())
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// CANDIDATE | COMPANY | … | ADMIN | GUEST
+  role      String
+  kind      String // BUG | HARD | IDEA | OTHER
+  message   String
+  /// 의견을 보내기 전에 보던 화면 (주소의 ? 뒤는 저장하지 않는다)
+  path      String?
+  /// 로그인하지 않은 사람이 답을 원할 때만
+  email     String?
+  locale    Locale
+  status    String    @default("NEW") // NEW | DOING | DONE
+  /// 보낸 사람에게 보이는 답
+  reply     String?
+  repliedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId])
 }

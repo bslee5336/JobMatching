@@ -862,7 +862,9 @@
       "TWO_FACTOR_OFF": "Two-step sign-in was turned off. If this wasn't you, contact us right away",
       "RECOVERY_USED": "A recovery code was used to sign in. If this wasn't you, change your password now",
       "INQUIRY_NEW": "New inquiry: {title}",
-      "WEEKLY_REPORT": "Last week: {title} visits, {n} candidate sign-ups"
+      "WEEKLY_REPORT": "Last week: {title} visits, {n} candidate sign-ups",
+      "FEEDBACK_NEW": "New feedback: {title}",
+      "FEEDBACK_REPLY": "Your feedback has a reply"
     }
   },
   "messages": {
@@ -2856,5 +2858,52 @@
       "instagram": "Instagram",
       "linkedin": "LinkedIn"
     }
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "subtitle": "Tell us what is inconvenient or what you would like. Our team reads every message.",
+    "kindLabel": "What is it about?",
+    "kinds": {
+      "BUG": "Something went wrong",
+      "HARD": "It is hard to use",
+      "IDEA": "I'd like a new feature",
+      "OTHER": "Something else"
+    },
+    "message": "Message",
+    "messagePh": "Tell us what you were doing and what happened.",
+    "email": "Email for a reply (optional)",
+    "caution": "The address of the page you were on is sent along. Don't include passwords or passport numbers.",
+    "send": "Send",
+    "sent": "Thank you. You will be notified if there is a reply.",
+    "sentGuest": "Thank you. If you left an email address, we will contact you when needed.",
+    "errors": {
+      "invalid": "Write at least 5 characters and check the email address.",
+      "rate": "You have sent too many messages. Please try again later."
+    },
+    "mine": "Feedback I sent",
+    "reply": "Reply",
+    "status": {
+      "NEW": "Not read yet",
+      "DOING": "In progress",
+      "DONE": "Handled"
+    },
+    "adminTitle": "User feedback",
+    "adminSubtitle": "When you write a reply, the member who sent it is notified. Handled feedback is deleted after a year.",
+    "empty": "No feedback.",
+    "guest": "Guest",
+    "page": "Page:",
+    "replyPh": "Reply shown to the sender (optional)",
+    "change": "Status",
+    "guide": "User guide",
+    "guideFor": "User guide: {who}",
+    "who": {
+      "candidate": "Candidates",
+      "company": "Companies",
+      "agency": "Study-abroad agencies",
+      "university": "Universities",
+      "labor": "Labor-sending agencies"
+    },
+    "openPage": "Open page",
+    "faq": "Common questions"
   }
 }

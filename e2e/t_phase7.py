@@ -178,7 +178,7 @@ q("delete from \"JobPosting\" where title like 'E2E7%'")
 s, _, page = agency.get("/vi/org/team")
 check("48 owner sees team page with invite form", s == 200 and 'name="email"' in page)
 inv = agency.find_form(page, ('name="email"',))
-t0 = time.time_ns()
+t0 = time.time_ns() // 1_000_000
 s, _, p = post_form(agency, "/vi/org/team", inv, [("name", "Nguyễn Tư Vấn"), ("email", "demo.candidate@example.com")])
 check("49 inviting an existing account's email is refused", VI["team"]["errors"]["emailTaken"] in alert(p) and n1('select count(*)::int n from "OrgInvite"') == 0, alert(p))
 s, _, p = post_form(agency, "/vi/org/team", inv, [("name", "Nguyễn Tư Vấn"), ("email", "counselor@e2e7.test")])
@@ -278,7 +278,7 @@ check("80 minor: guardian section on profile", 'id="guardian"' in page and 'name
 gfm = cand.find_form(page, ('name="guardianEmail"',))
 s, _, p = post_form(cand, "/vi/profile", gfm, [("guardianName", "Trần Văn Bố"), ("relation", "PARENT"), ("guardianEmail", "demo.candidate@example.com")])
 check("81 own email refused", VI["guardian"]["errors"]["self"] in alert(p) and n1('select count(*)::int n from "GuardianConsent"') == 0, alert(p))
-t0 = time.time_ns()
+t0 = time.time_ns() // 1_000_000
 s, _, p = post_form(cand, "/vi/profile", gfm, [("guardianName", "Trần Văn Bố"), ("relation", "PARENT"), ("guardianEmail", "parent@e2e7.test")])
 check("82 request stored PENDING and guardian mailed", n1("select count(*)::int n from \"GuardianConsent\" where status='PENDING'") == 1 and wait(lambda: mails_since(t0, "parent@e2e7.test")))
 body = (mails_since(t0, "parent@e2e7.test") or [""])[0]

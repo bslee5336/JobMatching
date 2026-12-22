@@ -8,6 +8,8 @@
 3. [데이터 모델](docs/03-data-model.md) — Prisma 스키마 초안, pgvector
 4. [AI 매칭 엔진](docs/04-matching-engine.md) — 규칙 필터 → 검색 → AI 재순위·설명 → 검증, 다국어 상담 챗봇
 5. [아키텍처·로드맵](docs/05-architecture-roadmap.md) — Next.js + PostgreSQL 구성, 단계별 일정
+6. [공개 데이터 수집·검수](docs/06-public-data.md)
+7. [운영자 사용 설명서](docs/08-operator-guide.md)
 
 스택: Next.js (TypeScript) · PostgreSQL + Prisma + pgvector · Claude API · 한/베/영
 
@@ -47,6 +49,12 @@ E2E는 로컬 PostgreSQL에 `kb_e2e` DB를 새로 만들어 쓰고 지웁니다.
 GitHub에서는 푸시마다 타입·린트·단위 테스트·빌드를 검사합니다(`.github/workflows/ci.yml`).
 
 ## 구현 범위
+
+### Phase 14 — 시범 운영 준비 (진행 중)
+
+- 의견 보내기(`/[lang]/feedback`, 모든 화면 아래와 메뉴): 비회원도 가능. 보던 화면 주소는 `?` 뒤를 빼고 저장. 운영자가 `/[lang]/admin/feedback`에서 답하면 회원에게 알림. 처리 1년 뒤나 탈퇴 때 삭제
+- 역할별 사용 설명서(`/[lang]/guide/candidate`, `company`, `agency`, `university`, `labor`): 글은 `src/content/guides.ts`. 화면이나 규칙을 바꾸면 함께 고칠 것. 운영자용은 [docs/08](docs/08-operator-guide.md)
+- 남은 일(키 필요): 실제 메일로 전체 흐름 확인, 실제 Claude로 추천 품질과 비용 측정.
 
 ### Phase 13 — 오픈 준비 점검, 기관 유치, 방문 통계, 대량 사용
 

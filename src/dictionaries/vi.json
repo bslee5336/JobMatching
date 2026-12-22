@@ -862,7 +862,9 @@
       "TWO_FACTOR_OFF": "Đăng nhập 2 bước đã tắt. Nếu không phải bạn, hãy liên hệ ngay",
       "RECOVERY_USED": "Có đăng nhập bằng mã khôi phục. Nếu không phải bạn, hãy đổi mật khẩu ngay",
       "INQUIRY_NEW": "Yêu cầu hợp tác mới: {title}",
-      "WEEKLY_REPORT": "Tóm tắt tuần trước: {title} lượt truy cập, {n} ứng viên đăng ký"
+      "WEEKLY_REPORT": "Tóm tắt tuần trước: {title} lượt truy cập, {n} ứng viên đăng ký",
+      "FEEDBACK_NEW": "Góp ý mới: {title}",
+      "FEEDBACK_REPLY": "Góp ý của bạn đã được trả lời"
     }
   },
   "messages": {
@@ -2856,5 +2858,52 @@
       "instagram": "Instagram",
       "linkedin": "LinkedIn"
     }
+  },
+  "feedback": {
+    "title": "Gửi góp ý",
+    "subtitle": "Hãy cho chúng tôi biết điều bất tiện hoặc mong muốn của bạn. Quản trị viên sẽ trực tiếp đọc.",
+    "kindLabel": "Bạn muốn góp ý về điều gì?",
+    "kinds": {
+      "BUG": "Tôi gặp lỗi",
+      "HARD": "Khó sử dụng",
+      "IDEA": "Tôi muốn có thêm tính năng",
+      "OTHER": "Góp ý khác"
+    },
+    "message": "Nội dung",
+    "messagePh": "Hãy viết bạn đang làm gì và điều gì đã xảy ra.",
+    "email": "Email nhận trả lời (không bắt buộc)",
+    "caution": "Địa chỉ trang bạn đang xem sẽ được gửi kèm. Đừng ghi mật khẩu hoặc số hộ chiếu.",
+    "send": "Gửi",
+    "sent": "Cảm ơn bạn. Khi có trả lời, bạn sẽ nhận được thông báo.",
+    "sentGuest": "Cảm ơn bạn. Nếu bạn đã ghi email, chúng tôi sẽ liên hệ khi cần.",
+    "errors": {
+      "invalid": "Hãy viết ít nhất 5 ký tự và kiểm tra địa chỉ email.",
+      "rate": "Bạn gửi quá nhiều lần. Hãy thử lại sau."
+    },
+    "mine": "Góp ý tôi đã gửi",
+    "reply": "Trả lời của quản trị viên",
+    "status": {
+      "NEW": "Chưa xem",
+      "DOING": "Đang xử lý",
+      "DONE": "Đã xử lý"
+    },
+    "adminTitle": "Góp ý của người dùng",
+    "adminSubtitle": "Khi bạn viết trả lời, thành viên đã gửi sẽ nhận thông báo. Góp ý đã xử lý được xóa sau 1 năm.",
+    "empty": "Không có góp ý.",
+    "guest": "Khách",
+    "page": "Trang đang xem:",
+    "replyPh": "Trả lời hiển thị cho người gửi (không bắt buộc)",
+    "change": "Trạng thái",
+    "guide": "Hướng dẫn sử dụng",
+    "guideFor": "Hướng dẫn sử dụng: {who}",
+    "who": {
+      "candidate": "Ứng viên",
+      "company": "Doanh nghiệp",
+      "agency": "Trung tâm du học",
+      "university": "Trường đại học",
+      "labor": "Đơn vị phái cử"
+    },
+    "openPage": "Mở trang",
+    "faq": "Câu hỏi thường gặp"
   }
 }

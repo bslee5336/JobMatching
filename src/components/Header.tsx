@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getMyOrg } from "@/lib/auth/org";
 import { db } from "@/lib/db";
 import { logout } from "@/app/actions/auth";
-import { adminItems, extraItems, navItems, type NavItem } from "@/lib/nav";
+import { adminItems, extraItems, guidePath, navItems, type NavItem } from "@/lib/nav";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NavMenu } from "./NavMenu";
 import { Icon, Logo, btn } from "./ui";
@@ -15,7 +15,7 @@ import { Icon, Logo, btn } from "./ui";
 export function HeaderShell({ lang, children }: { lang: Locale; children?: ReactNode }) {
   return (
     <header className="print:hidden sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-4 sm:gap-4 sm:px-6">
         <Link href={`/${lang}`} aria-label="K-Bridge VN">
           <Logo />
         </Link>
@@ -88,7 +88,7 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
           <Link href={`/${lang}/login`} className={`${btn.base} ${btn.ghost} ${btn.md} max-sm:hidden`}>
             {t.login}
           </Link>
-          <Link href={`/${lang}/signup`} className={`${btn.base} ${btn.primary} h-9 px-3 text-sm max-[389px]:hidden sm:h-10 sm:px-4`}>
+          <Link href={`/${lang}/signup`} className={`${btn.base} ${btn.primary} h-9 px-2.5 text-sm max-[389px]:hidden sm:h-10 sm:px-4`}>
             {t.signup}
           </Link>
         </>
@@ -108,6 +108,7 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
       >
         {user && <MenuLinks lang={lang} items={[{ path: "/dashboard", label: t.dashboard }]} />}
         <MenuLinks lang={lang} items={[...items, ...extraItems(user?.role, dict), ...(isAdmin ? adminItems(dict) : [])]} />
+        <MenuLinks lang={lang} items={[{ path: guidePath(org?.type), label: dict.feedback.guide }, { path: "/feedback", label: dict.feedback.title }]} />
         <hr className="my-1" />
         {user ? (
           <>

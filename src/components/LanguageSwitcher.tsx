@@ -16,7 +16,7 @@ function Pills({ current, rest }: { current: Locale; rest: string }) {
           href={`/${l}${rest}`}
           title={localeLabels[l]}
           aria-current={l === current ? "true" : undefined}
-          className={`rounded-full px-2 py-1 text-xs font-semibold sm:px-2.5 transition-colors ${
+          className={`rounded-full px-1.5 py-1 text-xs font-semibold sm:px-2.5 transition-colors ${
             l === current ? "bg-white text-brand-700 shadow-sm" : "text-slate-500 hover:text-slate-800"
           }`}
         >

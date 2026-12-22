@@ -58,6 +58,7 @@ export async function exportUserData(userId: string) {
       chats: { select: { title: true, createdAt: true, rating: true, messages: { select: { role: true, text: true, createdAt: true }, orderBy: { seq: "asc" } } } },
       savedSearches: { select: { tab: true, label: true, params: true, alert: true, createdAt: true } },
       bookmarks: { select: { oppType: true, oppId: true, createdAt: true } },
+      feedback: { select: { kind: true, message: true, path: true, status: true, reply: true, createdAt: true } },
       reports: { select: { targetType: true, reason: true, detail: true, status: true, createdAt: true } },
       sessions: { select: { userAgent: true, createdAt: true, expiresAt: true } },
     },
@@ -165,6 +166,7 @@ export async function eraseAccount(user: CurrentUser) {
     await tx.pushSubscription.deleteMany(mine);
     await tx.savedSearch.deleteMany(mine);
     await tx.bookmark.deleteMany(mine);
+    await tx.feedback.deleteMany(mine);
     await tx.passwordReset.deleteMany(mine);
     await tx.recoveryCode.deleteMany(mine);
     await tx.loginChallenge.deleteMany(mine);

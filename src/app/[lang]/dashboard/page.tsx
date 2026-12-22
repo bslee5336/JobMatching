@@ -264,7 +264,7 @@ async function loadOrgGuide(org: { id: string; type: string; verifyStatus: strin
 }
 
 async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians, resets, orgDocs, leadsNew, emailQueue, inquiries] = await Promise.all([
+  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians, resets, orgDocs, leadsNew, emailQueue, inquiries, feedbackNew] = await Promise.all([
     db.organization.count({ where: { verifyStatus: "PENDING" } }),
     db.candidateDocument.count({ where: { status: "PENDING" } }),
     recentErrorCount(),
@@ -278,6 +278,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     db.externalLead.count({ where: { status: "NEW", kind: { in: ["JOB", "NEWS"] } } }),
     db.emailChange.count({ where: { via: "ADMIN", doneAt: null, expiresAt: { gt: new Date() } } }),
     db.inquiry.count({ where: { status: "NEW" } }),
+    db.feedback.count({ where: { status: "NEW" } }),
   ]);
   return (
     <div className="space-y-4">
@@ -299,6 +300,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     <Card className="grid gap-3 p-4 sm:grid-cols-2">
       <QuickLink href={`/${lang}/admin/launch`} label={dict.launch.title} stat={dict.launch.dashStat} value="→" icon="check" />
       <QuickLink href={`/${lang}/admin/inquiries`} label={dict.inquiries.title} stat={dict.inquiries.status.NEW} value={inquiries} icon="mail" />
+      <QuickLink href={`/${lang}/admin/feedback`} label={dict.feedback.adminTitle} stat={dict.feedback.status.NEW} value={feedbackNew} icon="chat" />
       <QuickLink href={`/${lang}/admin/documents`} label={dict.nav.documents} stat={dict.docsAdmin.pending} value={docsPending} icon="clipboard" />
       <QuickLink href={`/${lang}/admin/system`} label={dict.nav.system} stat={dict.system.errors24h} value={errors24h} icon="chart" />
       <QuickLink href={`/${lang}/admin/reports`} label={dict.nav.reports} stat={dict.reportsAdmin.open} value={reportsOpen} icon="shield" />

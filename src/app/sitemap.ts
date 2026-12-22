@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { openNow, publicOrgWhere } from "@/lib/publicWhere";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
+import { GUIDE_WHO } from "@/content/guides";
 import { OPP_SLUG } from "@/lib/domain/catalog";
 import { locales } from "@/lib/i18n/config";
 import { languageUrls, siteUrl } from "@/lib/site";
@@ -19,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.organization.findMany({ where: { verifyStatus: "VERIFIED" }, select: { id: true, updatedAt: true }, take: 4000 }),
   ]);
   const paths: { path: string; at?: Date }[] = [
-    ...["", "/opportunities", "/pathways", "/news", "/for/company", "/for/agency", "/for/university", "/signup", "/terms", "/privacy"].map((path) => ({ path })),
+    ...["", "/opportunities", "/pathways", "/news", "/for/company", "/for/agency", "/for/university", ...GUIDE_WHO.map((w) => `/guide/${w}`), "/signup", "/terms", "/privacy"].map((path) => ({ path })),
     ...jobs.map((r) => ({ path: `/opportunities/${OPP_SLUG.JOB}/${r.id}`, at: r.updatedAt })),
     ...services.map((r) => ({ path: `/opportunities/${OPP_SLUG.AGENCY_SERVICE}/${r.id}`, at: r.updatedAt })),
     ...programs.map((r) => ({ path: `/opportunities/${OPP_SLUG.UNIV_PROGRAM}/${r.id}`, at: r.updatedAt })),

@@ -38,6 +38,12 @@ export function navItems(role: string | undefined, orgType: string | undefined, 
   return [];
 }
 
+/** 역할에 맞는 사용 설명서 */
+export function guidePath(orgType: string | undefined) {
+  const who: Record<string, string> = { COMPANY: "company", STUDY_AGENCY: "agency", UNIVERSITY: "university", LABOR_AGENT: "labor" };
+  return `/guide/${who[orgType ?? ""] ?? "candidate"}`;
+}
+
 /** 메뉴 버튼 안에만 더 보이는 항목 */
 export function extraItems(role: string | undefined, dict: Dictionary): NavItem[] {
   if (role === "CANDIDATE") return [{ path: "/profile", label: dict.nav.profile }, { path: "/cv", label: dict.cvDoc.title }, { path: "/level-test", label: dict.levelTest.title }];
@@ -48,7 +54,7 @@ export function extraItems(role: string | undefined, dict: Dictionary): NavItem[
 export function adminItems(dict: Dictionary): NavItem[] {
   const n = dict.nav;
   return [
-    ["launch", dict.launch.title], ["orgs", dict.admin.orgReviewTitle], ["inquiries", dict.inquiries.title], ["leads", n.leads], ["leads/sources", n.leadSources], ["reports", n.reports], ["moderation", n.moderation], ["documents", n.documents], ["guardians", n.guardians], ["users", n.users], ["accounts", n.accounts], ["audit", n.audit],
+    ["launch", dict.launch.title], ["orgs", dict.admin.orgReviewTitle], ["inquiries", dict.inquiries.title], ["feedback", dict.feedback.adminTitle], ["leads", n.leads], ["leads/sources", n.leadSources], ["reports", n.reports], ["moderation", n.moderation], ["documents", n.documents], ["guardians", n.guardians], ["users", n.users], ["accounts", n.accounts], ["audit", n.audit],
     ["rules", n.rules], ["ai", n.aiAdmin], ["knowledge", n.knowledge], ["conversations", n.conversations], ["billing", n.billing], ["stats", n.stats], ["system", n.system],
   ].map(([p, label]) => ({ path: `/admin/${p}`, label }));
 }

@@ -16,11 +16,13 @@ for name, c in (("anonymous", Client()), ("candidate", cand), ("organization", k
     s, _, p = c.get(LP); check(f"1 {name} can't open the checklist", redirected(s, p) or notfound(p) or L["items"]["mail"]["title"] not in p)
 _, _, p = admin.get(LP); check("2 every item listed, no secret shown", all(html.escape(x["title"], quote=False) in p for x in L["items"].values()) and "test-mock" not in p and "0000 TEST" not in p and os.environ["SESSION_SECRET"] not in p)
 f = lambda what: ('name="what"', f'value="{what}"')
+BODY = [json.load(open(f"{ROOT}/src/dictionaries/{l}.json"))["launch"]["testBody"] for l in ("ko", "vi", "en")]
+tests = lambda t0, to="@": [m for m in mails_since(t0, to) if any(b in m for b in BODY)]  # 받는 사람의 언어로 나간다. 다른 알림 메일은 세지 않는다
 t0 = int(time.time() * 1000) - 1000
-_, _, p = act(admin, LP, f("mail")); check("3 test mail goes to me only", L["testOk"]["mail"] in p and wait(lambda: len(mails_since(t0, ADMIN_EMAIL)) == 1), alert(p))
+_, _, p = act(admin, LP, f("mail")); check("3 test mail goes to me only", L["testOk"]["mail"] in p and wait(lambda: len(tests(t0, ADMIN_EMAIL)) == 1 == len(tests(t0))), (alert(p), tests(t0), len(mails_since(t0, "@"))))
 _, _, p = act(admin, LP, f("ai")); check("4 AI check", L["testOk"]["ai"] in p, alert(p))
 _, _, pg = admin.get(LP); form = admin.find_form(pg, f("mail")); t0 = int(time.time() * 1000)
-post_form(cand, LP, form); time.sleep(1); got = [m for m in mails_since(t0, "@") if L["testBody"] in m]; check("5 a candidate can't send the test mail", got == [], got)
+post_form(cand, LP, form); time.sleep(1); got = tests(t0); check("5 a candidate can't send the test mail", got == [], got)
 MF = ('value="legal"',); act(admin, LP, MF); done = lambda: (q("select value from \"SystemState\" where key='manual:legal'") or [{"value": {}}])[0]["value"].get("done")
 check("6 manual item marked and logged", done() is True and n1("select count(*)::int n from \"AuditLog\" where action='LAUNCH_ITEM'") >= 1)
 form = admin.find_form(admin.get(LP)[2], MF); post_form(ko, LP, form); check("7 only an admin can unmark", done() is True)

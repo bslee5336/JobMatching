@@ -91,7 +91,7 @@ def raw_get(c, path):
 def mails_since(t0, to):
     out = []
     for f in sorted(glob.glob(f"{MAILS}/*.eml")):
-        if int(os.path.basename(f)[:-4]) < t0:
+        if int(os.path.basename(f)[:-4]) // 1_000_000 < t0:  # 파일 이름은 나노초, t0은 밀리초
             continue
         m = email.message_from_bytes(open(f, "rb").read(), policy=email.policy.default)
         if to in str(m["To"]):

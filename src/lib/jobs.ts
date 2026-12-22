@@ -22,6 +22,7 @@ export async function purgeExpired(now = new Date()) {
   ]);
   // 접속 IP가 든 요청 제한 기록은 하루 뒤 지운다 (개인정보처리방침)
   await pruneRateLimits();
+  await db.feedback.deleteMany({ where: { status: "DONE", updatedAt: { lt: new Date(now.getTime() - 365 * 86400_000) } } });
   await db.inquiry.deleteMany({ where: { status: "CLOSED", updatedAt: { lt: new Date(now.getTime() - 365 * 86400_000) } } });
   await db.loginChallenge.deleteMany({ where: { expiresAt: { lt: now } } });
   await db.emailChange.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 7 * 86400_000) } } });
