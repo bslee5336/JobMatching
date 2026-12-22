@@ -23,6 +23,7 @@ import { listOpenPathways } from "@/lib/pathways";
 import { EligibilityPanel } from "@/components/EligibilityPanel";
 import { OppFacts } from "@/components/OpportunityCards";
 import { PageSkeleton } from "@/components/PageHeader";
+import { DeadlinePill } from "@/components/DeadlinePill";
 import { Pill, statusTone } from "@/components/Pill";
 import { Card, Icon, btn } from "@/components/ui";
 
@@ -71,6 +72,7 @@ function Requirements({ opp, dict, lang }: { opp: AnyOpportunity; dict: Dictiona
         <Row label={t.minExp}>{j.minExperienceMonths ? `${j.minExperienceMonths} ${t.months}` : none}</Row>
         <Row label={t.minTopik}>{j.minTopik ? `${j.minTopik}${t.level}` : none}</Row>
         <Row label={t.housing}>{j.housing ? "✓" : "—"}</Row>
+        {j.headcount && <Row label={dict.deadline.headcount}>{j.headcount}</Row>}
       </dl>
     );
   }
@@ -106,6 +108,7 @@ function Requirements({ opp, dict, lang }: { opp: AnyOpportunity; dict: Dictiona
           {t.perSem}
         </Row>
       ) : null}
+      {p.headcount && <Row label={dict.deadline.headcount}>{p.headcount}</Row>}
       {p.durationWeeks ? <Row label={t.duration}>{`${p.durationWeeks} ${t.weeks}`}</Row> : null}
       {scholarships.length > 0 && <Row label={t.scholarships}>{scholarships.join(", ")}</Row>}
     </dl>
@@ -172,6 +175,7 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
                 <Icon name="shield" className="size-3.5" />
                 {t.verified}
               </Pill>
+              {opp.type !== "AGENCY_SERVICE" && <DeadlinePill closesAt={opp.data.closesAt} dict={dict} lang={lang} />}
             </div>
             {profile && (
               <form action={toggleBookmark} className="float-right">

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { HomeLatest } from "@/components/HomeLatest";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { Icon, btn, type IconName } from "@/components/ui";
@@ -74,6 +76,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <MatchPreview h={h} />
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <HomeLatest lang={lang} dict={dict} />
+      </Suspense>
 
       {/* ───────── Paths ───────── */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">

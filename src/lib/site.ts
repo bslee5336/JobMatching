@@ -31,7 +31,7 @@ export function pageMeta(lang: Locale, path: string, title: string, description:
   };
 }
 
-type JobLd = { id: string; title: string; description: string; publishedAt: Date | null; createdAt: Date; workCountry: string; region: string; salaryMin: number; salaryMax: number | null; currency: string; org: { id: string; nameKo: string; nameEn: string | null; website?: string | null } };
+type JobLd = { id: string; title: string; description: string; publishedAt: Date | null; createdAt: Date; closesAt?: Date | null; headcount?: number | null; workCountry: string; region: string; salaryMin: number; salaryMax: number | null; currency: string; org: { id: string; nameKo: string; nameEn: string | null; website?: string | null } };
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -44,6 +44,8 @@ export function jobPostingLd(j: JobLd, orgName: string) {
     description: `<p>${escapeHtml(j.description || j.title).replace(/\n/g, "<br>")}</p>`,
     identifier: { "@type": "PropertyValue", name: "K-Bridge VN", value: j.id },
     datePosted: (j.publishedAt ?? j.createdAt).toISOString().slice(0, 10),
+    ...(j.closesAt ? { validThrough: j.closesAt.toISOString() } : {}),
+    ...(j.headcount ? { totalJobOpenings: j.headcount } : {}),
     hiringOrganization: { "@type": "Organization", name: orgName, ...(j.org.website ? { sameAs: j.org.website } : {}) },
     jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: j.region, addressCountry: j.workCountry } },
     baseSalary: { "@type": "MonetaryAmount", currency: j.currency, value: { "@type": "QuantitativeValue", minValue: j.salaryMin, ...(j.salaryMax ? { maxValue: j.salaryMax } : {}), unitText: "MONTH" } },

@@ -200,6 +200,9 @@ model CandidateProfile {
   /// 서류 검증(Phase 5): 학력·경력 증빙을 운영자가 확인한 시각
   eduVerifiedAt    DateTime?
   expVerifiedAt    DateTime?
+  /// 이력서에서 뽑은 글 (이름·연락처·생년월일·주소를 지운 것). 매칭용 임베딩과 AI 구조화에 쓴다
+  cvText           String?
+  cvUploadedAt     DateTime?
   /// 기관의 후보자 검색·추천에 익명으로 나오는 것을 허용 (본인이 계정 설정에서 끌 수 있음)
   searchable       Boolean   @default(true)
   updatedAt        DateTime  @updatedAt
@@ -276,6 +279,10 @@ model JobPosting {
   descLang            Locale
   translations        Json         @default("{}") // { ko?, vi?, en? } 설명 번역 (원문은 description)
   status              String       @default("DRAFT") // DRAFT | REVIEW(심사 보류) | OPEN | CLOSED | REMOVED(운영자 삭제)
+  /// 모집 마감 (그날 끝, 한국 시간). 지나면 자동으로 닫힌다
+  closesAt            DateTime?
+  /// 모집 인원
+  headcount           Int?
   /// 처음 공개된 시각 (저장 검색 새 글 알림, Phase 7)
   publishedAt         DateTime?
   createdAt           DateTime     @default(now())
@@ -327,6 +334,10 @@ model UniversityProgram {
   descLang                  Locale       @default(ko)
   translations              Json         @default("{}")
   status                    String       @default("DRAFT")
+  /// 모집 마감 (그날 끝, 한국 시간). 지나면 자동으로 닫힌다
+  closesAt                  DateTime?
+  /// 모집 인원
+  headcount                 Int?
   /// 처음 공개된 시각 (저장 검색 새 글 알림, Phase 7)
   publishedAt               DateTime?
   createdAt                 DateTime     @default(now())
@@ -962,12 +973,14 @@ model SavedSearch {
 
 /// 관심 저장(찜)
 model Bookmark {
-  id        String   @id @default(cuid())
-  userId    String
-  oppType   OppType
-  oppId     String
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String    @id @default(cuid())
+  userId     String
+  oppType    OppType
+  oppId      String
+  /// 마감 임박 알림을 보낸 시각
+  remindedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, oppType, oppId])
 }
@@ -1230,4 +1243,19 @@ model EmailChange {
 
   @@index([userId])
   @@index([via, doneAt, expiresAt])
+}
+
+// ───────────── Phase 11: 즉시 매칭 ─────────────
+
+/// 다시 계산할 공고 (후보자 이력서가 바뀌었을 때). 공고마다 한 줄
+model MatchQueue {
+  id           String   @id @default(cuid())
+  oppType      OppType
+  oppId        String
+  /// 새로 맞을 수 있는 후보자들
+  candidateIds String[]
+  createdAt    DateTime @default(now())
+
+  @@unique([oppType, oppId])
+  @@index([createdAt])
 }

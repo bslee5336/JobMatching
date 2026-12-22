@@ -9,6 +9,8 @@ export const PRIVATE_DOC_KINDS: readonly DocKind[] = ["PASSPORT", "BANK_STATEMEN
 /** nginx 업로드 제한(10MB) 안쪽 */
 export const DOC_MAX_BYTES = 8 * 1024 * 1024;
 export const DOC_MAX_COUNT = 30;
+/** 이력서는 /api/cv로만 올린다. 검증 대상이 아니라 보관만 하므로 상태는 FILED */
+export const RESUME_KIND = "RESUME";
 export const DOC_STATUSES = ["PENDING", "VERIFIED", "REJECTED"] as const;
 
 export type DocFormat = { ext: "pdf" | "png" | "jpg"; mime: string };

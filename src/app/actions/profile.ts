@@ -1,12 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { currentCandidate } from "@/lib/auth/org";
 import { refreshCompleteness } from "@/lib/candidate";
-import { runCandidateMatching } from "@/lib/matching/engine";
+import { afterCandidateChange } from "@/lib/matching/live";
 import { CURRENCIES, EDU_LEVELS, GOALS, JOB_CATEGORIES, KR_GRAD_LEVELS, LANGUAGE_TESTS, STUDY_LEVELS, COUNTRIES, isOneOf } from "@/lib/domain/catalog";
 import { removeVideoFile } from "@/lib/video";
 
@@ -126,8 +125,7 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
   ]);
   await refreshCompleteness(id);
   // 프로필이 바뀌면 응답을 보낸 뒤 추천을 다시 계산한다 (docs/04 §7). 실패해도 저장에는 영향 없음.
-  const userId = me.user.id;
-  after(() => runCandidateMatching(userId).catch((e) => console.error("[matching] after profile save", e)));
+  afterCandidateChange(me.user.id, id);
   refresh();
   return { ok: true };
 }
@@ -157,6 +155,7 @@ export async function addLanguageScore(_prev: FormState, formData: FormData): Pr
     data: { candidateId: me.profile.id, test, level: isTopik ? value : null, score: isTopik ? null : value, takenAt },
   });
   await refreshCompleteness(me.profile.id);
+  afterCandidateChange(me.user.id, me.profile.id);
   refresh();
   return { ok: true };
 }
@@ -167,6 +166,7 @@ export async function removeLanguageScore(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   await db.languageScore.deleteMany({ where: { id, candidateId: me.profile.id } });
   await refreshCompleteness(me.profile.id);
+  afterCandidateChange(me.user.id, me.profile.id);
   refresh();
 }
 

@@ -15,6 +15,7 @@ const join = (parts: (string | number | null | undefined | false)[]) => parts.fi
 /** 후보자 임베딩 입력: 이름·연락처·생년월일 같은 개인 식별 정보는 넣지 않는다 */
 export function candidateEmbedText(p: {
   summary: string | null;
+  cvText?: string | null;
   skills: string[];
   goals: string[];
   highestEdu: string | null;
@@ -33,7 +34,8 @@ export function candidateEmbedText(p: {
       p.skills.length && `skills ${p.skills.join(", ")}`,
       p.highestEdu && `education ${p.highestEdu}`,
       p.experienceMonths != null && `experience ${p.experienceMonths} months`,
-      clip(p.summary, 1500),
+      clip(p.summary, 1000),
+      clip(p.cvText, 1500),
     ])
   );
 }

@@ -1,5 +1,9 @@
 import "server-only";
+import { openNow, publicOrgWhere } from "@/lib/publicWhere";
 import { db } from "@/lib/db";
+import { CLOSING_SOON_DAYS, daysLeft } from "@/lib/domain/deadline";
+import { OPP_SLUG } from "@/lib/domain/catalog";
+import { setOppStatus } from "@/lib/moderation";
 import { notify, orgMemberIds } from "@/lib/notify";
 import { meetingThread, meetingTitle } from "@/lib/meetings";
 import { getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
@@ -17,6 +21,39 @@ export async function purgeExpired(now = new Date()) {
   ]);
   await db.emailChange.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 7 * 86400_000) } } });
   return chats.count + resets.count;
+}
+
+/** 마감일이 지난 공고·과정을 닫고 기관에 알린다 */
+export async function closeExpired(now = new Date()) {
+  const q = { where: { status: "OPEN", closesAt: { lt: now } }, select: { id: true, orgId: true, title: true }, take: 200 };
+  let n = 0;
+  for (const [kind, rows] of [["JOB", await db.jobPosting.findMany(q)], ["UNIV_PROGRAM", await db.universityProgram.findMany(q)]] as const) {
+    for (const r of rows) {
+      if (!(await setOppStatus(kind, r.id, "CLOSED", ["OPEN"]))) continue;
+      await notify(await orgMemberIds(r.orgId), "OPP_CLOSED", { title: r.title }, "/org/opportunities");
+      n++;
+    }
+  }
+  return n;
+}
+
+/** 찜한 글이 곧 마감되면 한 번 알린다 (이미 지원한 글은 빼고) */
+export async function remindClosing(now = new Date()) {
+  const until = new Date(now.getTime() + CLOSING_SOON_DAYS * 86400_000);
+  const q = { where: { AND: [openNow(now), { closesAt: { lte: until } }] }, select: { id: true, title: true, closesAt: true } };
+  let n = 0;
+  for (const [kind, rows] of [["JOB", await db.jobPosting.findMany(q)], ["UNIV_PROGRAM", await db.universityProgram.findMany(q)]] as const) {
+    for (const r of rows) {
+      const marks = await db.bookmark.findMany({ where: { oppType: kind, oppId: r.id, remindedAt: null, user: { status: "ACTIVE" } }, select: { id: true, userId: true } });
+      for (const b of marks) {
+        const claimed = await db.bookmark.updateMany({ where: { id: b.id, remindedAt: null }, data: { remindedAt: now } });
+        if (claimed.count === 0 || (await db.application.findFirst({ where: { oppType: kind, oppId: r.id, candidate: { userId: b.userId } }, select: { id: true } }))) continue;
+        await notify([b.userId], "BOOKMARK_CLOSING", { title: r.title, n: Math.max(0, daysLeft(r.closesAt!, now)) }, `/opportunities/${OPP_SLUG[kind]}/${r.id}`);
+        n++;
+      }
+    }
+  }
+  return n;
 }
 
 /** 확정 일정 전날 알림 (양쪽 모두) */
@@ -42,15 +79,15 @@ export async function runMeetingReminders(now = new Date()) {
   return sent;
 }
 
-const publicWhere = { status: "OPEN", org: { verifyStatus: "VERIFIED" as const } };
 const orgSelect = { select: { id: true, nameKo: true, nameVi: true, nameEn: true, country: true, region: true, verifyStatus: true, type: true, plan: true, planUntil: true } } as const;
 
 /** 저장 검색 조건에 맞고 이 시각 뒤에 처음 공개된 글 */
 async function newMatches(f: SearchFilters, since: Date): Promise<AnyOpportunity[]> {
-  const base = { ...publicWhere, ...publishedAfter(since) };
+  const service = { ...publicOrgWhere, ...publishedAfter(since) };
+  const base = { ...openNow(), ...publishedAfter(since) };
   const take = 50;
   if (f.tab === "jobs") return (await db.jobPosting.findMany({ where: { AND: [base, jobWhere(f)] }, include: { org: orgSelect }, take })).map((data) => ({ type: "JOB" as const, data }));
-  if (f.tab === "agencies") return (await db.agencyService.findMany({ where: { AND: [base, serviceWhere(f)] }, include: { org: orgSelect }, take })).map((data) => ({ type: "AGENCY_SERVICE" as const, data }));
+  if (f.tab === "agencies") return (await db.agencyService.findMany({ where: { AND: [service, serviceWhere(f)] }, include: { org: orgSelect }, take })).map((data) => ({ type: "AGENCY_SERVICE" as const, data }));
   return (await db.universityProgram.findMany({ where: { AND: [base, programWhere(f)] }, include: { org: orgSelect }, take })).map((data) => ({ type: "UNIV_PROGRAM" as const, data }));
 }
 

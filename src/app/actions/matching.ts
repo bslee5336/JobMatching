@@ -1,12 +1,14 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { currentCandidate, currentOrgMember } from "@/lib/auth/org";
 import { aiConfigured } from "@/lib/ai/claude";
 import { finishRun, startRun } from "@/lib/ai/runs";
 import { refreshCompleteness } from "@/lib/candidate";
 import { runCandidateMatching, runOrgMatching } from "@/lib/matching/engine";
+import { afterCandidateChange, shareWithOrgs } from "@/lib/matching/live";
 import { extractProfile, type Extraction } from "@/lib/matching/extract";
 import { getOpportunity } from "@/lib/opportunities";
 import { isOneOf, OPP_TYPES } from "@/lib/domain/catalog";
@@ -33,6 +35,8 @@ export async function refreshMyMatches(): Promise<MatchState> {
   const me = await currentCandidate();
   if (!me) return { error: "forbidden" };
   const r = await runCandidateMatching(me.user.id);
+  // 맞는 공고를 낸 기업·대학의 추천 목록에도 바로 반영한다
+  after(() => shareWithOrgs(me.profile.id));
   refresh();
   return r ? { ok: true, source: r.source, status: r.status } : { error: "noProfile" };
 }
@@ -126,5 +130,6 @@ export async function applyExtraction(formData: FormData) {
     db.profileExtraction.update({ where: { id: row.id }, data: { status: pick.size ? "APPLIED" : "DISCARDED" } }),
   ]);
   await refreshCompleteness(pid);
+  afterCandidateChange(me.user.id, pid);
   refresh();
 }

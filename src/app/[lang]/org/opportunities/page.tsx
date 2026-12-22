@@ -12,6 +12,8 @@ import { Alert } from "@/components/form";
 import { PlanNotice } from "@/components/PlanNotice";
 import { limitsOf } from "@/lib/domain/billing";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
+import { DeadlinePill } from "@/components/DeadlinePill";
+import { isPast } from "@/lib/domain/deadline";
 import { Pill, statusTone } from "@/components/Pill";
 import { Card, Icon, btn } from "@/components/ui";
 import { db } from "@/lib/db";
@@ -92,6 +94,7 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
                 <div className="flex flex-wrap items-center gap-2">
                   <Pill tone={statusTone(r.status)}>{dict.enums.oppStatus[r.status as keyof typeof dict.enums.oppStatus] ?? r.status}</Pill>
                   <span className="text-xs text-slate-400">{date(r.createdAt, lang)}</span>
+                  <DeadlinePill closesAt={r.closesAt} dict={dict} lang={lang} />
                 </div>
                 {r.status === "OPEN" ? (
                   <Link href={`/${lang}/opportunities/${OPP_SLUG[kind]}/${r.id}`} className="mt-1.5 block truncate font-semibold hover:text-brand-700">
@@ -123,7 +126,8 @@ async function OrgOpportunities({ lang, dict }: { lang: Locale; dict: Dictionary
                 {r.status === "REVIEW" && <StatusButton id={r.id} status="DRAFT" label={t.toDraft} />}
                 {r.status === "DRAFT" && verified && !full && <StatusButton id={r.id} status="OPEN" label={t.publish} primary />}
                 {r.status === "OPEN" && <StatusButton id={r.id} status="CLOSED" label={t.close} />}
-                {r.status === "CLOSED" && verified && !full && <StatusButton id={r.id} status="OPEN" label={t.reopen} />}
+                {r.status === "CLOSED" && isPast(r.closesAt) && <span className="self-center text-xs text-amber-700">{dict.deadline.reopenHint}</span>}
+                {r.status === "CLOSED" && verified && !full && !isPast(r.closesAt) && <StatusButton id={r.id} status="OPEN" label={t.reopen} />}
                 {r.status === "CLOSED" && <StatusButton id={r.id} status="DRAFT" label={t.toDraft} />}
               </div>
             </div>

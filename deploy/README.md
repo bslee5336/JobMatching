@@ -42,6 +42,12 @@ deploy/devsrv2/deploy.sh          # HEAD 배포 (다른 커밋·태그: deploy.s
 - 비밀번호 재설정 요청: `/ko/admin/accounts` (이메일 변경 요청도 여기). SMTP를 설정하기 전에는 모든 요청이 여기로 옵니다. 등록된 연락처로 본인을 확인하고 확인 방법을 적은 뒤 링크를 만들어 전달하세요. 운영자 계정은 메일로만 재설정됩니다.
 - 기관 심사: `/ko/admin/orgs`에서 서류를 열어 보고 승인·반려합니다. 이미 인증된 기관이 추가로 올린 서류와 이름 변경 요청은 '추가 확인' 탭에 모입니다.
 
+### 운영 화면 (Phase 11)
+
+- 회원 관리 `/ko/admin/users`, 처리 기록 `/ko/admin/audit`.
+- 이력서를 읽으려면 서버에 `pdftotext`(poppler-utils)와 `unzip`이 있어야 합니다. devsrv-2에는 이미 있습니다. 새 서버는 `sudo apt install -y poppler-utils unzip`.
+- 마감 처리, 마감 임박 알림, 남은 매칭은 10분 작업(`/api/jobs`)이 합니다.
+
 ### 운영 명령
 ```bash
 systemctl --user status chaohan-app chaohan-db

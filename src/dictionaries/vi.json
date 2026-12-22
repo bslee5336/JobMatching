@@ -236,7 +236,10 @@
     "candidates": "Tìm ứng viên",
     "leads": "Duyệt dữ liệu công khai",
     "leadSources": "Nguồn dữ liệu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "news": "Tin tức",
+    "users": "Quản lý thành viên",
+    "audit": "Nhật ký xử lý"
   },
   "enums": {
     "jobCategory": {
@@ -353,7 +356,8 @@
       "unsupported": "Loại tổ chức này chưa thể đăng tin.",
       "forbiddenVisa": "Không được chọn E-9 (EPS) vì chỉ được tuyển qua kênh chính phủ.",
       "visaRequired": "Tin làm việc tại Hàn Quốc cần chọn ít nhất một loại visa.",
-      "salaryRange": "Lương tối đa phải lớn hơn lương tối thiểu."
+      "salaryRange": "Lương tối đa phải lớn hơn lương tối thiểu.",
+      "deadline": "Hạn nộp phải từ hôm nay trở đi."
     }
   },
   "profile": {
@@ -848,7 +852,11 @@
       "EMAIL_QUEUE": "Có yêu cầu đổi email: {title}",
       "ORG_NAME_QUEUE": "{title} yêu cầu đổi tên tổ chức",
       "ORG_NAME_APPROVED": "Yêu cầu đổi tên tổ chức đã được duyệt và công khai",
-      "ORG_NAME_REJECTED": "Yêu cầu đổi tên tổ chức bị từ chối: {note}"
+      "ORG_NAME_REJECTED": "Yêu cầu đổi tên tổ chức bị từ chối: {note}",
+      "MATCH_NEW": "Có cơ hội mới phù hợp với bạn: {title}",
+      "MATCH_ORG_NEW": "Đã tìm thấy {n} ứng viên mới phù hợp với '{title}'",
+      "OPP_CLOSED": "'{title}' đã tự động đóng vì hết hạn",
+      "BOOKMARK_CLOSING": "'{title}' bạn đã lưu còn {n} ngày là hết hạn"
     }
   },
   "messages": {
@@ -1319,7 +1327,8 @@
       "PASSPORT": "Hộ chiếu",
       "BANK_STATEMENT": "Xác nhận số dư",
       "HEALTH_CHECK": "Giấy khám sức khỏe",
-      "OTHER": "Khác"
+      "OTHER": "Khác",
+      "RESUME": "CV"
     },
     "forScore": "Giấy tờ này chứng minh điểm nào?",
     "addScoreFirst": "Hãy thêm điểm ngoại ngữ ở phần trên trước.",
@@ -2103,7 +2112,7 @@
     },
     "actions": {
       "APPROVE": "Công khai kèm link gốc",
-      "APPROVE_NEWS": "Đã xem",
+      "APPROVE_NEWS": "Đăng thành tin tức",
       "INVITE": "Tạo link mời đăng ký",
       "DRAFT": "Tạo bản nháp cho đơn vị",
       "DISMISS": "Loại",
@@ -2299,5 +2308,99 @@
     "savedQueued": "Đã lưu. Tên sẽ đổi sau khi quản trị viên kiểm tra.",
     "nameRequest": "Yêu cầu đổi tên tổ chức",
     "nameNotePh": "Lý do từ chối (bắt buộc khi từ chối, tổ chức sẽ thấy)"
+  },
+  "cv": {
+    "title": "Nhận gợi ý ngay từ CV",
+    "body": "Tải CV lên, chúng tôi sẽ điền các mục còn trống trong hồ sơ và tìm ngay việc làm, chương trình học phù hợp với bạn. Nội dung bạn đã nhập không bị thay đổi.",
+    "privacyAi": "Chỉ gửi cho AI phần nội dung đã tự động xóa họ tên, liên hệ, ngày sinh và địa chỉ.",
+    "privacyRules": "Tệp chỉ được đọc trên máy chủ của chúng tôi. Nếu bạn đồng ý xử lý bằng AI, phân tích sẽ chi tiết hơn.",
+    "formats": "PDF, DOCX, tối đa 8MB.",
+    "current": "CV đã tải lên: {title} ({date})",
+    "upload": "Tải CV lên",
+    "replace": "Tải CV mới",
+    "reading": "Đang đọc CV…",
+    "matching": "Đang tìm cơ hội phù hợp… (tối đa 1 phút)",
+    "doneAi": "AI đã tính lại gợi ý cho bạn.",
+    "doneRules": "Đã tính lại gợi ý theo quy tắc.",
+    "filled": "Đã điền vào hồ sơ",
+    "nothing": "Không tìm thấy nội dung mới để điền từ CV. Hãy tự kiểm tra hồ sơ của bạn.",
+    "conflicts": "Một số nội dung khác với hồ sơ. Hãy chọn mục bạn muốn thay đổi.",
+    "applyConflicts": "Áp dụng mục đã chọn",
+    "seeMatches": "Xem gợi ý",
+    "editProfile": "Sửa hồ sơ",
+    "profileSaved": "Đã lưu. Đang tính lại gợi ý cho bạn.",
+    "errors": {
+      "tooLarge": "Tệp quá lớn (tối đa 8MB).",
+      "format": "Chỉ đọc được CV dạng PDF hoặc DOCX.",
+      "noText": "Không tìm thấy chữ trong tệp. Hãy tải bản PDF hoặc DOCX gốc, không phải ảnh quét.",
+      "rate": "Hãy thử lại sau ít phút.",
+      "forbidden": "Hãy đăng nhập bằng tài khoản người tìm việc hoặc du học sinh.",
+      "failed": "Không xử lý được. Hãy thử lại."
+    }
+  },
+  "deadline": {
+    "section": "Thời hạn tuyển",
+    "closesAt": "Hạn nộp",
+    "closesHint": "Để trống nếu muốn tuyển đến khi bạn tự đóng. Tin sẽ tự đóng vào cuối ngày này theo giờ Hàn Quốc.",
+    "headcount": "Số lượng tuyển",
+    "closed": "Đã hết hạn",
+    "today": "Hết hạn hôm nay",
+    "left": "Còn {n} ngày",
+    "sort": "Xếp theo hạn nộp gần nhất",
+    "reopenHint": "Hãy sửa hạn nộp để mở lại"
+  },
+  "members": {
+    "title": "Quản lý thành viên",
+    "subtitle": "Tìm thành viên, xem trạng thái và khóa tài khoản khi cần.",
+    "search": "Họ tên, email, tên tổ chức, số điện thoại",
+    "anyRole": "Mọi loại",
+    "anyStatus": "Tất cả, trừ đã xóa",
+    "count": "{n} thành viên",
+    "empty": "Không có thành viên phù hợp.",
+    "status": {
+      "ACTIVE": "Đang hoạt động",
+      "SUSPENDED": "Bị khóa",
+      "PENDING_CLAIM": "Chờ xác nhận",
+      "DELETED": "Đã xóa"
+    },
+    "joined": "Tham gia {date}",
+    "lastLogin": "Đăng nhập gần nhất {date}",
+    "noLogin": "Không có thiết bị đang đăng nhập",
+    "activity": "Hồ sơ {c}% · {a} đơn ứng tuyển · {e} tư vấn",
+    "history": "Xem nhật ký",
+    "reasonPh": "Lý do khóa (lưu trong nhật ký)",
+    "suspend": "Khóa tài khoản",
+    "lift": "Mở khóa"
+  },
+  "audit": {
+    "title": "Nhật ký xử lý",
+    "subtitle": "Cho biết ai đã làm gì và khi nào. Không thể sửa hoặc xóa.",
+    "search": "Họ tên, email, đối tượng",
+    "actionPh": "Hành động (ví dụ: SUSPENDED, VIEWED)",
+    "empty": "Không có bản ghi.",
+    "clearUser": "Xem toàn bộ nhật ký"
+  },
+  "cvDoc": {
+    "title": "Tạo CV của tôi",
+    "subtitle": "CV được tạo từ hồ sơ của bạn. Trong cửa sổ in, chọn 'Lưu dưới dạng PDF' để tải về.",
+    "print": "In hoặc lưu PDF",
+    "hideContact": "Ẩn liên hệ",
+    "showContact": "Hiện liên hệ",
+    "view": "Xem CV",
+    "csv": "Tải danh sách ứng viên (CSV)",
+    "experience": "Kinh nghiệm",
+    "duration": "{y} năm {m} tháng",
+    "made": "CV tạo từ hồ sơ K-Bridge VN ngày {date}",
+    "stage": "Bước",
+    "age": "Tuổi",
+    "score": "Điểm đánh giá trung bình",
+    "contactLater": "(hiện từ bước phỏng vấn)"
+  },
+  "news": {
+    "title": "Tin tuyển sinh và tuyển dụng",
+    "subtitle": "Tin tuyển sinh của trường đại học và tuyển dụng của doanh nghiệp Hàn Quốc. Bấm vào tiêu đề để mở trang gốc.",
+    "empty": "Chưa có tin nào.",
+    "latest": "Cơ hội mới",
+    "more": "Xem tất cả"
   }
 }

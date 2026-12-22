@@ -16,6 +16,7 @@ import { AiConsentCard, FeedbackButtons, MatchExplain, ScoreRing, SourcePill } f
 import { OppFacts } from "@/components/OpportunityCards";
 import { VerdictBadge } from "@/components/EligibilityPanel";
 import { RefreshMyMatches } from "@/components/RefreshMatches";
+import { CvUpload } from "@/components/CvUpload";
 import { Alert } from "@/components/form";
 import { Pill } from "@/components/Pill";
 import { Card, Icon, btn } from "@/components/ui";
@@ -35,7 +36,7 @@ export default async function MatchesPage({ params }: PageProps<"/[lang]/matches
 
 async function Matches({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await requireCandidate(lang);
-  const profile = await db.candidateProfile.findUnique({ where: { userId: user.id }, select: { id: true } });
+  const profile = await db.candidateProfile.findUnique({ where: { userId: user.id }, select: { id: true, cvUploadedAt: true, documents: { where: { kind: "RESUME" }, select: { title: true } } } });
   if (!profile) notFound();
   const t = dict.match;
   const [consent, { run, matches }] = await Promise.all([hasAiConsent(user.id), latestMatches({ direction: "TO_CANDIDATE", candidateId: profile.id })]);
@@ -45,6 +46,7 @@ async function Matches({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
     <div className="space-y-6">
       <PageHeader title={t.title} subtitle={t.subtitle} actions={<RefreshMyMatches dict={dict} />} />
+      <CvUpload lang={lang} dict={dict} aiOn={consent && configured} current={profile.cvUploadedAt && profile.documents[0] ? { title: profile.documents[0].title, date: date(profile.cvUploadedAt, lang) } : null} />
       {!consent && <AiConsentCard granted={false} configured={configured} dict={dict} />}
       {run && (
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">

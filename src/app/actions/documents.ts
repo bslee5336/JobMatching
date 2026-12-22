@@ -17,6 +17,8 @@ export async function deleteDocument(formData: FormData) {
   if (!doc) return;
   await db.candidateDocument.delete({ where: { id } });
   await removeDocumentFile(doc.file);
+  // 이력서를 지우면 거기서 뽑은 글도 지운다
+  if (doc.kind === "RESUME") await db.candidateProfile.update({ where: { id: me.profile.id }, data: { cvText: null, cvUploadedAt: null } });
   refresh();
 }
 

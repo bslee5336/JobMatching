@@ -145,7 +145,7 @@ export function ProfileForm({ values, dict }: { values: ProfileFormValues; dict:
 
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-2xl border bg-white/90 p-3 shadow-float backdrop-blur">
         {state?.error && <Alert tone="error">{dict.form.errors[state.error as keyof typeof dict.form.errors] ?? dict.form.errors.invalid}</Alert>}
-        {state?.ok && !pending && <Alert tone="success">{dict.form.saved}</Alert>}
+        {state?.ok && !pending && <Alert tone="success">{dict.cv.profileSaved}</Alert>}
         <button disabled={pending} className={`${btn.base} ${btn.primary} ${btn.md} min-w-28`}>
           {pending ? dict.form.saving : dict.form.save}
         </button>

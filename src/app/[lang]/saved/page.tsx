@@ -12,6 +12,7 @@ import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { date, fill } from "@/lib/format";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/PageHeader";
 import { OpportunityCard } from "@/components/OpportunityCards";
+import { isPast } from "@/lib/domain/deadline";
 import { Pill } from "@/components/Pill";
 import { Card, Icon, btn } from "@/components/ui";
 
@@ -93,7 +94,7 @@ async function Saved({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {marks.map((b) => {
             const opp = opps.get(b.oppId);
-            const open = opp && opp.data.status === "OPEN" && opp.data.org.verifyStatus === "VERIFIED";
+            const open = opp && opp.data.status === "OPEN" && opp.data.org.verifyStatus === "VERIFIED" && (opp.type === "AGENCY_SERVICE" || !isPast(opp.data.closesAt));
             return (
               <div key={b.id} className="space-y-2">
                 {opp && open ? (

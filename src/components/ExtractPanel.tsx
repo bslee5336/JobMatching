@@ -11,7 +11,7 @@ import { Card, Icon, btn } from "./ui";
 type FieldKey = keyof Dictionary["ai"]["fields"];
 const FIELDS: FieldKey[] = ["jobCategories", "skills", "experienceMonths", "highestEdu", "goals", "studyLevels", "majors"];
 
-function valueLabel(e: Extraction, f: FieldKey, dict: Dictionary): string | null {
+export function valueLabel(e: Extraction, f: FieldKey, dict: Dictionary): string | null {
   const en = dict.enums;
   const join = (xs: string[], table?: Record<string, string>) => (xs.length ? xs.map((x) => table?.[x] ?? x).join(", ") : null);
   switch (f) {

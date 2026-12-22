@@ -59,7 +59,8 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             </form>
           </div>
         )}
-        <EmailForm dict={dict} />
+        {/* 요청이 생기거나 취소되면 폼을 새로 그려 지난 안내 문구가 남지 않게 한다 */}
+        <EmailForm key={change?.id ?? "none"} dict={dict} />
       </FormSection>
 
       <FormSection title={t.devices}>

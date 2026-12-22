@@ -14,7 +14,7 @@ import { Icon, Logo, btn } from "./ui";
 /** 세션 확인 전에도 그대로 보이는 정적 헤더 틀 */
 export function HeaderShell({ lang, children }: { lang: Locale; children?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+    <header className="print:hidden sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <Link href={`/${lang}`} aria-label="K-Bridge VN">
           <Logo />

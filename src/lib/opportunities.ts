@@ -1,4 +1,5 @@
 import "server-only";
+import { openNow, publicOrgWhere } from "@/lib/publicWhere";
 import { policy } from "@/lib/rules";
 import { db } from "@/lib/db";
 import { type OppTypeCode } from "@/lib/domain/catalog";
@@ -31,14 +32,13 @@ export function orgName(org: Pick<OrgBrief, "nameKo" | "nameVi" | "nameEn">, lan
 }
 
 /** 후보자에게 공개되는 기회: 기관이 인증됐고 상태가 OPEN */
-const publicWhere = { status: "OPEN", org: { verifyStatus: "VERIFIED" as const } };
 
 /** grad: 국내 대학 졸업생이 지원할 수 있는 D-10·E-7 공고만 */
 export type JobFilters = { country?: string; category?: string; q?: string; grad?: boolean };
 
 export async function listPublicJobs(f: JobFilters) {
   const rows = await db.jobPosting.findMany({
-    where: { ...publicWhere, ...jobWhere(f) },
+    where: { ...openNow(), ...jobWhere(f) },
     include: { org: orgSelect },
     orderBy: { createdAt: "desc" },
     take: 60,
@@ -48,7 +48,7 @@ export async function listPublicJobs(f: JobFilters) {
 
 export async function listPublicAgencyServices(q?: string) {
   const rows = await db.agencyService.findMany({
-    where: { ...publicWhere, ...serviceWhere({ q }) },
+    where: { ...publicOrgWhere, ...serviceWhere({ q }) },
     include: { org: orgSelect },
     orderBy: { createdAt: "desc" },
     take: 60,
@@ -58,7 +58,7 @@ export async function listPublicAgencyServices(q?: string) {
 
 export async function listPublicPrograms(f: { level?: string; q?: string }) {
   const rows = await db.universityProgram.findMany({
-    where: { ...publicWhere, ...programWhere(f) },
+    where: { ...openNow(), ...programWhere(f) },
     include: { org: orgSelect },
     orderBy: { createdAt: "desc" },
     take: 60,
@@ -66,10 +66,23 @@ export async function listPublicPrograms(f: { level?: string; q?: string }) {
   return featuredFirst(rows);
 }
 
+/** 홈: 새로 공개된 공고·과정·서비스 */
+export async function latestPublicOpportunities(take: number): Promise<AnyOpportunity[]> {
+  const rest = { include: { org: orgSelect }, orderBy: { publishedAt: { sort: "desc" as const, nulls: "last" as const } }, take };
+  const [jobs, services, programs] = await Promise.all([
+    db.jobPosting.findMany({ where: openNow(), ...rest }),
+    db.agencyService.findMany({ where: publicOrgWhere, ...rest }),
+    db.universityProgram.findMany({ where: openNow(), ...rest }),
+  ]);
+  const all: AnyOpportunity[] = [...jobs.map((data) => ({ type: "JOB" as const, data })), ...services.map((data) => ({ type: "AGENCY_SERVICE" as const, data })), ...programs.map((data) => ({ type: "UNIV_PROGRAM" as const, data }))];
+  return all.sort((a, b) => (b.data.publishedAt?.getTime() ?? 0) - (a.data.publishedAt?.getTime() ?? 0)).slice(0, take);
+}
+
 /** 한 기관이 공개한 공고·서비스·과정 */
 export async function listOrgPublicOpportunities(orgId: string): Promise<AnyOpportunity[]> {
-  const q = { where: { ...publicWhere, orgId }, include: { org: orgSelect }, orderBy: { createdAt: "desc" as const }, take: 60 };
-  const [jobs, services, programs] = await Promise.all([db.jobPosting.findMany(q), db.agencyService.findMany(q), db.universityProgram.findMany(q)]);
+  const rest = { include: { org: orgSelect }, orderBy: { createdAt: "desc" as const }, take: 60 };
+  const q = { where: { ...openNow(), orgId }, ...rest };
+  const [jobs, services, programs] = await Promise.all([db.jobPosting.findMany(q), db.agencyService.findMany({ where: { ...publicOrgWhere, orgId }, ...rest }), db.universityProgram.findMany(q)]);
   return [...jobs.map((data) => ({ type: "JOB" as const, data })), ...services.map((data) => ({ type: "AGENCY_SERVICE" as const, data })), ...programs.map((data) => ({ type: "UNIV_PROGRAM" as const, data }))];
 }
 
@@ -84,13 +97,13 @@ export type AnyOpportunity =
 
 /** 기회 하나를 읽는다. publicOnly면 공개 상태인 것만. */
 export async function getOpportunity(type: OppTypeCode, id: string, publicOnly = true): Promise<AnyOpportunity | null> {
-  const where = publicOnly ? { id, ...publicWhere } : { id };
+  const where = publicOnly ? { id, ...openNow() } : { id };
   if (type === "JOB") {
     const data = await db.jobPosting.findFirst({ where, include: { org: orgSelect } });
     return data && { type, data };
   }
   if (type === "AGENCY_SERVICE") {
-    const data = await db.agencyService.findFirst({ where, include: { org: orgSelect } });
+    const data = await db.agencyService.findFirst({ where: publicOnly ? { id, ...publicOrgWhere } : { id }, include: { org: orgSelect } });
     return data && { type, data };
   }
   const data = await db.universityProgram.findFirst({ where, include: { org: orgSelect } });

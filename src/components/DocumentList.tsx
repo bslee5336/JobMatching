@@ -22,7 +22,7 @@ export function DocumentList({ docs, dict, lang, owner = false }: { docs: DocRow
               <a href={`/api/documents/${d.id}`} target="_blank" rel="noopener noreferrer" className="truncate font-medium text-brand-700 hover:underline">
                 {d.title}
               </a>
-              <Pill tone={tone(d.status)}>{t.status[d.status as keyof typeof t.status] ?? d.status}</Pill>
+              {d.status !== "FILED" && <Pill tone={tone(d.status)}>{t.status[d.status as keyof typeof t.status] ?? d.status}</Pill>}
             </span>
             {owner && (
               <span className="flex items-center gap-3 text-xs">

@@ -1,4 +1,5 @@
 import "server-only";
+import { openNow, publicOrgWhere } from "@/lib/publicWhere";
 import { db } from "@/lib/db";
 import { aiConfigured } from "@/lib/ai/claude";
 import { finishRun, startRun, type RunStatus } from "@/lib/ai/runs";
@@ -18,6 +19,7 @@ import {
   type Reason,
   type StoredGap,
 } from "./features";
+import { allow } from "@/lib/ratelimit";
 import { similarities } from "./vectors";
 import { guardRankings, passRate, type AiRanking, type GuardItem } from "./guard";
 import { claudeReranker, DEFAULT_WEIGHTS, type Reranker, type RerankOutcome } from "./rerank";
@@ -27,10 +29,11 @@ import { claudeReranker, DEFAULT_WEIGHTS, type Reranker, type RerankOutcome } fr
 
 export const TOP_K_CANDIDATE = 15;
 export const TOP_K_ORG = 20;
+/** 하루 AI 재순위 횟수 상한 (넘으면 규칙 점수로 계산 — 비용 보호) */
+const AI_RUNS_PER_DAY = { candidate: 20, org: 60 };
 const MIN_PASS_RATE = 0.7; // 이보다 낮으면 한 번 다시 요청
 
 const orgSelect = { select: { id: true, nameKo: true, nameVi: true, nameEn: true, country: true, region: true, verifyStatus: true, type: true, plan: true, planUntil: true } } as const;
-const publicWhere = { status: "OPEN", org: { verifyStatus: "VERIFIED" as const } };
 
 export async function hasAiConsent(userId: string) {
   return !!(await db.consent.findFirst({ where: { userId, kind: "AI_PROCESSING", revokedAt: null }, select: { id: true } }));
@@ -72,9 +75,9 @@ export function toOppInput(o: AnyOpportunity): OppMatchInput {
 
 export async function allPublicOpportunities(): Promise<AnyOpportunity[]> {
   const [jobs, services, programs] = await Promise.all([
-    db.jobPosting.findMany({ where: publicWhere, include: { org: orgSelect }, take: 500 }),
-    db.agencyService.findMany({ where: publicWhere, include: { org: orgSelect }, take: 500 }),
-    db.universityProgram.findMany({ where: publicWhere, include: { org: orgSelect }, take: 500 }),
+    db.jobPosting.findMany({ where: openNow(), include: { org: orgSelect }, take: 500 }),
+    db.agencyService.findMany({ where: publicOrgWhere, include: { org: orgSelect }, take: 500 }),
+    db.universityProgram.findMany({ where: openNow(), include: { org: orgSelect }, take: 500 }),
   ]);
   return [
     ...jobs.map((data) => ({ type: "JOB" as const, data })),
@@ -156,7 +159,7 @@ export async function runCandidateMatching(userId: string, reranker: Reranker = 
   let error: string | null = null;
 
   const facts = toAiFacts(input);
-  if (top.length > 0 && aiConfigured() && (await hasAiConsent(userId))) {
+  if (top.length > 0 && aiConfigured() && (await hasAiConsent(userId)) && (await allow(`aimatch:u:${userId}`, AI_RUNS_PER_DAY.candidate, 86400))) {
     const items: GuardItem[] = top.map((s) => ({ id: s.key, facts, opp: s.subject.oppInput, openRuleCodes: openIssues(s.verdict).map((r) => r.code) }));
     const { outcome, guard } = await rerankWithGuard(
       () =>
@@ -248,7 +251,7 @@ export async function runOrgMatching(opp: AnyOpportunity, reranker: Reranker = c
   let dropped = 0;
   let error: string | null = null;
 
-  if (aiItems.length > 0 && aiConfigured()) {
+  if (aiItems.length > 0 && aiConfigured() && (await allow(`aimatch:o:${opp.data.org.id}`, AI_RUNS_PER_DAY.org, 86400))) {
     const items: GuardItem[] = aiItems.map(({ alias, s }) => ({ id: alias, facts: toAiFacts(s.subject.input), opp: oppInput, openRuleCodes: openIssues(s.verdict).map((r) => r.code) }));
     const { outcome, guard } = await rerankWithGuard(
       () =>

@@ -1,4 +1,5 @@
 import "server-only";
+import { openNow, publicOrgWhere } from "@/lib/publicWhere";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -39,7 +40,6 @@ async function candidateInput(ctx: ToolContext) {
   return { profile: p, input: toMatchInput(p, ctx.locale) };
 }
 
-const publicWhere = { status: "OPEN", org: { verifyStatus: "VERIFIED" as const } };
 const orgSelect = { select: { id: true, nameKo: true, nameVi: true, nameEn: true, country: true, region: true, verifyStatus: true, type: true, plan: true, planUntil: true } } as const;
 
 export const TOOLS: Record<string, ToolDef> = {
@@ -70,9 +70,9 @@ export const TOOLS: Record<string, ToolDef> = {
       const text = kw ? { OR: [{ title: { contains: kw, mode: "insensitive" as const } }, { description: { contains: kw, mode: "insensitive" as const } }] } : {};
       const want = (t: string) => q.type === "ANY" || q.type === t;
       const [jobs, services, programs] = await Promise.all([
-        want("JOB") ? db.jobPosting.findMany({ where: { ...publicWhere, ...text, ...(q.workCountry ? { workCountry: q.workCountry } : {}) }, include: { org: orgSelect }, take: 100 }) : [],
-        want("AGENCY_SERVICE") ? db.agencyService.findMany({ where: { ...publicWhere, ...text }, include: { org: orgSelect }, take: 100 }) : [],
-        want("UNIV_PROGRAM") ? db.universityProgram.findMany({ where: { ...publicWhere, ...text }, include: { org: orgSelect }, take: 100 }) : [],
+        want("JOB") ? db.jobPosting.findMany({ where: { ...openNow(), ...text, ...(q.workCountry ? { workCountry: q.workCountry } : {}) }, include: { org: orgSelect }, take: 100 }) : [],
+        want("AGENCY_SERVICE") ? db.agencyService.findMany({ where: { ...publicOrgWhere, ...text }, include: { org: orgSelect }, take: 100 }) : [],
+        want("UNIV_PROGRAM") ? db.universityProgram.findMany({ where: { ...openNow(), ...text }, include: { org: orgSelect }, take: 100 }) : [],
       ]);
       const all: AnyOpportunity[] = [
         ...jobs.map((data) => ({ type: "JOB" as const, data })),

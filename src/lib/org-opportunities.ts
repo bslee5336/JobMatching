@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { deadlineInput } from "@/lib/domain/deadline";
 import { ORG_OPP_TYPE, type OppTypeCode } from "@/lib/domain/catalog";
 import type { OppValues } from "@/components/OpportunityForm";
 
@@ -13,13 +14,13 @@ export function oppKindOf(orgType: string): OppTypeCode | null {
   return ORG_OPP_TYPE[orgType as keyof typeof ORG_OPP_TYPE] ?? null;
 }
 
-export type OrgOppRow = { id: string; title: string; status: string; createdAt: Date; applicants: number };
+export type OrgOppRow = { id: string; title: string; status: string; createdAt: Date; applicants: number; closesAt: Date | null };
 
 /** 기관이 등록한 기회 목록 + 지원자 수 */
 export async function listOrgOpportunities(orgId: string, kind: OppTypeCode): Promise<OrgOppRow[]> {
   if (kind === "AGENCY_SERVICE") {
     const rows = await db.agencyService.findMany({ where: { orgId }, orderBy: { createdAt: "desc" }, include: { _count: { select: { engagements: true } } } });
-    return rows.map((r) => ({ id: r.id, title: r.title, status: r.status, createdAt: r.createdAt, applicants: r._count.engagements }));
+    return rows.map((r) => ({ id: r.id, title: r.title, status: r.status, createdAt: r.createdAt, applicants: r._count.engagements, closesAt: null }));
   }
   const counts = new Map(
     (await db.application.groupBy({ by: ["oppId"], where: { orgId, oppType: kind }, _count: true })).map((g) => [g.oppId, g._count]),
@@ -28,7 +29,7 @@ export async function listOrgOpportunities(orgId: string, kind: OppTypeCode): Pr
     kind === "JOB"
       ? await db.jobPosting.findMany({ where: { orgId }, orderBy: { createdAt: "desc" } })
       : await db.universityProgram.findMany({ where: { orgId }, orderBy: { createdAt: "desc" } });
-  return rows.map((r) => ({ id: r.id, title: r.title, status: r.status, createdAt: r.createdAt, applicants: counts.get(r.id) ?? 0 }));
+  return rows.map((r) => ({ id: r.id, title: r.title, status: r.status, createdAt: r.createdAt, applicants: counts.get(r.id) ?? 0, closesAt: r.closesAt }));
 }
 
 const s = (v: number | string | null | undefined) => (v === null || v === undefined ? "" : String(v));
@@ -50,6 +51,8 @@ export async function getOrgOpportunityValues(orgId: string, kind: OppTypeCode, 
       salaryMax: s(j.salaryMax),
       currency: j.currency,
       housing: j.housing,
+      closesAt: deadlineInput(j.closesAt),
+      headcount: s(j.headcount),
       region: j.region,
       description: j.description,
       descLang: j.descLang,
@@ -88,6 +91,8 @@ export async function getOrgOpportunityValues(orgId: string, kind: OppTypeCode, 
     tuitionKrwPerSem: s(p.tuitionKrwPerSem),
     dormKrwPerSem: s(p.dormKrwPerSem),
     minFundsUsd: s(p.minFundsUsd),
+    closesAt: deadlineInput(p.closesAt),
+    headcount: s(p.headcount),
     acceptsAgencyApplications: p.acceptsAgencyApplications,
     description: p.description,
     descLang: p.descLang,

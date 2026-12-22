@@ -42,7 +42,7 @@ describe("site metadata", () => {
 
 it("menu items depend on role and organization type", () => {
   const paths = (r?: string, o?: string) => navItems(r, o, ko as unknown as Dictionary).map((i) => i.path);
-  expect(paths()).toEqual(["/opportunities"]);
+  expect(paths()).toEqual(["/opportunities", "/news"]);
   expect(paths("ORG_MEMBER", "STUDY_AGENCY")).not.toContain("/org/candidates");
   expect(paths("ORG_MEMBER", "COMPANY")).toContain("/org/candidates");
   expect(paths("ORG_MEMBER", "LABOR_AGENT")).toContain("/org/workers");

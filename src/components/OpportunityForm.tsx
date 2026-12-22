@@ -211,6 +211,19 @@ export function OpportunityForm({
         </>
       )}
 
+      {kind !== "AGENCY_SERVICE" && (
+        <FormSection title={dict.deadline.section}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={dict.deadline.closesAt} hint={dict.deadline.closesHint}>
+              <input name="closesAt" type="date" defaultValue={str(values.closesAt)} className={inputCls} />
+            </Field>
+            <Field label={dict.deadline.headcount}>
+              <input name="headcount" type="number" min={1} max={9999} defaultValue={str(values.headcount)} className={inputCls} />
+            </Field>
+          </div>
+        </FormSection>
+      )}
+
       <FormSection title={t.sections.description}>
         <div className="space-y-4">
           <Field label={f.description}>

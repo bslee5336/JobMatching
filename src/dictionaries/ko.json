@@ -236,7 +236,10 @@
     "candidates": "후보자 찾기",
     "leads": "공개 데이터 검수",
     "leadSources": "데이터 출처",
-    "menu": "메뉴"
+    "menu": "메뉴",
+    "news": "소식",
+    "users": "회원 관리",
+    "audit": "처리 기록"
   },
   "enums": {
     "jobCategory": {
@@ -353,7 +356,8 @@
       "unsupported": "이 기관 유형은 아직 등록할 수 없습니다.",
       "forbiddenVisa": "E-9(고용허가제)은 정부 간 경로로만 알선할 수 있어 선택할 수 없습니다.",
       "visaRequired": "한국 근무 공고는 비자 유형을 하나 이상 선택해야 합니다.",
-      "salaryRange": "최대 급여는 최소 급여보다 커야 합니다."
+      "salaryRange": "최대 급여는 최소 급여보다 커야 합니다.",
+      "deadline": "마감일은 오늘 이후 날짜로 정해 주세요."
     }
   },
   "profile": {
@@ -848,7 +852,11 @@
       "EMAIL_QUEUE": "이메일 변경 요청이 있습니다: {title}",
       "ORG_NAME_QUEUE": "{title}에서 기관 이름 변경을 요청했습니다",
       "ORG_NAME_APPROVED": "기관 이름 변경이 승인되어 공개되었습니다",
-      "ORG_NAME_REJECTED": "기관 이름 변경이 반려되었습니다: {note}"
+      "ORG_NAME_REJECTED": "기관 이름 변경이 반려되었습니다: {note}",
+      "MATCH_NEW": "나에게 맞는 새 기회가 올라왔습니다: {title}",
+      "MATCH_ORG_NEW": "'{title}'에 맞는 새 후보자 {n}명을 찾았습니다",
+      "OPP_CLOSED": "'{title}'이(가) 마감일이 지나 자동으로 닫혔습니다",
+      "BOOKMARK_CLOSING": "찜한 '{title}'의 마감이 {n}일 남았습니다"
     }
   },
   "messages": {
@@ -1319,7 +1327,8 @@
       "PASSPORT": "여권",
       "BANK_STATEMENT": "잔고증명서",
       "HEALTH_CHECK": "건강검진서",
-      "OTHER": "기타"
+      "OTHER": "기타",
+      "RESUME": "이력서"
     },
     "forScore": "어느 성적의 증빙인가요?",
     "addScoreFirst": "먼저 위에서 어학 성적을 추가해 주세요.",
@@ -2103,7 +2112,7 @@
     },
     "actions": {
       "APPROVE": "원문 링크로 공개",
-      "APPROVE_NEWS": "확인함",
+      "APPROVE_NEWS": "소식으로 공개",
       "INVITE": "등록 요청 링크",
       "DRAFT": "기관 초안 만들기",
       "DISMISS": "제외",
@@ -2299,5 +2308,99 @@
     "savedQueued": "저장했습니다. 이름은 운영자가 확인한 뒤 바뀝니다.",
     "nameRequest": "기관 이름 변경 요청",
     "nameNotePh": "반려 사유 (반려 시 필수, 기관에 보입니다)"
+  },
+  "cv": {
+    "title": "이력서로 바로 추천받기",
+    "body": "이력서를 올리면 프로필의 빈 칸을 채우고, 나에게 맞는 일자리와 유학 과정을 바로 찾아 드립니다. 이미 적은 내용은 바꾸지 않습니다.",
+    "privacyAi": "이름·연락처·생년월일·주소를 자동으로 지운 글만 AI로 보냅니다.",
+    "privacyRules": "파일은 서버 안에서만 읽습니다. AI 처리에 동의하면 더 자세히 분석합니다.",
+    "formats": "PDF·DOCX, 최대 8MB.",
+    "current": "올린 이력서: {title} ({date})",
+    "upload": "이력서 올리기",
+    "replace": "새 이력서 올리기",
+    "reading": "이력서를 읽고 있습니다…",
+    "matching": "맞는 기회를 찾고 있습니다… (최대 1분)",
+    "doneAi": "AI가 추천을 새로 계산했습니다.",
+    "doneRules": "규칙 기반으로 추천을 새로 계산했습니다.",
+    "filled": "프로필에 채운 내용",
+    "nothing": "이력서에서 새로 채울 내용을 찾지 못했습니다. 프로필을 직접 확인해 주세요.",
+    "conflicts": "프로필과 다른 내용이 있습니다. 바꿀 항목만 고르세요.",
+    "applyConflicts": "고른 항목 반영",
+    "seeMatches": "추천 보기",
+    "editProfile": "프로필 고치기",
+    "profileSaved": "저장했습니다. 추천을 새로 계산하고 있습니다.",
+    "errors": {
+      "tooLarge": "파일이 너무 큽니다 (최대 8MB).",
+      "format": "PDF나 DOCX 이력서만 읽을 수 있습니다.",
+      "noText": "파일에서 글을 찾지 못했습니다. 스캔한 그림이 아닌 원본 PDF나 DOCX를 올려 주세요.",
+      "rate": "잠시 후 다시 시도해 주세요.",
+      "forbidden": "구직자·유학생 계정으로 로그인하세요.",
+      "failed": "처리하지 못했습니다. 다시 시도해 주세요."
+    }
+  },
+  "deadline": {
+    "section": "모집 기간",
+    "closesAt": "마감일",
+    "closesHint": "비워 두면 직접 닫을 때까지 모집합니다. 한국 시간으로 그날 끝에 자동으로 닫힙니다.",
+    "headcount": "모집 인원",
+    "closed": "마감",
+    "today": "오늘 마감",
+    "left": "D-{n}",
+    "sort": "마감 임박순으로 보기",
+    "reopenHint": "마감일을 고치면 다시 열 수 있습니다"
+  },
+  "members": {
+    "title": "회원 관리",
+    "subtitle": "회원을 찾아 상태를 확인하고, 필요하면 이용을 정지합니다.",
+    "search": "이름, 이메일, 기관명, 전화번호",
+    "anyRole": "모든 유형",
+    "anyStatus": "탈퇴 제외 전체",
+    "count": "{n}명",
+    "empty": "해당하는 회원이 없습니다.",
+    "status": {
+      "ACTIVE": "이용 중",
+      "SUSPENDED": "정지",
+      "PENDING_CLAIM": "본인 확인 전",
+      "DELETED": "탈퇴"
+    },
+    "joined": "{date} 가입",
+    "lastLogin": "최근 로그인 {date}",
+    "noLogin": "로그인 중인 기기 없음",
+    "activity": "프로필 {c}% · 지원 {a}건 · 상담 {e}건",
+    "history": "처리 기록 보기",
+    "reasonPh": "정지 사유 (처리 기록에 남습니다)",
+    "suspend": "이용 정지",
+    "lift": "정지 풀기"
+  },
+  "audit": {
+    "title": "처리 기록",
+    "subtitle": "누가 언제 무엇을 했는지 보여 줍니다. 고치거나 지울 수 없습니다.",
+    "search": "이름, 이메일, 대상",
+    "actionPh": "동작 (예: SUSPENDED, VIEWED)",
+    "empty": "기록이 없습니다.",
+    "clearUser": "전체 기록 보기"
+  },
+  "cvDoc": {
+    "title": "내 이력서 만들기",
+    "subtitle": "프로필로 만든 이력서입니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로 받을 수 있습니다.",
+    "print": "인쇄·PDF 저장",
+    "hideContact": "연락처 숨기기",
+    "showContact": "연락처 보이기",
+    "view": "이력서 보기",
+    "csv": "지원자 목록 내려받기 (CSV)",
+    "experience": "경력",
+    "duration": "{y}년 {m}개월",
+    "made": "K-Bridge VN 프로필로 {date}에 만든 이력서",
+    "stage": "단계",
+    "age": "나이",
+    "score": "평가 평균",
+    "contactLater": "(면접 단계부터 공개)"
+  },
+  "news": {
+    "title": "모집·채용 소식",
+    "subtitle": "한국 대학의 모집과 한국 기업의 채용 소식입니다. 제목을 누르면 원문 사이트로 이동합니다.",
+    "empty": "아직 소식이 없습니다.",
+    "latest": "새로 올라온 기회",
+    "more": "모두 보기"
   }
 }

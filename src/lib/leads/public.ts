@@ -15,6 +15,17 @@ export async function listPublicLeads(q?: string) {
   return rows.map((r) => ({ ...r, data: r.data as LeadData }));
 }
 
+/** 운영자가 공개로 승인한 모집·채용 소식 */
+export async function listPublicNews(take = 60) {
+  const rows = await db.externalLead.findMany({
+    where: { kind: "NEWS", status: "APPROVED", url: { not: null }, OR: [{ closesAt: null }, { closesAt: { gte: new Date() } }] },
+    orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { reviewedAt: "desc" }],
+    take,
+    select: { id: true, title: true, orgName: true, url: true, closesAt: true, publishedAt: true, reviewedAt: true, firstSeenAt: true, data: true },
+  });
+  return rows.map((r) => ({ ...r, data: r.data as LeadData }));
+}
+
 /** 등록 요청 링크(가입 화면 ?lead=)로 연결된 항목. 기한이 지났거나 이미 연결됐으면 null */
 export async function leadByToken(token: string | undefined) {
   if (!token || token.length < 20 || token.length > 100) return null;

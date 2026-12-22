@@ -22,6 +22,7 @@ import { aiConfigured } from "@/lib/ai/claude";
 import { hasAiConsent } from "@/lib/matching/engine";
 import { AiConsentCard } from "@/components/MatchParts";
 import { ExtractPanel } from "@/components/ExtractPanel";
+import { CvUpload } from "@/components/CvUpload";
 import { GuardianSection } from "@/components/GuardianSection";
 
 export default async function ProfilePage({ params }: PageProps<"/[lang]/profile">) {
@@ -51,15 +52,17 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     db.videoTranscript.findUnique({ where: { candidateId: p.id } }),
   ]);
   const configured = aiConfigured();
+  const resume = docs.find((d) => d.kind === "RESUME");
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-5">
+        <CvUpload lang={lang} dict={dict} aiOn={consent && configured} current={p.cvUploadedAt && resume ? { title: resume.title, date: date(p.cvUploadedAt, lang) } : null} />
         <AiConsentCard granted={consent} configured={configured} dict={dict} />
         {consent && configured && <ExtractPanel summary={p.summary ?? ""} dict={dict} />}
         <ProfileForm
           // AI 추출값을 반영하면 폼 기본값을 새로 읽도록 다시 마운트한다
-          key={lastApplied?.id ?? "base"}
+          key={`${lastApplied?.id ?? "base"}:${p.cvUploadedAt?.getTime() ?? 0}`}
           dict={dict}
           values={{
             name: user.name,

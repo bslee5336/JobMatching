@@ -164,6 +164,10 @@ const MESSAGE_APP = ["SCREENING", "INTERVIEW", "OFFERED", "ACCEPTED", "VISA_PROC
 const MESSAGE_ENG = ["ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS", "COMPLETED"];
 export const canMessage = (kind: "app" | "eng", status: string) => (kind === "app" ? MESSAGE_APP : MESSAGE_ENG).includes(status);
 
+/** 연락처를 보여 주는 단계 (지원: 면접부터, 상담: 수락부터) */
+export const CONTACT_APP = ["INTERVIEW", "OFFERED", "ACCEPTED", "VISA_PROCESSING", "COMPLETED"];
+export const CONTACT_ENG = ["ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS", "COMPLETED"];
+
 /** 유학원이 대행 지원·위임을 받을 수 있는 상담 단계 */
 export const DELEGABLE_ENG = ["ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS"];
 

@@ -1,7 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
+import { rematchFreshEmbeddings, runMatchQueue } from "@/lib/matching/live";
 import { runDueSyncs } from "@/lib/leads/sync";
-import { purgeExpired, runMeetingReminders, runSavedSearchAlerts } from "@/lib/jobs";
+import { closeExpired, purgeExpired, remindClosing, runMeetingReminders, runSavedSearchAlerts } from "@/lib/jobs";
 
 // 주기 작업 실행 (서버 안에서만): deploy/devsrv2/ai-jobs.sh가 10분마다 127.0.0.1로 부른다.
 // JOBS_SECRET이 없으면 꺼져 있다. nginx는 Host를 공개 도메인으로 넘기므로, Host가 루프백이 아닌 요청은 받지 않는다.
@@ -20,7 +21,14 @@ export async function POST(req: Request) {
   const reminders = await runMeetingReminders(now);
   const alerts = await runSavedSearchAlerts(now);
   const purged = await purgeExpired(now);
+  const closed = await closeExpired(now);
+  const closing = await remindClosing(now);
   // 공개 데이터 수집(Phase 9)은 몇 분 걸릴 수 있어 응답 뒤에 돌린다. 출처별 주기와 중복 실행은 안에서 확인한다
+  // 즉시 매칭(Phase 11)에서 남은 공고와, 임베딩이 새로 나온 후보자
+  after(async () => {
+    await runMatchQueue(10).catch((e) => console.error("[live] queue", e instanceof Error ? e.message : e));
+    await rematchFreshEmbeddings(now).catch((e) => console.error("[live] embeddings", e instanceof Error ? e.message : e));
+  });
   after(() => runDueSyncs(now).catch((e) => console.error("[leads]", e instanceof Error ? e.message : e)));
-  return Response.json({ reminders, alerts, purged });
+  return Response.json({ reminders, alerts, purged, closed, closing });
 }

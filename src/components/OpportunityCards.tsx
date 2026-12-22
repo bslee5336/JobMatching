@@ -8,6 +8,7 @@ import { isFeatured, orgName } from "@/lib/opportunities";
 import { OPP_SLUG } from "@/lib/domain/catalog";
 import { money, moneyRange } from "@/lib/format";
 import { VerdictBadge } from "./EligibilityPanel";
+import { DeadlinePill } from "./DeadlinePill";
 import { Pill } from "./Pill";
 import { Icon, type IconName } from "./ui";
 
@@ -80,6 +81,7 @@ export function OpportunityCard({
   verdict?: Verdict;
 }) {
   const href = `/${lang}/opportunities/${OPP_SLUG[opp.type]}/${opp.data.id}`;
+  const closesAt = opp.type === "AGENCY_SERVICE" ? null : opp.data.closesAt;
   const visas = opp.type === "JOB" ? opp.data.visaTypes : [];
   return (
     <Link
@@ -99,8 +101,9 @@ export function OpportunityCard({
       <div className="mt-4 flex flex-col gap-1.5">
         <OppFacts opp={opp} dict={dict} lang={lang} />
       </div>
-      {(visas.length > 0 || (opp.type === "JOB" && opp.data.housing)) && (
+      {(visas.length > 0 || (opp.type === "JOB" && opp.data.housing) || closesAt) && (
         <div className="mt-4 flex flex-wrap gap-1.5">
+          <DeadlinePill closesAt={closesAt} dict={dict} lang={lang} />
           {visas.map((v) => (
             <Pill key={v} tone="brand">
               {v}

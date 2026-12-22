@@ -236,7 +236,10 @@
     "candidates": "Find candidates",
     "leads": "Public data review",
     "leadSources": "Data sources",
-    "menu": "Menu"
+    "menu": "Menu",
+    "news": "News",
+    "users": "Members",
+    "audit": "Activity log"
   },
   "enums": {
     "jobCategory": {
@@ -353,7 +356,8 @@
       "unsupported": "This organization type can't post listings yet.",
       "forbiddenVisa": "E-9 (EPS) can't be selected: it is only recruited through the government channel.",
       "visaRequired": "Jobs in Korea need at least one visa type.",
-      "salaryRange": "Maximum salary must be higher than the minimum."
+      "salaryRange": "Maximum salary must be higher than the minimum.",
+      "deadline": "The deadline must be today or later."
     }
   },
   "profile": {
@@ -848,7 +852,11 @@
       "EMAIL_QUEUE": "Email change request: {title}",
       "ORG_NAME_QUEUE": "{title} asked to change its organization name",
       "ORG_NAME_APPROVED": "Your organization's name change was approved and is now public",
-      "ORG_NAME_REJECTED": "Your organization's name change was rejected: {note}"
+      "ORG_NAME_REJECTED": "Your organization's name change was rejected: {note}",
+      "MATCH_NEW": "A new opportunity matches you: {title}",
+      "MATCH_ORG_NEW": "New candidates matching '{title}': {n}",
+      "OPP_CLOSED": "'{title}' closed automatically because its deadline passed",
+      "BOOKMARK_CLOSING": "'{title}', which you saved, closes in {n} day(s)"
     }
   },
   "messages": {
@@ -1319,7 +1327,8 @@
       "PASSPORT": "Passport",
       "BANK_STATEMENT": "Bank statement",
       "HEALTH_CHECK": "Health check",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "RESUME": "Résumé"
     },
     "forScore": "Which score does this prove?",
     "addScoreFirst": "Add a language score above first.",
@@ -2103,7 +2112,7 @@
     },
     "actions": {
       "APPROVE": "Publish with source link",
-      "APPROVE_NEWS": "Mark as seen",
+      "APPROVE_NEWS": "Publish as news",
       "INVITE": "Create invite link",
       "DRAFT": "Create draft for organization",
       "DISMISS": "Dismiss",
@@ -2299,5 +2308,99 @@
     "savedQueued": "Saved. The name will change after an administrator checks it.",
     "nameRequest": "Organization name change request",
     "nameNotePh": "Reason (required to reject, shown to the organization)"
+  },
+  "cv": {
+    "title": "Get matches from your résumé",
+    "body": "Upload your résumé and we fill the blanks in your profile, then find jobs and study programs that suit you right away. Nothing you already wrote is changed.",
+    "privacyAi": "Only text with your name, contact details, date of birth and address automatically removed is sent to the AI.",
+    "privacyRules": "The file is read only on our server. If you agree to AI processing, the analysis is more detailed.",
+    "formats": "PDF or DOCX, up to 8MB.",
+    "current": "Uploaded résumé: {title} ({date})",
+    "upload": "Upload résumé",
+    "replace": "Upload a new résumé",
+    "reading": "Reading your résumé…",
+    "matching": "Finding matches… (up to 1 minute)",
+    "doneAi": "The AI recalculated your matches.",
+    "doneRules": "Your matches were recalculated using rules.",
+    "filled": "Added to your profile",
+    "nothing": "We found nothing new to add from the résumé. Please check your profile yourself.",
+    "conflicts": "Some details differ from your profile. Choose the ones to change.",
+    "applyConflicts": "Apply selected",
+    "seeMatches": "See matches",
+    "editProfile": "Edit profile",
+    "profileSaved": "Saved. Your matches are being recalculated.",
+    "errors": {
+      "tooLarge": "The file is too large (up to 8MB).",
+      "format": "Only PDF or DOCX résumés can be read.",
+      "noText": "We found no text in this file. Upload the original PDF or DOCX, not a scanned image.",
+      "rate": "Please try again in a while.",
+      "forbidden": "Sign in as a job seeker or student.",
+      "failed": "Something went wrong. Please try again."
+    }
+  },
+  "deadline": {
+    "section": "Application period",
+    "closesAt": "Deadline",
+    "closesHint": "Leave blank to stay open until you close it. It closes automatically at the end of this day, Korea time.",
+    "headcount": "Number of openings",
+    "closed": "Closed",
+    "today": "Closes today",
+    "left": "{n} day(s) left",
+    "sort": "Closest deadline first",
+    "reopenHint": "Change the deadline to reopen"
+  },
+  "members": {
+    "title": "Members",
+    "subtitle": "Find members, check their status and suspend them when needed.",
+    "search": "Name, email, organization, phone",
+    "anyRole": "All types",
+    "anyStatus": "All except deleted",
+    "count": "Members: {n}",
+    "empty": "No members match.",
+    "status": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "PENDING_CLAIM": "Not yet confirmed",
+      "DELETED": "Deleted"
+    },
+    "joined": "Joined {date}",
+    "lastLogin": "Last sign-in {date}",
+    "noLogin": "No signed-in devices",
+    "activity": "Profile {c}% · applications {a} · consultations {e}",
+    "history": "View activity",
+    "reasonPh": "Reason (kept in the activity log)",
+    "suspend": "Suspend",
+    "lift": "Lift suspension"
+  },
+  "audit": {
+    "title": "Activity log",
+    "subtitle": "Shows who did what and when. It cannot be edited or deleted.",
+    "search": "Name, email, target",
+    "actionPh": "Action (e.g. SUSPENDED, VIEWED)",
+    "empty": "No records.",
+    "clearUser": "Show all activity"
+  },
+  "cvDoc": {
+    "title": "Create my résumé",
+    "subtitle": "A résumé made from your profile. Choose 'Save as PDF' in the print window to get a file.",
+    "print": "Print or save as PDF",
+    "hideContact": "Hide contact details",
+    "showContact": "Show contact details",
+    "view": "View résumé",
+    "csv": "Download applicant list (CSV)",
+    "experience": "Experience",
+    "duration": "{y} yr {m} mo",
+    "made": "Résumé made from a K-Bridge VN profile on {date}",
+    "stage": "Stage",
+    "age": "Age",
+    "score": "Average evaluation",
+    "contactLater": "(shown from the interview stage)"
+  },
+  "news": {
+    "title": "Admission and hiring news",
+    "subtitle": "Admissions at Korean universities and hiring at Korean companies. Titles open the original site.",
+    "empty": "No news yet.",
+    "latest": "New opportunities",
+    "more": "See all"
   }
 }

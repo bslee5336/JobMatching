@@ -13,12 +13,12 @@ import type { OppTypeCode } from "@/lib/domain/catalog";
 // 그 밖에는 공개하고, 응답 뒤 AI 검사를 한다 — AI가 HIGH를 찾으면 REVIEW로 내리고, 그 밖의 신호는 운영자 큐에 남긴다.
 // 운영자가 승인한 글(같은 해시)은 다시 보류하지 않는다.
 
-type Row = { id: string; orgId: string; title: string; description: string; status: string; workCountry?: string; salaryMin?: number | null; currency?: string | null };
+type Row = { id: string; orgId: string; title: string; description: string; status: string; closesAt?: Date | null; workCountry?: string; salaryMin?: number | null; currency?: string | null };
 
 export async function loadOppRow(kind: OppTypeCode, id: string): Promise<Row | null> {
-  if (kind === "JOB") return db.jobPosting.findUnique({ where: { id }, select: { id: true, orgId: true, title: true, description: true, status: true, workCountry: true, salaryMin: true, currency: true } });
+  if (kind === "JOB") return db.jobPosting.findUnique({ where: { id }, select: { id: true, orgId: true, title: true, description: true, status: true, closesAt: true, workCountry: true, salaryMin: true, currency: true } });
   if (kind === "AGENCY_SERVICE") return db.agencyService.findUnique({ where: { id }, select: { id: true, orgId: true, title: true, description: true, status: true } });
-  return db.universityProgram.findUnique({ where: { id }, select: { id: true, orgId: true, title: true, description: true, status: true } });
+  return db.universityProgram.findUnique({ where: { id }, select: { id: true, orgId: true, title: true, description: true, status: true, closesAt: true } });
 }
 
 /** 상태 바꾸기 (from을 주면 그 상태일 때만 — 동시에 바뀐 경우를 덮어쓰지 않는다) */

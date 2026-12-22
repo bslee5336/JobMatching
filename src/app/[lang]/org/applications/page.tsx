@@ -11,7 +11,7 @@ import { evaluate, loadOpportunityMap, needsVisa } from "@/lib/opportunities";
 import { evaluateAgencyService } from "@/lib/domain/eligibility";
 import { oppKindOf } from "@/lib/org-opportunities";
 import { transitionApplication, transitionEngagement } from "@/app/actions/applications";
-import { APPLICATION_PIPELINE, APPLICATION_STATUSES, visibleToOrg, ENGAGEMENT_PIPELINE, OFFERABLE_STAGES, canMessage, nextApplicationStatuses, nextEngagementStatuses, nextOfferStatuses, offerConditionMet } from "@/lib/domain/workflow";
+import { CONTACT_APP, CONTACT_ENG, APPLICATION_PIPELINE, APPLICATION_STATUSES, visibleToOrg, ENGAGEMENT_PIPELINE, OFFERABLE_STAGES, canMessage, nextApplicationStatuses, nextEngagementStatuses, nextOfferStatuses, offerConditionMet } from "@/lib/domain/workflow";
 import { settleOffer } from "@/app/actions/linkage";
 import { OfferForm } from "@/components/LinkageForms";
 import { orgName } from "@/lib/opportunities";
@@ -31,8 +31,6 @@ import { isKrGraduate } from "@/lib/domain/eligibility";
 
 type SP = Record<string, string | string[] | undefined>;
 
-const CONTACT_FROM_APP = ["INTERVIEW", "OFFERED", "ACCEPTED", "VISA_PROCESSING", "COMPLETED"];
-const CONTACT_FROM_ENG = ["ACCEPTED", "CONSULTING", "CONTRACTED", "IN_PROGRESS", "COMPLETED"];
 
 const noteInclude = { include: { author: { select: { name: true } } }, orderBy: { createdAt: "asc" as const } };
 
@@ -226,7 +224,7 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
             <Card key={g.id} className="space-y-4 p-5">
               <Head title={g.service.title} label={t.for} status={e.engStatus[g.status as keyof typeof e.engStatus]} raw={g.status} date={date(g.createdAt, lang)} verdict={<VerdictBadge status={verdict.status} dict={dict} />} />
               <Pipeline steps={ENGAGEMENT_PIPELINE} current={g.status} labels={e.engStatus} />
-              <ApplicantSummary c={g.candidate} dict={dict} lang={lang} showContact={CONTACT_FROM_ENG.includes(g.status)} hiddenNote={t.contactHiddenEng} />
+              <ApplicantSummary c={g.candidate} dict={dict} lang={lang} showContact={CONTACT_ENG.includes(g.status)} hiddenNote={t.contactHiddenEng} />
               {g.message && <Message label={t.message} text={g.message} />}
               {g.status !== "REQUESTED" && g.status !== "DECLINED" && (
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
@@ -257,6 +255,10 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
                   )}
                 </div>
               )}
+              <Link href={`/${lang}/org/applications/${g.id}/cv`} className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline">
+                <Icon name="clipboard" className="size-3.5" />
+                {dict.cvDoc.view}
+              </Link>
               <InternalPanel kind="eng" id={g.id} notes={g.notes} userId={user.id} isOwner={role === "OWNER"} lang={lang} dict={dict} />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <MoveButtons action={transitionEngagement} id={g.id} options={nextEngagementStatuses(g.status, "ORG")} labels={e.engStatus} dangerous="DECLINED" dangerLabel={t.decline} />
@@ -310,6 +312,9 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
     <div className="space-y-4">
       {oppFilter && <ClearFilter lang={lang} label={t.filterAll} />}
       {stageBar}
+      <a href={`/api/org/applicants?${new URLSearchParams({ lang, ...(oppFilter ? { opp: oppFilter } : {}), ...(stage ? { stage } : {}) })}`} download className={`${btn.base} ${btn.secondary} h-9 px-3 text-xs`}>
+        {dict.cvDoc.csv}
+      </a>
       {apps.map((a) => {
         const opp = opps.get(a.oppId) ?? null;
         const visa = opp ? needsVisa(opp) : kind === "UNIV_PROGRAM";
@@ -341,7 +346,7 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
               </p>
             )}
             <Pipeline steps={APPLICATION_PIPELINE(visa)} current={a.status} labels={e.appStatus} />
-            <ApplicantSummary c={a.candidate} dict={dict} lang={lang} showContact={CONTACT_FROM_APP.includes(a.status)} hiddenNote={t.contactHidden} />
+            <ApplicantSummary c={a.candidate} dict={dict} lang={lang} showContact={CONTACT_APP.includes(a.status)} hiddenNote={t.contactHidden} />
             {a.deployment && a.deployment.status !== "CANCELLED" && <DeploymentTracker dep={a.deployment} agentName={agents.get(a.deployment.agentOrgId)} dict={dict} lang={lang} />}
             {a.message && <Message label={t.message} text={a.message} />}
             {offer && (
@@ -368,6 +373,10 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
               </div>
             )}
             {kind === "UNIV_PROGRAM" && OFFERABLE_STAGES.includes(a.status) && (!offer || ["WITHDRAWN", "DECLINED"].includes(offer.status)) && <OfferForm applicationId={a.id} dict={dict} />}
+            <Link href={`/${lang}/org/applications/${a.id}/cv`} className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline">
+              <Icon name="clipboard" className="size-3.5" />
+              {dict.cvDoc.view}
+            </Link>
             <InternalPanel kind="app" id={a.id} notes={a.notes} evaluations={a.evaluations} userId={user.id} isOwner={role === "OWNER"} lang={lang} dict={dict} />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <MoveButtons action={transitionApplication} id={a.id} options={moves} labels={e.appStatus} dangerous="REJECTED" dangerLabel={t.reject} />

@@ -15,7 +15,7 @@ const COMPANY = {
 export function Footer({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const f = dict.footer;
   return (
-    <footer className="border-t bg-white">
+    <footer className="print:hidden border-t bg-white">
       <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-slate-500 sm:px-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:justify-between">
           <div className="space-y-2">

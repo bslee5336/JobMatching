@@ -3,15 +3,14 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { dataDir } from "@/lib/storage";
-import type { DocFormat } from "@/lib/domain/documents";
 
 // 증빙 서류 파일 (DATA_DIR/documents). 파일 이름은 서버가 만든 것만 쓴다.
 
 export const docDir = () => path.join(dataDir(), "documents");
-const SAFE = /^[a-z0-9]+-[a-f0-9]{16}\.(pdf|png|jpg)$/;
+const SAFE = /^[a-z0-9]+-[a-f0-9]{16}\.(pdf|png|jpg|docx)$/;
 export const docPath = (file: string) => (SAFE.test(file) ? path.join(docDir(), file) : null);
 
-export async function writeDocumentFile(candidateId: string, fmt: DocFormat, body: Buffer) {
+export async function writeDocumentFile(candidateId: string, fmt: { ext: "pdf" | "png" | "jpg" | "docx" }, body: Buffer) {
   await mkdir(docDir(), { recursive: true, mode: 0o700 });
   const file = `${candidateId}-${randomBytes(8).toString("hex")}.${fmt.ext}`;
   await writeFile(path.join(docDir(), file), body, { mode: 0o600, flag: "wx" });
@@ -37,7 +36,7 @@ export async function documentResponse(doc: { file: string; mime: string; title:
     headers: {
       "Content-Type": doc.mime,
       "Content-Length": String(body.length),
-      "Content-Disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${name}`,
+      "Content-Disposition": `${download || doc.file.endsWith(".docx") ? "attachment" : "inline"}; filename*=UTF-8''${name}`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'self'",

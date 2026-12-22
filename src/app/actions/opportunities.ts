@@ -23,6 +23,8 @@ import {
 import { aiConfigured } from "@/lib/ai/claude";
 import { policy } from "@/lib/rules";
 import { loadOppRow, rescreenAfterEdit, screenForPublish, setOppStatus } from "@/lib/moderation";
+import { isPast, parseDeadline } from "@/lib/domain/deadline";
+import { afterOppChange } from "@/lib/matching/live";
 import { translateAll, type Lang } from "@/lib/ai/translate";
 import { draftPosting, type PostingValues, type PostingWarning } from "@/lib/ai/posting";
 import { aiToolsAllowed, canOpenAnother } from "@/lib/billing";
@@ -111,6 +113,7 @@ const jobSchema = z.object({
   salaryMax: optInt(10_000_000_000),
   currency: enumOf(CURRENCIES),
   region: text(1, 100),
+  headcount: optInt(9999),
   description: text(10, 5000),
   descLang: localeEnum,
 });
@@ -140,6 +143,7 @@ const programSchema = z.object({
   tuitionKrwPerSem: reqInt(1_000_000_000),
   dormKrwPerSem: optInt(1_000_000_000),
   minFundsUsd: optInt(10_000_000),
+  headcount: optInt(9999),
   description: z.string().trim().max(5000),
   descLang: localeEnum,
 });
@@ -156,6 +160,10 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
   const kind = ORG_OPP_TYPE[me.org.type as keyof typeof ORG_OPP_TYPE];
   if (!kind) return { error: "unsupported" };
 
+  // 모집 마감 (공고·과정): 지난 날짜는 받지 않는다
+  const closesAt = parseDeadline(String(formData.get("closesAt") ?? ""));
+  if (kind !== "AGENCY_SERVICE" && (closesAt === undefined || isPast(closesAt))) return { error: "deadline" };
+
   if (kind === "JOB") {
     const p = jobSchema.safeParse(raw);
     if (!p.success) return { error: "invalid" };
@@ -166,7 +174,7 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
     if (d.workCountry === "KR" && visaTypes.length === 0) return { error: "visaRequired" };
     if (d.salaryMax !== null && d.salaryMax < d.salaryMin) return { error: "salaryRange" };
     const translations = translationsFrom(formData, d.description, d.descLang);
-    const data = { ...d, visaTypes, housing: raw.housing === "on", translations };
+    const data = { ...d, closesAt, visaTypes, housing: raw.housing === "on", translations };
     let savedId = id;
     if (id) {
       const r = await db.jobPosting.updateMany({ where: { id, orgId, status: { not: "REMOVED" } }, data });
@@ -203,7 +211,7 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
     const p = programSchema.safeParse(raw);
     if (!p.success) return { error: "invalid" };
     const translations = translationsFrom(formData, p.data.description, p.data.descLang);
-    const data = { ...p.data, acceptsAgencyApplications: raw.acceptsAgencyApplications === "on", translations };
+    const data = { ...p.data, closesAt, acceptsAgencyApplications: raw.acceptsAgencyApplications === "on", translations };
     let savedId = id;
     if (id) {
       const r = await db.universityProgram.updateMany({ where: { id, orgId, status: { not: "REMOVED" } }, data });
@@ -214,7 +222,10 @@ export async function saveOpportunity(_prev: OppFormState, formData: FormData): 
     scheduleTranslation(kind, savedId!, p.data.description, p.data.descLang, translations);
   }
   // 게시 중인 글을 고쳤으면 다시 심사 (AD-02)
-  if (id) await rescreenAfterEdit(kind, id);
+  if (id) {
+    await rescreenAfterEdit(kind, id);
+    afterOppChange(kind, id, false);
+  }
 
   redirect(`/${lang}/org/opportunities`);
 }
@@ -241,9 +252,12 @@ export async function setOpportunityStatus(formData: FormData) {
     const job = await db.jobPosting.findFirst({ where });
     if (!job || (job.workCountry === "KR" && (job.visaTypes.length === 0 || job.visaTypes.some((v) => policy().forbiddenVisas.includes(v))))) return;
   }
+  // 마감일이 지난 글은 날짜를 고친 뒤에만 다시 연다
+  if (status === "OPEN" && isPast(current.closesAt)) return;
   let next = status;
   if (status === "OPEN" && current.status !== "OPEN") next = await screenForPublish(kind, id);
-  await setOppStatus(kind, id, next, [current.status]);
+  const moved = await setOppStatus(kind, id, next, [current.status]);
+  if (moved && next === "OPEN" && current.status !== "OPEN") afterOppChange(kind, id, true);
   await db.auditLog.create({ data: { actorId: me.user.id, action: `OPP_${next}`, target: `${kind}:${id}` } });
   refresh();
 }

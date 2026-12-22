@@ -8,6 +8,8 @@ import { allow } from "@/lib/ratelimit";
 import { adminIds } from "@/lib/billing";
 import { notify, orgMemberIds } from "@/lib/notify";
 import { isThreadKind, loadThread } from "@/lib/messages";
+import { removeOpportunity, suspendOrg, suspendUser } from "@/lib/sanctions";
+import { afterOppChange } from "@/lib/matching/live";
 import { loadOppRow, setOppStatus } from "@/lib/moderation";
 import { actionsFor, REPORT_ACTIONS, REPORT_REASONS, REPORT_TARGETS, type ReportAction } from "@/lib/domain/moderation";
 import { OPP_SLUG, type OppTypeCode } from "@/lib/domain/catalog";
@@ -115,35 +117,6 @@ export async function handleReport(formData: FormData) {
   refresh();
 }
 
-export async function removeOpportunity(kind: OppTypeCode, id: string, note: string, actorId: string) {
-  const r = await loadOppRow(kind, id);
-  if (!r) return;
-  await setOppStatus(kind, id, "REMOVED");
-  await db.moderationReview.upsert({
-    where: { oppType_oppId: { oppType: kind, oppId: id } },
-    create: { oppType: kind, oppId: id, orgId: r.orgId, textHash: "-", risk: "HIGH", flags: [], status: "REMOVED", note, reviewedById: actorId, reviewedAt: new Date() },
-    update: { status: "REMOVED", note, reviewedById: actorId, reviewedAt: new Date() },
-  });
-  await db.auditLog.create({ data: { actorId, action: "OPP_REMOVED", target: `${kind}:${id}`, meta: { note } } });
-  await notify(await orgMemberIds(r.orgId), "MOD_REMOVED", { title: r.title, note }, "/org/opportunities");
-}
-
-export async function suspendOrg(orgId: string, note: string, actorId: string) {
-  await db.organization.update({ where: { id: orgId }, data: { verifyStatus: "SUSPENDED", suspendReason: note, reviewedAt: new Date(), reviewedById: actorId } });
-  await db.auditLog.create({ data: { actorId, action: "ORG_SUSPENDED", target: `Organization:${orgId}`, meta: { note } } });
-  await notify(await orgMemberIds(orgId), "SANCTION_ORG", { note }, "/dashboard");
-}
-
-export async function suspendUser(userId: string, note: string, actorId: string) {
-  const u = await db.user.findUnique({ where: { id: userId }, select: { role: true } });
-  if (!u || u.role === "ADMIN") return;
-  await db.$transaction([
-    db.user.update({ where: { id: userId }, data: { status: "SUSPENDED" } }),
-    db.session.deleteMany({ where: { userId } }),
-    db.auditLog.create({ data: { actorId, action: "USER_SUSPENDED", target: `User:${userId}`, meta: { note } } }),
-  ]);
-}
-
 /** 제재 풀기 (기관: VERIFIED로 복구, 사용자: ACTIVE) */
 export async function liftSanction(formData: FormData) {
   const me = await adminUser();
@@ -151,7 +124,7 @@ export async function liftSanction(formData: FormData) {
   const kind = String(formData.get("kind") ?? "");
   const id = String(formData.get("id") ?? "");
   if (kind === "ORG") {
-    const r = await db.organization.updateMany({ where: { id, verifyStatus: "SUSPENDED" }, data: { verifyStatus: "VERIFIED", suspendReason: null } });
+    const r = await db.organization.updateMany({ where: { id, verifyStatus: "SUSPENDED", NOT: { suspendReason: "CLOSED_BY_OWNER" } }, data: { verifyStatus: "VERIFIED", suspendReason: null } });
     if (r.count === 0) return;
     await notify(await orgMemberIds(id), "SANCTION_LIFTED", {}, "/dashboard");
   } else if (kind === "USER") {
@@ -176,11 +149,24 @@ export async function decideModeration(formData: FormData) {
     await db.moderationReview.update({ where: { id }, data: { status: "APPROVED", note: note || null, reviewedById: me.id, reviewedAt: new Date() } });
     const row = await loadOppRow(kind, m.oppId);
     // 보류 중이던 글은 공개 (기관이 그 사이 내렸으면 그대로 둔다)
-    if (row && (await setOppStatus(kind, m.oppId, "OPEN", ["REVIEW"]))) await notify(await orgMemberIds(m.orgId), "MOD_APPROVED", { title: row.title }, `/opportunities/${OPP_SLUG[kind]}/${m.oppId}`);
+    if (row && (await setOppStatus(kind, m.oppId, "OPEN", ["REVIEW"]))) {
+      afterOppChange(kind, m.oppId, true);
+      await notify(await orgMemberIds(m.orgId), "MOD_APPROVED", { title: row.title }, `/opportunities/${OPP_SLUG[kind]}/${m.oppId}`);
+    }
     await db.auditLog.create({ data: { actorId: me.id, action: "MOD_APPROVED", target: `${kind}:${m.oppId}`, meta: { note } } });
   } else if (decision === "REMOVE") {
     if (note.length < 2) return;
     await removeOpportunity(kind, m.oppId, note, me.id);
   } else return;
+  refresh();
+}
+
+/** 회원 관리 화면에서 바로 정지 (신고 없이). 사유는 처리 기록에 남는다 */
+export async function suspendMember(formData: FormData) {
+  const me = await adminUser();
+  if (!me) return;
+  const note = String(formData.get("note") ?? "").trim().slice(0, 1000);
+  if (note.length < 2) return;
+  await suspendUser(String(formData.get("id") ?? ""), note, me.id);
   refresh();
 }

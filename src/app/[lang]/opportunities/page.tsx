@@ -22,6 +22,7 @@ import { btn, inputCls } from "@/components/ui";
 import { listPublicLeads } from "@/lib/leads/public";
 import { ExternalJobs } from "@/components/ExternalJobs";
 import { SaveSearchForm } from "@/components/SavedForms";
+import { byDeadline } from "@/lib/domain/deadline";
 import { db } from "@/lib/db";
 import { isMeaningful, normalizeSearch, sameSearch } from "@/lib/domain/savedSearch";
 
@@ -77,6 +78,13 @@ async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
   else if (tab === "agencies") items = (await listPublicAgencyServices(q)).map((data) => ({ type: "AGENCY_SERVICE", data }));
   else items = (await listPublicPrograms({ level, q })).map((data) => ({ type: "UNIV_PROGRAM", data }));
 
+  // 마감 임박순 (공고·과정)
+  const sort = sp.sort === "deadline" && tab !== "agencies" ? "deadline" : "";
+  if (sort) {
+    const end = (o: AnyOpportunity) => (o.type === "AGENCY_SERVICE" ? null : o.data.closesAt);
+    items = byDeadline(items.map((opp) => ({ opp, closesAt: end(opp) }))).map((x) => x.opp);
+  }
+
   // 외부 공고는 직종·비자를 알 수 없으므로 그 조건으로 찾을 때는 보여 주지 않는다
   const external = tab === "jobs" && country !== "VN" && !category && !grad ? await listPublicLeads(q) : [];
 
@@ -123,6 +131,12 @@ async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
           <label className="flex items-center gap-2 text-sm sm:col-span-4">
             <input type="checkbox" name="visa" value="grad" defaultChecked={grad} className="size-4 accent-brand-600" />
             <span className="text-slate-700">{dict.grad.filter}</span>
+          </label>
+        )}
+        {tab !== "agencies" && (
+          <label className="flex items-center gap-2 text-sm sm:col-span-4">
+            <input type="checkbox" name="sort" value="deadline" defaultChecked={!!sort} className="size-4 accent-brand-600" />
+            <span className="text-slate-700">{dict.deadline.sort}</span>
           </label>
         )}
         {tab === "programs" && (

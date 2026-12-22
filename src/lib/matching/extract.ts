@@ -20,7 +20,7 @@ export const ExtractionSchema = z.object({
 });
 export type Extraction = z.infer<typeof ExtractionSchema>;
 
-export const EXTRACT_SYSTEM = `You turn a Vietnamese job seeker's or student's free-text self-introduction into structured profile fields for K-Bridge VN.
+export const EXTRACT_SYSTEM = `You turn a Vietnamese job seeker's or student's free-text self-introduction or résumé into structured profile fields for K-Bridge VN.
 
 Rules:
 - Extract only what the text states or clearly implies. Leave a field empty (empty list or null) when the text does not say it. Do not guess.
@@ -45,7 +45,7 @@ export async function extractProfile(text: string): Promise<ExtractOutcome> {
       fallbacks: "default",
       output_config: { effort: "low", format: betaZodOutputFormat(ExtractionSchema) },
       system: EXTRACT_SYSTEM,
-      messages: [{ role: "user", content: `<text>\n${text.slice(0, 4000)}\n</text>` }],
+      messages: [{ role: "user", content: `<text>\n${text.slice(0, 8000)}\n</text>` }],
     });
     if (res.stop_reason === "refusal") return { status: "REFUSED", error: "model refused", model: res.model, usage: res.usage };
     if (!res.parsed_output) return { status: "ERROR", error: `no parsed output (${res.stop_reason})`, model: res.model, usage: res.usage };

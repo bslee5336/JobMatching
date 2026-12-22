@@ -5,7 +5,7 @@ export type NavItem = { path: string; label: string; wide?: boolean };
 
 export function navItems(role: string | undefined, orgType: string | undefined, dict: Dictionary): NavItem[] {
   const n = dict.nav;
-  if (!role) return [{ path: "/opportunities", label: n.opportunities }];
+  if (!role) return [{ path: "/opportunities", label: n.opportunities }, { path: "/news", label: n.news }];
   if (role === "CANDIDATE")
     return [
       { path: "/opportunities", label: n.opportunities },
@@ -14,6 +14,7 @@ export function navItems(role: string | undefined, orgType: string | undefined, 
       { path: "/study-path", label: n.studyPath, wide: true },
       { path: "/my/applications", label: n.myApplications },
       { path: "/saved", label: n.saved, wide: true },
+      { path: "/news", label: n.news, wide: true },
       { path: "/messages", label: n.messages, wide: true },
     ];
   if (role === "ORG_MEMBER" && orgType === "LABOR_AGENT")
@@ -39,7 +40,7 @@ export function navItems(role: string | undefined, orgType: string | undefined, 
 
 /** 메뉴 버튼 안에만 더 보이는 항목 */
 export function extraItems(role: string | undefined, dict: Dictionary): NavItem[] {
-  if (role === "CANDIDATE") return [{ path: "/profile", label: dict.nav.profile }, { path: "/level-test", label: dict.levelTest.title }];
+  if (role === "CANDIDATE") return [{ path: "/profile", label: dict.nav.profile }, { path: "/cv", label: dict.cvDoc.title }, { path: "/level-test", label: dict.levelTest.title }];
   if (role === "ORG_MEMBER") return [{ path: "/org/profile", label: dict.orgProfile.title }, { path: "/org/verify", label: dict.orgDocs.title }, { path: "/org/billing", label: dict.nav.billing }];
   return [];
 }
@@ -47,7 +48,7 @@ export function extraItems(role: string | undefined, dict: Dictionary): NavItem[
 export function adminItems(dict: Dictionary): NavItem[] {
   const n = dict.nav;
   return [
-    ["orgs", dict.admin.orgReviewTitle], ["leads", n.leads], ["leads/sources", n.leadSources], ["reports", n.reports], ["moderation", n.moderation], ["documents", n.documents], ["guardians", n.guardians], ["accounts", n.accounts],
+    ["orgs", dict.admin.orgReviewTitle], ["leads", n.leads], ["leads/sources", n.leadSources], ["reports", n.reports], ["moderation", n.moderation], ["documents", n.documents], ["guardians", n.guardians], ["users", n.users], ["accounts", n.accounts], ["audit", n.audit],
     ["rules", n.rules], ["ai", n.aiAdmin], ["knowledge", n.knowledge], ["conversations", n.conversations], ["billing", n.billing], ["stats", n.stats], ["system", n.system],
   ].map(([p, label]) => ({ path: `/admin/${p}`, label }));
 }
