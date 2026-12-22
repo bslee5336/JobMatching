@@ -8,6 +8,9 @@ import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n/config";
+import { leadByToken, orgTypeOfLead } from "@/lib/leads/public";
+import { notify } from "@/lib/notify";
+import { adminIds } from "@/lib/billing";
 
 export type AuthErrorKey = "invalid" | "credentials" | "emailTaken" | "consent" | "licenseRequired" | "rate" | "suspended";
 export type AuthState = { error?: AuthErrorKey } | undefined;
@@ -62,6 +65,10 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
 
   if (await db.user.findUnique({ where: { email }, select: { id: true } })) return { error: "emailTaken" };
 
+  // 운영자가 보낸 등록 요청 링크로 왔고 기관 유형이 맞으면 그 항목과 연결한다. 기관 심사는 똑같이 받는다
+  const found = org ? await leadByToken(typeof raw.lead === "string" ? raw.lead : undefined) : null;
+  const lead = found && orgTypeOfLead(found.kind) === role ? found : null;
+
   const passwordHash = await hashPassword(password);
   const user = await db.$transaction(async (tx) => {
     const created = await tx.user.create({
@@ -84,7 +91,7 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
       await tx.candidateProfile.create({ data: { userId: created.id } });
     } else if (org) {
       const local = org.orgNameLocal;
-      await tx.organization.create({
+      const newOrg = await tx.organization.create({
         data: {
           type: role,
           nameKo: org.orgNameKo,
@@ -95,12 +102,21 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
           bizRegNo: org.bizRegNo,
           agencyLicenseNo: org.agencyLicenseNo,
           members: { create: { userId: created.id, role: "OWNER" } },
+          ieqasCertified: lead?.kind === "UNIVERSITY" ? lead.ieqasDegree || lead.ieqasLang : undefined,
         },
       });
+      if (lead) {
+        // 공고는 연결만 하고 상태를 두어, 운영자가 이어서 그 기관 계정에 초안을 만들 수 있게 한다
+        await tx.externalLead.updateMany({
+          where: { id: lead.id, orgId: null },
+          data: { orgId: newOrg.id, inviteTokenHash: null, inviteExpiresAt: null, ...(lead.kind === "JOB" ? {} : { status: "JOINED" }) },
+        });
+      }
     }
     return created;
   });
 
+  if (lead) await notify(await adminIds(), "LEAD_JOINED", { title: org?.orgNameKo ?? lead.title }, "/admin/orgs");
   await createSession(user.id);
   redirect(`/${lang}/dashboard`);
 }

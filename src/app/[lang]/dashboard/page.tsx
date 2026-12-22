@@ -228,7 +228,7 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
 }
 
 async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians, resets, orgDocs] = await Promise.all([
+  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians, resets, orgDocs, leadsNew] = await Promise.all([
     db.organization.count({ where: { verifyStatus: "PENDING" } }),
     db.candidateDocument.count({ where: { status: "PENDING" } }),
     recentErrorCount(),
@@ -239,6 +239,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     db.guardianConsent.count({ where: { status: "PENDING" } }),
     db.passwordReset.count({ where: { via: "ADMIN", usedAt: null, tokenHash: null, expiresAt: { gt: new Date() } } }),
     db.orgDocument.count({ where: { status: "PENDING", org: { verifyStatus: "VERIFIED" } } }),
+    db.externalLead.count({ where: { status: "NEW", kind: { in: ["JOB", "NEWS"] } } }),
   ]);
   return (
     <div className="space-y-4">
@@ -266,6 +267,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <QuickLink href={`/${lang}/admin/guardians`} label={dict.nav.guardians} stat={dict.guardian.adminPending} value={guardians} icon="users" />
       <QuickLink href={`/${lang}/admin/accounts`} label={dict.nav.accounts} stat={dict.account.waiting} value={resets} icon="user" />
       <QuickLink href={`/${lang}/admin/orgs?status=DOCS`} label={dict.orgDocs.adminTab} stat={dict.docsAdmin.pending} value={orgDocs} icon="building" />
+      <QuickLink href={`/${lang}/admin/leads`} label={dict.nav.leads} stat={dict.leads.statuses.NEW} value={leadsNew} icon="inbox" />
       <QuickLink href={`/${lang}/admin/rules`} label={dict.nav.rules} stat={dict.rulesAdmin.current} value={`v${policyV?.version ?? 0}`} icon="check" />
     </Card>
     </div>

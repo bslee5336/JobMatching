@@ -111,6 +111,8 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
                 <div className="absolute right-0 z-50 mt-1 grid w-56 gap-0.5 rounded-xl border bg-white p-1.5 shadow-lg">
                   {(
                     [
+                      ["leads", n.leads],
+                      ["leads/sources", n.leadSources],
                       ["reports", n.reports],
                       ["moderation", n.moderation],
                       ["documents", n.documents],

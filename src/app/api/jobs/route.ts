@@ -1,4 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
+import { runDueSyncs } from "@/lib/leads/sync";
 import { purgeExpired, runMeetingReminders, runSavedSearchAlerts } from "@/lib/jobs";
 
 // 주기 작업 실행 (서버 안에서만): deploy/devsrv2/ai-jobs.sh가 10분마다 127.0.0.1로 부른다.
@@ -18,5 +20,7 @@ export async function POST(req: Request) {
   const reminders = await runMeetingReminders(now);
   const alerts = await runSavedSearchAlerts(now);
   const purged = await purgeExpired(now);
+  // 공개 데이터 수집(Phase 9)은 몇 분 걸릴 수 있어 응답 뒤에 돌린다. 출처별 주기와 중복 실행은 안에서 확인한다
+  after(() => runDueSyncs(now).catch((e) => console.error("[leads]", e instanceof Error ? e.message : e)));
   return Response.json({ reminders, alerts, purged });
 }

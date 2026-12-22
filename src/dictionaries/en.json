@@ -233,7 +233,9 @@
     "team": "Team",
     "guardians": "Guardian consent",
     "accounts": "Password resets",
-    "candidates": "Find candidates"
+    "candidates": "Find candidates",
+    "leads": "Public data review",
+    "leadSources": "Data sources"
   },
   "enums": {
     "jobCategory": {
@@ -414,7 +416,7 @@
   },
   "opp": {
     "title": "Find opportunities",
-    "subtitle": "Only listings from verified organizations. Sign in to check your eligibility against your profile instantly.",
+    "subtitle": "Listings from verified organizations. Sign in to check your eligibility against your profile instantly.",
     "tabs": {
       "jobs": "Jobs",
       "agencies": "Study agencies",
@@ -836,7 +838,10 @@
       "ORG_DOC_REJECTED": "Verification document '{title}' was rejected: {note}",
       "ORG_RESUBMITTED": "{title} asked for another review",
       "INVITE_NEW": "{org} invited you to apply for '{title}'",
-      "INVITE_DECLINED": "A candidate declined your invitation to apply for '{title}'"
+      "INVITE_DECLINED": "A candidate declined your invitation to apply for '{title}'",
+      "LEADS_NEW": "{n} new public data items to review",
+      "LEAD_JOINED": "An organization signed up from an invite link: {title}",
+      "LEAD_DRAFT": "A draft was created from your Work24 posting. Check the visa and pay, then publish: {title}"
     }
   },
   "messages": {
@@ -2062,5 +2067,144 @@
     "levelShort": "Level {n}",
     "expired": "Your last test was not submitted in time, so there is no result.",
     "nextAt": "You can take it again from {date}."
+  },
+  "leads": {
+    "title": "Public data review",
+    "subtitle": "Universities, companies, jobs and news from official APIs and feeds. Nothing is public until you handle it here.",
+    "sourcesTitle": "Data sources",
+    "sourcesSubtitle": "Connection status and last result for each source. Collected automatically on a schedule.",
+    "empty": "No items.",
+    "search": "Search name or region",
+    "searchBtn": "Search",
+    "all": "All",
+    "ieqasOnly": "Certified only",
+    "prev": "Previous",
+    "next": "Next",
+    "kinds": {
+      "JOB": "Jobs",
+      "NEWS": "News",
+      "UNIVERSITY": "Universities",
+      "COMPANY": "Companies"
+    },
+    "statuses": {
+      "NEW": "To review",
+      "APPROVED": "Approved",
+      "INVITED": "Invited",
+      "JOINED": "Linked",
+      "DISMISSED": "Dismissed",
+      "EXPIRED": "Expired"
+    },
+    "actions": {
+      "APPROVE": "Publish with source link",
+      "APPROVE_NEWS": "Mark as seen",
+      "INVITE": "Create invite link",
+      "DRAFT": "Create draft for organization",
+      "DISMISS": "Dismiss",
+      "REOPEN": "Review again"
+    },
+    "done": {
+      "APPROVE": "Approved.",
+      "INVITE": "Invite link created. It is shown only now, so copy it and send it to the organization.",
+      "DRAFT": "Draft created and the organization notified.",
+      "DISMISS": "Dismissed.",
+      "REOPEN": "Moved back to review."
+    },
+    "errors": {
+      "forbidden": "Not allowed.",
+      "stale": "The item changed in the meantime. Please refresh.",
+      "category": "Choose a job category.",
+      "orgInactive": "The linked organization cannot receive postings right now."
+    },
+    "category": "Job category",
+    "e9": "E-9 (EPS) job: it cannot be published or registered.",
+    "original": "View original",
+    "closes": "Closes",
+    "noDeadline": "No deadline",
+    "collected": "Collected",
+    "linkedOrg": "Linked organization",
+    "ieqasDegree": "Certified · Degree",
+    "ieqasLang": "Certified · Language",
+    "foreign": "{n} international students ({year})",
+    "fields": {
+      "salaryText": "Pay",
+      "career": "Experience",
+      "minEdu": "Education",
+      "industry": "Industry",
+      "schoolKind": "School type",
+      "foundation": "Foundation",
+      "address": "Address",
+      "parent": "Parent company",
+      "entry": "Entry type"
+    },
+    "sources": {
+      "ACADEMYINFO": "Academyinfo",
+      "KOTRA": "KOTRA overseas companies",
+      "WORK24": "Work24",
+      "FEED": "Feeds",
+      "RESEARCH": "Scheduled research"
+    },
+    "sourceDesc": {
+      "ACADEMYINFO": "Universities and international student counts. Weekly. Online universities are left out.",
+      "KOTRA": "Korean companies in Vietnam. Every 30 days.",
+      "WORK24": "Jobs from the past month matching the keywords ({keywords}). Every 12 hours.",
+      "FEED": "New posts from the RSS/Atom feeds below. Hourly.",
+      "RESEARCH": "Claude searches the web for admissions and hiring news. Weekly. Uses paid API calls."
+    },
+    "setup": {
+      "ACADEMYINFO": "Request datasets 15158963 and 15158684 on data.go.kr, then set DATA_GO_KR_KEY.",
+      "KOTRA": "Request dataset 15034787 on data.go.kr, then set DATA_GO_KR_KEY.",
+      "WORK24": "Request a job-posting key from Work24 OPEN-API, then set WORK24_API_KEY.",
+      "FEED": "Add at least one feed below.",
+      "RESEARCH": "Set a Claude API key and LEADS_RESEARCH=on."
+    },
+    "ready": "Connected",
+    "notReady": "Setup needed",
+    "run": {
+      "RUNNING": "Running",
+      "OK": "Succeeded",
+      "ERROR": "Failed"
+    },
+    "never": "Never collected",
+    "stats": "{fetched} checked · {created} new · {updated} changed · {expired} expired",
+    "syncNow": "Collect now",
+    "feedsTitle": "Feeds",
+    "feedsHint": "Enter an RSS address from a university notice board or Google Alerts (deliver to: RSS feed). It is test-read when you save.",
+    "feedName": "Name",
+    "feedUrl": "Address",
+    "feedKeywords": "Keywords (comma-separated, blank for all)",
+    "feedAdd": "Add feed",
+    "feedAdded": "Added. Posts found now: {n}",
+    "feedOn": "Turn on",
+    "feedOff": "Turn off",
+    "feedDelete": "Delete",
+    "feedPaused": "Off",
+    "feedErrors": {
+      "forbidden": "Not allowed.",
+      "invalid": "Check the name and the http(s) address.",
+      "duplicate": "This address is already added.",
+      "unreadable": "The feed could not be read.",
+      "limit": "Up to 50 feeds are allowed."
+    },
+    "ieqasTitle": "Import IEQAS-certified universities",
+    "ieqasHint": "There is no official API, so paste the list published by the Korean Ministry of Education. It replaces every mark for the chosen track, so paste the full list.",
+    "track": "Track",
+    "trackDegree": "Degree",
+    "trackLang": "Language training",
+    "ieqasList": "University list",
+    "ieqasApply": "Replace with this list",
+    "ieqasDone": "Marked {n} universities.",
+    "ieqasUnmatched": "Names not found",
+    "ieqasErrors": {
+      "forbidden": "Not allowed.",
+      "empty": "No university names found.",
+      "noSchools": "Collect the university list from Academyinfo first.",
+      "noMatch": "No universities matched, so nothing was changed."
+    },
+    "publicTitle": "External job postings",
+    "publicHint": "These come from Work24, the Korean government job site, not from organizations verified by K-Bridge. Apply on the original page and ask the company directly about visa sponsorship.",
+    "publicSource": "Source: Work24",
+    "signupPrefilled": "Filled in from public information. Please check it and correct anything that is wrong.",
+    "inviteMessageOrg": "Hello {org},\nK-Bridge VN connects Vietnamese candidates with jobs and study in Korea. Create your organization account with this link to post openings yourself (valid for {days} days):\n{link}",
+    "inviteMessageJob": "Hello {org} hiring team,\nWe saw your posting \"{title}\" on Work24. Create an account on K-Bridge VN to post it yourself for Vietnamese candidates (valid for {days} days):\n{link}"
   }
 }

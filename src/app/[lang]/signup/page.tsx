@@ -1,16 +1,40 @@
 import { notFound } from "next/navigation";
-import { isLocale } from "@/lib/i18n/config";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import { Suspense } from "react";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { leadByToken, orgTypeOfLead } from "@/lib/leads/public";
 import { SignupForm } from "@/components/AuthForms";
 import { AuthLayout } from "@/components/AuthLayout";
+import { PageSkeleton } from "@/components/PageHeader";
 
-export default async function SignupPage({ params }: PageProps<"/[lang]/signup">) {
+export default async function SignupPage({ params, searchParams }: PageProps<"/[lang]/signup">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
     <AuthLayout dict={dict} title={dict.auth.signupTitle} wide>
-      <SignupForm lang={lang} dict={dict} />
+      <Suspense fallback={<PageSkeleton />}>
+        <Form lang={lang} dict={dict} searchParams={searchParams} />
+      </Suspense>
     </AuthLayout>
   );
+}
+
+/** ?lead= : 운영자가 보낸 등록 요청 링크 → 공개 데이터로 기관 정보를 미리 채운다 */
+async function Form({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { lead: token } = await searchParams;
+  const lead = typeof token === "string" ? await leadByToken(token) : null;
+  const prefill =
+    lead && typeof token === "string"
+      ? {
+          token,
+          role: orgTypeOfLead(lead.kind),
+          orgNameKo: (lead.kind === "JOB" ? lead.orgName : lead.title) ?? "",
+          orgNameLocal: lead.nameEn ?? "",
+          country: lead.country === "VN" ? ("VN" as const) : ("KR" as const),
+          region: lead.region ?? "",
+          bizRegNo: lead.bizRegNo ?? "",
+        }
+      : undefined;
+  return <SignupForm lang={lang} dict={dict} prefill={prefill} />;
 }

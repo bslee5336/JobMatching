@@ -69,6 +69,9 @@ export const NOTIFY_KINDS = [
   "ORG_RESUBMITTED",
   "INVITE_NEW",
   "INVITE_DECLINED",
+  "LEADS_NEW",
+  "LEAD_JOINED",
+  "LEAD_DRAFT",
 ] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 

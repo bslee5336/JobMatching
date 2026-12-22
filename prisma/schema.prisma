@@ -1,4 +1,4 @@
-// K-Bridge VN 스키마 (Phase 0~7)
+// K-Bridge VN 스키마 (Phase 0~9)
 // 설계 기준: docs/03-data-model.md
 // 임베딩은 pgvector 대신 Embedding.vector(Float32 바이트)에 저장하고 앱에서 유사도를 계산한다 (Phase 5).
 
@@ -147,6 +147,7 @@ model Organization {
   notes                ApplicantNote[]
   evaluations          ApplicantEvaluation[]
   invitations          Invitation[]
+  leads                ExternalLead[]
 
   @@index([type, verifyStatus])
 }
@@ -1133,4 +1134,74 @@ model LevelTest {
   candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
 
   @@index([candidateId, startedAt])
+}
+
+// ───────────── 공개 데이터 수집·검수 (Phase 9) ─────────────
+
+/// 공식 API·공개 데이터·피드에서 가져온 항목. 운영자가 검수하기 전에는 어디에도 공개하지 않는다.
+/// 개인(학생·구직자) 정보는 수집하지 않는다 — 기관·공고·모집 소식만.
+model ExternalLead {
+  id              String        @id @default(cuid())
+  source          String // ACADEMYINFO | KOTRA | WORK24 | FEED | RESEARCH
+  externalId      String // 출처 안의 고유 번호 (학교아이디, 구인인증번호, 링크 해시 …)
+  kind            String // UNIVERSITY | COMPANY | JOB | NEWS
+  title           String // 기관명 또는 공고·소식 제목
+  orgName         String?
+  nameEn          String?
+  country         String? // KR | VN
+  region          String?
+  bizRegNo        String?
+  url             String? // 원문 링크
+  data            Json          @default("{}") // 출처별 나머지 값 (domain/leads.ts LeadData)
+  /// NEW | APPROVED(공고 공개·소식 확인) | INVITED(기관에 등록 요청) | JOINED(기관 연결됨) | DISMISSED | EXPIRED
+  status          String        @default("NEW")
+  closesAt        DateTime?
+  publishedAt     DateTime?
+  /// 교육국제화역량 인증 (대학, 운영자가 발표 명단을 붙여 넣어 표시)
+  ieqasDegree     Boolean       @default(false)
+  ieqasLang       Boolean       @default(false)
+  /// 외국인 유학생 수와 공시연도 (대학알리미)
+  foreignStudents Int?
+  foreignYear     Int?
+  orgId           String?
+  org             Organization? @relation(fields: [orgId], references: [id], onDelete: SetNull)
+  inviteTokenHash String?       @unique
+  inviteExpiresAt DateTime?
+  note            String?
+  reviewedAt      DateTime?
+  reviewedById    String?
+  firstSeenAt     DateTime      @default(now())
+  lastSeenAt      DateTime      @default(now())
+
+  @@unique([source, externalId])
+  @@index([kind, status, firstSeenAt])
+  @@index([orgId])
+}
+
+/// 수집 실행 기록 (출처별 마지막 성공·오류)
+model SyncRun {
+  id         String    @id @default(cuid())
+  source     String
+  status     String    @default("RUNNING") // RUNNING | OK | ERROR
+  fetched    Int       @default(0)
+  created    Int       @default(0)
+  updated    Int       @default(0)
+  expired    Int       @default(0)
+  error      String?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([source, startedAt])
+}
+
+/// 운영자가 등록한 RSS·Atom 피드 (구글 알리미, 대학 공지 등)
+model FeedSource {
+  id        String    @id @default(cuid())
+  name      String
+  url       String    @unique
+  keywords  String[] // 하나라도 들어 있는 글만 (비우면 전부)
+  active    Boolean   @default(true)
+  lastOkAt  DateTime?
+  lastError String?
+  createdAt DateTime  @default(now())
 }

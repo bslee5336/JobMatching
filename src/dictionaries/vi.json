@@ -233,7 +233,9 @@
     "team": "Thành viên",
     "guardians": "Đồng ý của phụ huynh",
     "accounts": "Đặt lại mật khẩu",
-    "candidates": "Tìm ứng viên"
+    "candidates": "Tìm ứng viên",
+    "leads": "Duyệt dữ liệu công khai",
+    "leadSources": "Nguồn dữ liệu"
   },
   "enums": {
     "jobCategory": {
@@ -414,7 +416,7 @@
   },
   "opp": {
     "title": "Tìm cơ hội",
-    "subtitle": "Chỉ hiển thị tin của các tổ chức đã được xác minh. Đăng nhập để kiểm tra ngay điều kiện theo hồ sơ của bạn.",
+    "subtitle": "Tin của các tổ chức đã được xác minh. Đăng nhập để kiểm tra ngay điều kiện theo hồ sơ của bạn.",
     "tabs": {
       "jobs": "Việc làm",
       "agencies": "Trung tâm du học",
@@ -836,7 +838,10 @@
       "ORG_DOC_REJECTED": "Giấy tờ xác minh '{title}' bị từ chối: {note}",
       "ORG_RESUBMITTED": "{title} yêu cầu xét duyệt lại",
       "INVITE_NEW": "{org} mời bạn ứng tuyển '{title}'",
-      "INVITE_DECLINED": "Ứng viên đã từ chối lời mời ứng tuyển '{title}'"
+      "INVITE_DECLINED": "Ứng viên đã từ chối lời mời ứng tuyển '{title}'",
+      "LEADS_NEW": "Có {n} mục dữ liệu công khai mới cần duyệt",
+      "LEAD_JOINED": "Đơn vị đã đăng ký qua link mời: {title}",
+      "LEAD_DRAFT": "Đã tạo bản nháp từ tin trên Work24. Hãy kiểm tra visa, mức lương rồi đăng: {title}"
     }
   },
   "messages": {
@@ -2062,5 +2067,144 @@
     "levelShort": "Cấp {n}",
     "expired": "Bài trước không được nộp đúng giờ nên không có kết quả.",
     "nextAt": "Bạn có thể làm lại từ {date}."
+  },
+  "leads": {
+    "title": "Duyệt dữ liệu công khai",
+    "subtitle": "Trường, doanh nghiệp, tin tuyển dụng và tin tức lấy từ API chính thức và feed. Chưa xử lý ở đây thì chưa được công khai.",
+    "sourcesTitle": "Nguồn dữ liệu",
+    "sourcesSubtitle": "Trạng thái kết nối và kết quả lần lấy gần nhất. Hệ thống tự lấy theo chu kỳ.",
+    "empty": "Không có mục nào.",
+    "search": "Tìm theo tên, khu vực",
+    "searchBtn": "Tìm",
+    "all": "Tất cả",
+    "ieqasOnly": "Chỉ trường được chứng nhận",
+    "prev": "Trước",
+    "next": "Sau",
+    "kinds": {
+      "JOB": "Tuyển dụng",
+      "NEWS": "Tin tức",
+      "UNIVERSITY": "Đại học",
+      "COMPANY": "Doanh nghiệp"
+    },
+    "statuses": {
+      "NEW": "Chờ duyệt",
+      "APPROVED": "Đã duyệt",
+      "INVITED": "Đã mời đăng ký",
+      "JOINED": "Đã liên kết",
+      "DISMISSED": "Đã loại",
+      "EXPIRED": "Hết hạn"
+    },
+    "actions": {
+      "APPROVE": "Công khai kèm link gốc",
+      "APPROVE_NEWS": "Đã xem",
+      "INVITE": "Tạo link mời đăng ký",
+      "DRAFT": "Tạo bản nháp cho đơn vị",
+      "DISMISS": "Loại",
+      "REOPEN": "Duyệt lại"
+    },
+    "done": {
+      "APPROVE": "Đã duyệt.",
+      "INVITE": "Đã tạo link mời. Link chỉ hiện lúc này, hãy sao chép và gửi cho đơn vị.",
+      "DRAFT": "Đã tạo bản nháp và báo cho đơn vị.",
+      "DISMISS": "Đã loại.",
+      "REOPEN": "Đã đưa về chờ duyệt."
+    },
+    "errors": {
+      "forbidden": "Không có quyền.",
+      "stale": "Nội dung hoặc trạng thái đã thay đổi. Hãy tải lại trang.",
+      "category": "Hãy chọn ngành nghề.",
+      "orgInactive": "Đơn vị liên kết hiện không thể nhận tin."
+    },
+    "category": "Chọn ngành nghề",
+    "e9": "Tin E-9 (EPS): không thể công khai hay đăng ký.",
+    "original": "Xem bản gốc",
+    "closes": "Hạn nộp",
+    "noDeadline": "Không có hạn nộp",
+    "collected": "Lấy về",
+    "linkedOrg": "Đơn vị liên kết",
+    "ieqasDegree": "Chứng nhận · Học vị",
+    "ieqasLang": "Chứng nhận · Tiếng Hàn",
+    "foreign": "{n} sinh viên quốc tế ({year})",
+    "fields": {
+      "salaryText": "Lương",
+      "career": "Kinh nghiệm",
+      "minEdu": "Học vấn",
+      "industry": "Ngành",
+      "schoolKind": "Loại trường",
+      "foundation": "Loại hình",
+      "address": "Địa chỉ",
+      "parent": "Công ty mẹ",
+      "entry": "Hình thức đầu tư"
+    },
+    "sources": {
+      "ACADEMYINFO": "Academyinfo (Hàn Quốc)",
+      "KOTRA": "KOTRA – DN Hàn ở nước ngoài",
+      "WORK24": "Work24",
+      "FEED": "Feed",
+      "RESEARCH": "Tìm kiếm định kỳ"
+    },
+    "sourceDesc": {
+      "ACADEMYINFO": "Danh sách trường và số sinh viên quốc tế. Hằng tuần. Không gồm đại học trực tuyến.",
+      "KOTRA": "Doanh nghiệp Hàn Quốc tại Việt Nam. 30 ngày một lần.",
+      "WORK24": "Tin tuyển dụng trong 1 tháng có từ khóa ({keywords}). 12 giờ một lần.",
+      "FEED": "Bài mới từ các feed RSS/Atom bên dưới. Mỗi giờ.",
+      "RESEARCH": "Dùng Claude tìm trên web tin tuyển sinh và tuyển dụng. Hằng tuần. Có tính phí API."
+    },
+    "setup": {
+      "ACADEMYINFO": "Đăng ký dữ liệu 15158963 và 15158684 trên data.go.kr rồi đặt DATA_GO_KR_KEY.",
+      "KOTRA": "Đăng ký dữ liệu 15034787 trên data.go.kr rồi đặt DATA_GO_KR_KEY.",
+      "WORK24": "Xin khóa API tuyển dụng tại Work24 OPEN-API rồi đặt WORK24_API_KEY.",
+      "FEED": "Hãy thêm ít nhất một feed bên dưới.",
+      "RESEARCH": "Đặt khóa Claude API và LEADS_RESEARCH=on."
+    },
+    "ready": "Đã kết nối",
+    "notReady": "Cần thiết lập",
+    "run": {
+      "RUNNING": "Đang lấy",
+      "OK": "Thành công",
+      "ERROR": "Lỗi"
+    },
+    "never": "Chưa lấy lần nào",
+    "stats": "Kiểm tra {fetched} · mới {created} · thay đổi {updated} · hết hạn {expired}",
+    "syncNow": "Lấy ngay",
+    "feedsTitle": "Feed",
+    "feedsHint": "Nhập địa chỉ RSS của trang thông báo trường hoặc Google Alerts (gửi tới: nguồn cấp RSS). Hệ thống đọc thử khi lưu.",
+    "feedName": "Tên",
+    "feedUrl": "Địa chỉ",
+    "feedKeywords": "Từ khóa (cách nhau bằng dấu phẩy, để trống = tất cả)",
+    "feedAdd": "Thêm feed",
+    "feedAdded": "Đã thêm. Số bài đọc được: {n}",
+    "feedOn": "Bật",
+    "feedOff": "Tắt",
+    "feedDelete": "Xóa",
+    "feedPaused": "Đã tắt",
+    "feedErrors": {
+      "forbidden": "Không có quyền.",
+      "invalid": "Hãy kiểm tra tên và địa chỉ http(s).",
+      "duplicate": "Địa chỉ đã được thêm.",
+      "unreadable": "Không đọc được feed.",
+      "limit": "Tối đa 50 feed."
+    },
+    "ieqasTitle": "Cập nhật trường được chứng nhận IEQAS",
+    "ieqasHint": "Không có API chính thức nên hãy dán danh sách do Bộ Giáo dục Hàn Quốc công bố. Dấu chứng nhận của hệ đã chọn được thay toàn bộ theo danh sách này, nên hãy dán đủ.",
+    "track": "Hệ",
+    "trackDegree": "Hệ học vị",
+    "trackLang": "Khóa tiếng Hàn",
+    "ieqasList": "Danh sách trường",
+    "ieqasApply": "Thay bằng danh sách này",
+    "ieqasDone": "Đã đánh dấu {n} trường.",
+    "ieqasUnmatched": "Không tìm thấy",
+    "ieqasErrors": {
+      "forbidden": "Không có quyền.",
+      "empty": "Không tìm thấy tên trường.",
+      "noSchools": "Hãy lấy danh sách trường từ Academyinfo trước.",
+      "noMatch": "Không có trường nào khớp nên không thay đổi gì."
+    },
+    "publicTitle": "Tin tuyển dụng bên ngoài",
+    "publicHint": "Đây là tin trên Work24 của chính phủ Hàn Quốc, không phải của đơn vị đã được K-Bridge xác minh. Ứng tuyển tại trang gốc và hãy hỏi trực tiếp công ty về việc hỗ trợ visa.",
+    "publicSource": "Nguồn: Work24",
+    "signupPrefilled": "Đã điền sẵn từ thông tin công khai. Vui lòng kiểm tra và sửa nếu cần.",
+    "inviteMessageOrg": "Kính gửi {org},\nK-Bridge VN kết nối ứng viên Việt Nam với việc làm và du học Hàn Quốc. Quý đơn vị có thể tạo tài khoản và tự đăng tin tại link sau (hiệu lực {days} ngày):\n{link}",
+    "inviteMessageJob": "Kính gửi bộ phận tuyển dụng {org},\nChúng tôi thấy tin \"{title}\" trên Work24. Quý công ty có thể tạo tài khoản trên K-Bridge VN để tự đăng tin tới ứng viên Việt Nam (hiệu lực {days} ngày):\n{link}"
   }
 }

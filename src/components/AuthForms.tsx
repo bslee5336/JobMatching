@@ -82,9 +82,12 @@ const ROLE_ICONS: Record<(typeof ROLES)[number], IconName> = {
 };
 type RoleKey = (typeof ROLES)[number];
 
-export function SignupForm({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+/** 등록 요청 링크로 왔을 때 미리 채울 기관 정보 (공개 데이터) */
+export type SignupPrefill = { token: string; role: "COMPANY" | "UNIVERSITY"; orgNameKo: string; orgNameLocal: string; country: "KR" | "VN"; region: string; bizRegNo: string };
+
+export function SignupForm({ lang, dict, prefill }: { lang: Locale; dict: Dictionary; prefill?: SignupPrefill }) {
   const [state, action, pending] = useActionState(signup, undefined);
-  const [role, setRole] = useState<RoleKey>("CANDIDATE");
+  const [role, setRole] = useState<RoleKey>(prefill?.role ?? "CANDIDATE");
   const t = dict.auth;
   const isOrg = role !== "CANDIDATE";
   const needsLicense = role === "STUDY_AGENCY" || role === "LABOR_AGENT";
@@ -92,6 +95,8 @@ export function SignupForm({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
     <form action={action} className="space-y-6">
       <input type="hidden" name="lang" value={lang} />
+      {prefill && <input type="hidden" name="lead" value={prefill.token} />}
+      {prefill && <p className="rounded-xl bg-brand-50 px-3.5 py-2.5 text-sm text-brand-800">{dict.leads.signupPrefilled}</p>}
 
       <fieldset className="space-y-2">
         <legend className="mb-3 text-sm font-semibold text-slate-700">{t.roleQuestion}</legend>
@@ -149,24 +154,24 @@ export function SignupForm({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             {t.orgPendingInfo}
           </p>
           <Field label={t.orgNameKo}>
-            <input name="orgNameKo" required className={input} />
+            <input name="orgNameKo" required defaultValue={prefill?.orgNameKo} className={input} />
           </Field>
           <Field label={t.orgNameLocal}>
-            <input name="orgNameLocal" className={input} />
+            <input name="orgNameLocal" defaultValue={prefill?.orgNameLocal} className={input} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t.country}>
-              <select name="country" defaultValue="VN" className={input}>
+              <select name="country" defaultValue={prefill?.country ?? "VN"} className={input}>
                 <option value="VN">{dict.countries.VN}</option>
                 <option value="KR">{dict.countries.KR}</option>
               </select>
             </Field>
             <Field label={t.region}>
-              <input name="region" required className={input} />
+              <input name="region" required defaultValue={prefill?.region} className={input} />
             </Field>
           </div>
           <Field label={t.bizRegNo}>
-            <input name="bizRegNo" required minLength={3} className={input} />
+            <input name="bizRegNo" required minLength={3} defaultValue={prefill?.bizRegNo} className={input} />
           </Field>
           {needsLicense && (
             <Field label={t.agencyLicenseNo}>
