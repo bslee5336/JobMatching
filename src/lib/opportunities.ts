@@ -1,7 +1,8 @@
 import "server-only";
 import { policy } from "@/lib/rules";
 import { db } from "@/lib/db";
-import { GRAD_VISAS, type OppTypeCode } from "@/lib/domain/catalog";
+import { type OppTypeCode } from "@/lib/domain/catalog";
+import { jobWhere, programWhere, serviceWhere } from "@/lib/domain/savedSearch";
 import { limitsOf } from "@/lib/domain/billing";
 import {
   evaluateAgencyService,
@@ -37,12 +38,7 @@ export type JobFilters = { country?: string; category?: string; q?: string; grad
 
 export async function listPublicJobs(f: JobFilters) {
   const rows = await db.jobPosting.findMany({
-    where: {
-      ...publicWhere,
-      ...(f.grad ? { workCountry: "KR", visaTypes: { hasSome: [...GRAD_VISAS] } } : f.country ? { workCountry: f.country } : {}),
-      ...(f.category ? { category: f.category } : {}),
-      ...(f.q ? { OR: [{ title: { contains: f.q, mode: "insensitive" } }, { region: { contains: f.q, mode: "insensitive" } }] } : {}),
-    },
+    where: { ...publicWhere, ...jobWhere(f) },
     include: { org: orgSelect },
     orderBy: { createdAt: "desc" },
     take: 60,
@@ -52,7 +48,7 @@ export async function listPublicJobs(f: JobFilters) {
 
 export async function listPublicAgencyServices(q?: string) {
   const rows = await db.agencyService.findMany({
-    where: { ...publicWhere, ...(q ? { title: { contains: q, mode: "insensitive" } } : {}) },
+    where: { ...publicWhere, ...serviceWhere({ q }) },
     include: { org: orgSelect },
     orderBy: { createdAt: "desc" },
     take: 60,
@@ -62,11 +58,7 @@ export async function listPublicAgencyServices(q?: string) {
 
 export async function listPublicPrograms(f: { level?: string; q?: string }) {
   const rows = await db.universityProgram.findMany({
-    where: {
-      ...publicWhere,
-      ...(f.level ? { level: f.level } : {}),
-      ...(f.q ? { OR: [{ title: { contains: f.q, mode: "insensitive" } }, { major: { contains: f.q, mode: "insensitive" } }] } : {}),
-    },
+    where: { ...publicWhere, ...programWhere(f) },
     include: { org: orgSelect },
     orderBy: { createdAt: "desc" },
     take: 60,

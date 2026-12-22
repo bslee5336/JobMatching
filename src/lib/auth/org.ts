@@ -38,3 +38,8 @@ export async function currentCandidate() {
   const profile = await db.candidateProfile.findUnique({ where: { userId: user.id } });
   return profile ? { user, profile } : null;
 }
+
+/** 기관 안 역할 (OWNER | MEMBER) */
+export async function orgRole(userId: string, orgId: string) {
+  return (await db.orgMember.findUnique({ where: { userId_orgId: { userId, orgId } }, select: { role: true } }))?.role ?? null;
+}

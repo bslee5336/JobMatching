@@ -17,6 +17,9 @@ import { Select, optionsOf } from "@/components/form";
 import { EmptyState, PageHeader } from "@/components/PageHeader";
 import { OpportunityCard } from "@/components/OpportunityCards";
 import { btn, inputCls } from "@/components/ui";
+import { SaveSearchForm } from "@/components/SavedForms";
+import { db } from "@/lib/db";
+import { isMeaningful, normalizeSearch, sameSearch } from "@/lib/domain/savedSearch";
 
 const TABS = ["jobs", "agencies", "programs"] as const;
 type Tab = (typeof TABS)[number];
@@ -67,6 +70,10 @@ async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
   const user = await getCurrentUser();
   const profile = user?.role === "CANDIDATE" ? await getCandidateProfile(user.id) : null;
   const facts = profile && user ? toCandidateFacts(profile, user.locale) : null;
+  // 후보자: 지금 조건 저장(새 글 알림) — 이미 저장한 조건이면 안내만
+  const filters = normalizeSearch({ tab, country, category, level, q, grad });
+  const saved = user?.role === "CANDIDATE" && isMeaningful(filters) ? await db.savedSearch.findMany({ where: { userId: user.id }, select: { tab: true, params: true } }) : null;
+  const alreadySaved = saved?.some((x) => sameSearch(normalizeSearch({ ...(x.params as object), tab: x.tab }), filters)) ?? false;
 
   return (
     <div className="space-y-6">
@@ -125,6 +132,17 @@ async function Browse({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
       </form>
 
       {!user && <p className="text-sm text-slate-500">{t.loginToCheck}</p>}
+      {saved &&
+        (alreadySaved ? (
+          <p className="text-sm text-slate-500">
+            {dict.saved.already}{" "}
+            <Link href={`/${lang}/saved`} className="font-medium text-brand-700 hover:underline">
+              {dict.saved.manage}
+            </Link>
+          </p>
+        ) : (
+          <SaveSearchForm filters={filters} dict={dict} />
+        ))}
 
       {items.length === 0 ? (
         <EmptyState>{t.empty}</EmptyState>

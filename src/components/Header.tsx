@@ -54,6 +54,11 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
         </NavLink>
       )}
       {user?.role === "CANDIDATE" && <NavLink href={`/${lang}/my/applications`}>{n.myApplications}</NavLink>}
+      {user?.role === "CANDIDATE" && (
+        <NavLink href={`/${lang}/saved`} wide>
+          {n.saved}
+        </NavLink>
+      )}
       {user?.role === "ORG_MEMBER" && org?.type === "LABOR_AGENT" && <NavLink href={`/${lang}/org/workers`}>{n.workers}</NavLink>}
       {user?.role === "ORG_MEMBER" && org?.type !== "LABOR_AGENT" && (
         <>
@@ -72,6 +77,9 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
           )}
           <NavLink href={`/${lang}/org/assistant`} wide>
             {n.assistant}
+          </NavLink>
+          <NavLink href={`/${lang}/org/team`} wide>
+            {n.team}
           </NavLink>
         </>
       )}
@@ -101,6 +109,7 @@ export async function Header({ lang, dict }: { lang: Locale; dict: Dictionary })
                       ["reports", n.reports],
                       ["moderation", n.moderation],
                       ["documents", n.documents],
+                      ["guardians", n.guardians],
                       ["rules", n.rules],
                       ["ai", n.aiAdmin],
                       ["knowledge", n.knowledge],

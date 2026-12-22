@@ -1,6 +1,7 @@
 // 알림 문구 — 종류(kind)와 값(params)으로 받는 사람의 언어에 맞춰 만든다 (인앱·이메일 공용, 순수 함수)
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { fill } from "@/lib/format";
+import { formatBoth } from "@/lib/domain/schedule";
 
 export const NOTIFY_KINDS = [
   "APP_NEW",
@@ -45,11 +46,26 @@ export const NOTIFY_KINDS = [
   "SANCTION_WARN",
   "CHAT_ESCALATED",
   "CHAT_RESOLVED",
+  "MEETING_PROPOSED",
+  "MEETING_CONFIRMED",
+  "MEETING_CONFIRMED_INTERP",
+  "MEETING_DECLINED",
+  "MEETING_CANCELLED",
+  "MEETING_REMINDER",
+  "SAVED_SEARCH_NEW",
+  "COUNSELOR_ASSIGNED",
+  "REVIEW_NEW",
+  "REVIEW_HIDDEN",
+  "MEMBER_JOINED",
+  "GUARDIAN_APPROVED",
+  "GUARDIAN_DECLINED",
+  "GUARDIAN_QUEUE",
 ] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 
 /** params: title(기회 제목), org(상대 기관명 — 언어별), status(상태 코드) */
-export type NotifyParams = { title?: string; org?: { ko: string; vi?: string | null; en?: string | null }; status?: string; note?: string };
+/** at: 일정 시각(ISO) — 받는 사람 언어로 한국·베트남 시간을 함께 쓴다, n: 개수 */
+export type NotifyParams = { title?: string; org?: { ko: string; vi?: string | null; en?: string | null }; status?: string; note?: string; at?: string; n?: number };
 
 export const orgNames = (o: { nameKo: string; nameVi: string | null; nameEn: string | null }) => ({ ko: o.nameKo, vi: o.nameVi, en: o.nameEn });
 
@@ -64,5 +80,6 @@ export function notificationText(dict: Dictionary, lang: string, kind: string, p
     : "";
   const o = params.org;
   const org = o ? ((lang === "vi" && o.vi) || (lang === "en" && o.en) || o.ko) : "";
-  return fill(t[kind] ?? kind, { title: params.title ?? "", org, status, note: params.note ?? "" });
+  const at = params.at ? formatBoth(new Date(params.at), lang) : "";
+  return fill(t[kind] ?? kind, { title: params.title ?? "", org, status, note: params.note ?? "", at, n: params.n ?? "" });
 }

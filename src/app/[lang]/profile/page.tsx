@@ -20,6 +20,7 @@ import { aiConfigured } from "@/lib/ai/claude";
 import { hasAiConsent } from "@/lib/matching/engine";
 import { AiConsentCard } from "@/components/MatchParts";
 import { ExtractPanel } from "@/components/ExtractPanel";
+import { GuardianSection } from "@/components/GuardianSection";
 
 export default async function ProfilePage({ params }: PageProps<"/[lang]/profile">) {
   const { lang } = await params;
@@ -84,6 +85,8 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             krGradDate: p.krGradDate ?? "",
           }}
         />
+
+        <GuardianSection candidateId={p.id} birthDate={p.birthDate} lang={lang} dict={dict} />
 
         <FormSection title={dict.video.title}>
           <p className="mb-4 text-sm text-slate-600">{dict.video.help}</p>

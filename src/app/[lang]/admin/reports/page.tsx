@@ -52,6 +52,11 @@ async function Reports({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true, status: true } }),
   ]);
   const orgMap = new Map(orgs.map((o) => [o.id, o]));
+  // 후기 신고: 후기 내용과 유학원
+  const reviewIds = open.filter((x) => x.targetType === "REVIEW").map((x) => x.targetId);
+  const reviewMap = new Map(
+    (await db.agencyReview.findMany({ where: { id: { in: reviewIds } }, include: { agency: { select: { nameKo: true } } } })).map((rv) => [rv.id, rv]),
+  );
   const userMap = new Map(users.map((u) => [u.id, u]));
   const reasons = r.reasons as Record<string, string>;
   const actions = t.actions as Record<string, string>;
@@ -79,6 +84,14 @@ async function Reports({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                   </Link>
                 )}
               </div>
+              {first.targetType === "REVIEW" && reviewMap.get(first.targetId) && (
+                <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-3 text-sm">
+                  <p className="text-xs text-slate-500">
+                    {reviewMap.get(first.targetId)!.agency.nameKo} · ★ {reviewMap.get(first.targetId)!.rating}
+                  </p>
+                  <p className="mt-1 whitespace-pre-line text-slate-700">{reviewMap.get(first.targetId)!.comment ?? "—"}</p>
+                </div>
+              )}
               <p className="text-sm">
                 {org && (
                   <>

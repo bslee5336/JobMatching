@@ -80,16 +80,17 @@ export function ruleScreen(i: ScreenInput): Flag[] {
 }
 
 /** 신고 대상: 기회 3종, 기관, 메시지 스레드(상대방 — 후보자 쪽이면 기관, 기관 쪽이면 후보자) */
-export const REPORT_TARGETS = ["JOB", "AGENCY_SERVICE", "UNIV_PROGRAM", "ORG", "THREAD"] as const;
+export const REPORT_TARGETS = ["JOB", "AGENCY_SERVICE", "UNIV_PROGRAM", "ORG", "THREAD", "REVIEW"] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 export const REPORT_REASONS = ["FRAUD", "BROKER_FEE", "DISCRIMINATION", "FALSE_INFO", "HARASSMENT", "SPAM", "OTHER"] as const;
-export const REPORT_ACTIONS = ["NONE", "WARN", "HIDE_OPP", "SUSPEND_ORG", "SUSPEND_USER"] as const;
+export const REPORT_ACTIONS = ["NONE", "WARN", "HIDE_OPP", "HIDE_REVIEW", "SUSPEND_ORG", "SUSPEND_USER"] as const;
 export type ReportAction = (typeof REPORT_ACTIONS)[number];
 
 /** 신고마다 할 수 있는 처리 */
 export function actionsFor(r: { targetType: string; orgId?: string | null; userId?: string | null }): ReportAction[] {
   const out: ReportAction[] = ["NONE", "WARN"];
   if (["JOB", "AGENCY_SERVICE", "UNIV_PROGRAM"].includes(r.targetType)) out.push("HIDE_OPP");
+  if (r.targetType === "REVIEW") out.push("HIDE_REVIEW");
   if (r.orgId) out.push("SUSPEND_ORG");
   if (r.userId) out.push("SUSPEND_USER");
   return out;

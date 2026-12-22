@@ -30,6 +30,13 @@ export async function setOppStatus(kind: OppTypeCode, id: string, status: string
       : kind === "AGENCY_SERVICE"
         ? await db.agencyService.updateMany({ where, data: { status } })
         : await db.universityProgram.updateMany({ where, data: { status } });
+  // 처음 공개된 시각 (저장 검색 새 글 알림)
+  if (r.count > 0 && status === "OPEN") {
+    const first = { where: { id, publishedAt: null }, data: { publishedAt: new Date() } };
+    if (kind === "JOB") await db.jobPosting.updateMany(first);
+    else if (kind === "AGENCY_SERVICE") await db.agencyService.updateMany(first);
+    else await db.universityProgram.updateMany(first);
+  }
   return r.count > 0;
 }
 

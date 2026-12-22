@@ -7,6 +7,7 @@ import { aiConfigured } from "@/lib/ai/claude";
 import { hasAiConsent } from "@/lib/matching/engine";
 import { isThreadKind, loadThread, threadWhere } from "@/lib/messages";
 import { ReportButton } from "@/components/ReportButton";
+import { MeetingPanel } from "@/components/MeetingPanel";
 import { translateMessage } from "@/app/actions/messages";
 import { orgName } from "@/lib/opportunities";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -46,6 +47,7 @@ async function ThreadView({ lang, dict, kind, id }: { lang: Locale; dict: Dictio
   // 후보자가 쓴 메시지는 그 후보자가 AI 처리에 동의했을 때만 번역할 수 있다
   const candidateConsent = ai ? await hasAiConsent(t.candidateUserId) : false;
   const counterpart = t.side === "CANDIDATE" ? orgName(t.org, lang) : t.candidateName;
+  const orgCountry = (await db.organization.findUnique({ where: { id: t.org.id }, select: { country: true } }))?.country ?? "KR";
 
   return (
     <div className="space-y-5">
@@ -59,6 +61,8 @@ async function ThreadView({ lang, dict, kind, id }: { lang: Locale; dict: Dictio
           <ReportButton targetType="THREAD" targetId={`${kind}:${id}`} dict={dict} />
         </div>
       </div>
+
+      <MeetingPanel t={t} lang={lang} dict={dict} orgCountry={orgCountry} />
 
       <Card className="space-y-4 p-5">
         {messages.length === 0 && <p className="text-center text-sm text-slate-500">{m.noMessages}</p>}

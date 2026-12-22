@@ -1,4 +1,4 @@
-// K-Bridge VN 스키마 (Phase 0~6)
+// K-Bridge VN 스키마 (Phase 0~7)
 // 설계 기준: docs/03-data-model.md
 // 임베딩은 pgvector 대신 Embedding.vector(Float32 바이트)에 저장하고 앱에서 유사도를 계산한다 (Phase 5).
 
@@ -78,6 +78,9 @@ model User {
   registration  ProxyRegistration?
   pushSubs      PushSubscription[]
   reports       Report[]           @relation("ReportsMade")
+  savedSearches SavedSearch[]
+  bookmarks     Bookmark[]
+  counseling    AgencyEngagement[] @relation("Counselor")
 }
 
 model Session {
@@ -131,6 +134,8 @@ model Organization {
   pathways             Pathway[]
   registrations        ProxyRegistration[]
   deployments          Deployment[]
+  invites              OrgInvite[]
+  reviews              AgencyReview[]
 
   @@index([type, verifyStatus])
 }
@@ -187,6 +192,8 @@ model CandidateProfile {
   extractions     ProfileExtraction[]
   documents       CandidateDocument[]
   transcript      VideoTranscript?
+  reviews         AgencyReview[]
+  guardians       GuardianConsent[]
 }
 
 model JobPreference {
@@ -245,6 +252,8 @@ model JobPosting {
   descLang            Locale
   translations        Json         @default("{}") // { ko?, vi?, en? } 설명 번역 (원문은 description)
   status              String       @default("DRAFT") // DRAFT | REVIEW(심사 보류) | OPEN | CLOSED | REMOVED(운영자 삭제)
+  /// 처음 공개된 시각 (저장 검색 새 글 알림, Phase 7)
+  publishedAt         DateTime?
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
   org                 Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
@@ -265,6 +274,8 @@ model AgencyService {
   descLang     Locale
   translations Json               @default("{}")
   status       String             @default("DRAFT")
+  /// 처음 공개된 시각 (저장 검색 새 글 알림, Phase 7)
+  publishedAt  DateTime?
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
   org          Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
@@ -292,6 +303,8 @@ model UniversityProgram {
   descLang                  Locale       @default(ko)
   translations              Json         @default("{}")
   status                    String       @default("DRAFT")
+  /// 처음 공개된 시각 (저장 검색 새 글 알림, Phase 7)
+  publishedAt               DateTime?
   createdAt                 DateTime     @default(now())
   updatedAt                 DateTime     @updatedAt
   org                       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
@@ -317,7 +330,9 @@ model AgencyEngagement {
   candidateId String
   agencyOrgId String
   serviceId   String
+  /// 담당 상담사 (SA-07): 수락한 사람이 기본, 기관 대표가 바꿀 수 있다
   counselorId String?
+  counselor   User?            @relation("Counselor", fields: [counselorId], references: [id], onDelete: SetNull)
   status      String           @default("REQUESTED")
   message     String?
   consentId   String?
@@ -327,6 +342,8 @@ model AgencyEngagement {
   agency      Organization     @relation(fields: [agencyOrgId], references: [id], onDelete: Cascade)
   service     AgencyService    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
   messages    Message[]
+  meetings    Meeting[]
+  review      AgencyReview?
 
   @@unique([candidateId, serviceId])
   @@index([agencyOrgId, status])
@@ -357,6 +374,7 @@ model Application {
   messages            Message[]
   deployment          Deployment?
   pathway             Pathway?           @relation(fields: [pathwayId], references: [id], onDelete: SetNull)
+  meetings            Meeting[]
 
   @@unique([candidateId, oppType, oppId])
   @@index([orgId, status])
@@ -858,4 +876,126 @@ model KnowledgeRevision {
   article    KnowledgeArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
 
   @@index([articleId, version])
+}
+
+// ───────────── Phase 7: 일정·저장 검색·팀·후기·보호자 ─────────────
+
+/// 면접(지원)·상담(유학원) 일정 (CO-06, SA-03). 기관이 1~3개 시간을 제안하고 후보자가 고른다
+model Meeting {
+  id                   String            @id @default(cuid())
+  applicationId        String?
+  engagementId         String?
+  orgId                String
+  candidateUserId      String
+  proposedById         String
+  /// 제안한 시간들 (UTC)
+  slots                DateTime[]
+  durationMin          Int               @default(30)
+  mode                 String            @default("ONLINE") // ONLINE | OFFLINE
+  /// 온라인 회의 링크 또는 장소
+  location             String?
+  /// 기관이 시간을 입력한 시간대 (Asia/Seoul | Asia/Ho_Chi_Minh)
+  orgTz                String            @default("Asia/Seoul")
+  note                 String?
+  interpreterOffered   Boolean           @default(false)
+  interpreterRequested Boolean           @default(false)
+  status               String            @default("PROPOSED") // PROPOSED | CONFIRMED | DECLINED | CANCELLED
+  startAt              DateTime?
+  responseNote         String?
+  cancelReason         String?
+  canceledById         String?
+  reminderSentAt       DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  application          Application?      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  engagement           AgencyEngagement? @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+
+  @@index([status, startAt])
+  @@index([applicationId])
+  @@index([engagementId])
+  @@index([candidateUserId])
+  @@index([orgId])
+}
+
+/// 저장한 검색 조건 (CA-09): 새 글이 맞으면 알림
+model SavedSearch {
+  id             String    @id @default(cuid())
+  userId         String
+  tab            String // jobs | agencies | programs
+  params         Json
+  label          String
+  alert          Boolean   @default(true)
+  lastCheckedAt  DateTime  @default(now())
+  lastNotifiedAt DateTime?
+  createdAt      DateTime  @default(now())
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// 관심 저장(찜)
+model Bookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  oppType   OppType
+  oppId     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, oppType, oppId])
+}
+
+/// 기관 구성원 초대 (SA-07 상담사 계정). 토큰은 해시만 저장
+model OrgInvite {
+  id          String       @id @default(cuid())
+  orgId       String
+  email       String
+  name        String
+  tokenHash   String       @unique
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+}
+
+/// 유학원 상담 후기 (SA-08): 상담이 끝난 학생만, 상담 1건에 1개
+model AgencyReview {
+  id           String           @id @default(cuid())
+  engagementId String           @unique
+  agencyOrgId  String
+  candidateId  String
+  rating       Int
+  comment      String?
+  hidden       Boolean          @default(false)
+  hiddenReason String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  engagement   AgencyEngagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  agency       Organization     @relation(fields: [agencyOrgId], references: [id], onDelete: Cascade)
+  candidate    CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([agencyOrgId, hidden])
+}
+
+/// 만 18세 미만 유학 희망자의 보호자 동의 (CA-10)
+model GuardianConsent {
+  id            String           @id @default(cuid())
+  candidateId   String
+  guardianName  String
+  relation      String // PARENT | GUARDIAN_LEGAL | OTHER
+  guardianEmail String
+  tokenHash     String?          @unique
+  expiresAt     DateTime
+  status        String           @default("PENDING") // PENDING | APPROVED | DECLINED | REVOKED
+  decidedAt     DateTime?
+  /// 승인한 쪽: GUARDIAN(메일 링크) 또는 운영자 id
+  decidedBy     String?
+  note          String?
+  createdAt     DateTime         @default(now())
+  candidate     CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([candidateId, status])
 }

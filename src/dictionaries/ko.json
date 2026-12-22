@@ -227,7 +227,10 @@
     "knowledge": "안내 문서",
     "conversations": "대화 검토",
     "adminMenu": "운영 메뉴",
-    "studyPath": "진학 경로"
+    "studyPath": "진학 경로",
+    "saved": "관심 저장",
+    "team": "구성원",
+    "guardians": "보호자 동의"
   },
   "enums": {
     "jobCategory": {
@@ -515,7 +518,8 @@
       "invalid": "이 항목은 더 이상 지원할 수 없습니다.",
       "consent": "프로필 제공 동의가 필요합니다.",
       "ineligible": "필수 요건을 충족하지 않습니다.",
-      "duplicate": "이미 신청한 항목입니다."
+      "duplicate": "이미 신청한 항목입니다.",
+      "guardian": "만 18세 미만은 보호자 동의 후에 신청할 수 있습니다."
     }
   },
   "myApps": {
@@ -805,7 +809,21 @@
       "SANCTION_LIFTED": "기관 이용 정지가 풀렸습니다",
       "SANCTION_WARN": "운영자 경고: {note}",
       "CHAT_ESCALATED": "AI 상담에서 사람 확인 요청: {title}",
-      "CHAT_RESOLVED": "AI 상담 문의에 운영자가 답했습니다: {note}"
+      "CHAT_RESOLVED": "AI 상담 문의에 운영자가 답했습니다: {note}",
+      "MEETING_PROPOSED": "{org}에서 '{title}' 일정 후보 시간을 보냈습니다. 맞는 시간을 골라 주세요",
+      "MEETING_CONFIRMED": "'{title}' 일정이 확정되었습니다: {at}",
+      "MEETING_CONFIRMED_INTERP": "'{title}' 일정이 확정되었습니다: {at} — 통역을 요청했습니다",
+      "MEETING_DECLINED": "'{title}' 제안한 시간이 맞지 않는다는 답이 왔습니다. 다른 시간을 제안해 주세요 {note}",
+      "MEETING_CANCELLED": "'{title}' 일정이 취소되었습니다: {note}",
+      "MEETING_REMINDER": "내일 일정 알림: '{title}' {at}",
+      "SAVED_SEARCH_NEW": "저장한 검색 '{title}'에 맞는 새 글 {n}건이 올라왔습니다",
+      "COUNSELOR_ASSIGNED": "'{title}' 상담의 담당자로 배정되었습니다",
+      "REVIEW_NEW": "'{title}' 상담에 새 후기(★{n})가 등록되었습니다",
+      "REVIEW_HIDDEN": "작성하신 후기가 운영 정책에 따라 가려졌습니다: {note}",
+      "MEMBER_JOINED": "{title} 님이 초대를 받아 구성원이 되었습니다",
+      "GUARDIAN_APPROVED": "보호자가 동의했습니다. 이제 대학 지원·유학원 상담을 신청할 수 있습니다",
+      "GUARDIAN_DECLINED": "보호자가 동의하지 않았습니다. 보호자와 상의한 뒤 다시 요청할 수 있습니다",
+      "GUARDIAN_QUEUE": "보호자 동의 확인 요청이 있습니다 ({title})"
     }
   },
   "messages": {
@@ -888,7 +906,8 @@
       "ineligible": "지금은 이 과정에 지원할 수 없습니다 (요건·제휴·위임을 확인하세요).",
       "duplicate": "이미 진행 중인 지원·제안이 있습니다.",
       "consent": "프로필 공유에 동의해야 제출할 수 있습니다.",
-      "condition": "TOPIK 또는 IELTS 조건을 하나 이상 정해 주세요."
+      "condition": "TOPIK 또는 IELTS 조건을 하나 이상 정해 주세요.",
+      "guardian": "만 18세 미만은 보호자 동의 후에 제출할 수 있습니다. 프로필에서 보호자 동의를 요청하세요."
     },
     "noEligiblePrograms": "지금 지원할 수 있는 과정이 없습니다.",
     "proxyCreated": "지원서 초안을 만들었습니다. 학생 확인을 기다립니다.",
@@ -1420,7 +1439,8 @@
       "AGENCY_SERVICE": "유학원 서비스",
       "UNIV_PROGRAM": "대학 과정",
       "ORG": "기관",
-      "THREAD": "메시지 상대"
+      "THREAD": "메시지 상대",
+      "REVIEW": "유학원 후기"
     },
     "view": "보기",
     "org": "기관",
@@ -1430,7 +1450,8 @@
       "WARN": "경고 알림",
       "HIDE_OPP": "게시물 내리기",
       "SUSPEND_ORG": "기관 정지",
-      "SUSPEND_USER": "사용자 정지"
+      "SUSPEND_USER": "사용자 정지",
+      "HIDE_REVIEW": "후기 가리기"
     },
     "notePlaceholder": "사유 (조치할 때 필수)",
     "apply": "처리",
@@ -1609,5 +1630,230 @@
     "ieltsOnly": "이 과정은 IELTS 요건만 있습니다.",
     "estimateNote": "예상 학기는 평균적인 속도로 계산한 안내용 추정치입니다. 합격이나 비자를 보장하지 않습니다.",
     "blocked": "지금은 지원하기 어려운 과정"
+  },
+  "meetings": {
+    "title": "{kind} 일정",
+    "interview": "면접",
+    "consultation": "상담",
+    "new": "{kind} 시간 제안하기",
+    "zone": "입력 시간대",
+    "zoneHint": "후보자에게는 한국·베트남 시간이 함께 보입니다",
+    "zones": {
+      "Asia/Seoul": "한국 시간",
+      "Asia/Ho_Chi_Minh": "베트남 시간"
+    },
+    "duration": "예상 시간",
+    "minutes": "분",
+    "slots": "후보 시간 (최대 3개)",
+    "slotsHint": "1시간 뒤부터 90일 안. 상대가 하나를 고릅니다",
+    "slot": "후보 시간",
+    "mode": "방식",
+    "modes": {
+      "ONLINE": "온라인 (화상)",
+      "OFFLINE": "방문"
+    },
+    "location": "회의 링크 또는 장소",
+    "locationHint": "온라인이면 https 링크, 방문이면 주소",
+    "offerInterpreter": "통역을 제공합니다 (한국어 ↔ 베트남어)",
+    "note": "안내 (선택)",
+    "notePh": "준비물, 담당자 이름 등",
+    "propose": "시간 제안 보내기",
+    "proposed": "후보 시간을 보냈습니다. 상대가 고르면 알림이 갑니다.",
+    "errors": {
+      "forbidden": "일정을 잡을 권한이 없습니다.",
+      "stage": "지금 단계에서는 일정을 잡을 수 없습니다 (면접·상담 단계에서 가능).",
+      "active": "답을 기다리거나 아직 끝나지 않은 일정이 있습니다. 먼저 취소하세요.",
+      "link": "회의 링크는 http(s) 주소여야 합니다.",
+      "none": "후보 시간을 하나 이상 넣어 주세요.",
+      "count": "후보 시간은 3개까지입니다.",
+      "format": "시간 형식이 올바르지 않습니다.",
+      "past": "지금부터 1시간 뒤 이후의 시간을 골라 주세요.",
+      "far": "90일 안의 시간만 제안할 수 있습니다.",
+      "dup": "같은 시간이 두 번 들어갔습니다."
+    },
+    "status": {
+      "PROPOSED": "답 기다리는 중",
+      "CONFIRMED": "확정",
+      "DECLINED": "시간 안 맞음",
+      "CANCELLED": "취소됨"
+    },
+    "interpreterOffered": "통역 제공",
+    "interpreterRequested": "후보자가 통역을 요청함",
+    "reply": "답변",
+    "replyPh": "남길 말 (선택)",
+    "cancelReason": "취소 사유",
+    "cancelReasonPh": "취소 사유 (상대에게 보입니다)",
+    "pick": "가능한 시간을 하나 고르세요 (한국·베트남 시간 함께 표시)",
+    "requestInterpreter": "통역이 필요합니다",
+    "confirm": "이 시간으로 확정",
+    "noneFit": "맞는 시간이 없어요",
+    "addToCalendar": "캘린더에 추가 (.ics)",
+    "cancel": "일정 취소",
+    "cancelConfirm": "취소하기",
+    "stageClosed": "지원·상담 단계가 바뀌어 새 일정을 잡을 수 없습니다.",
+    "upcoming": "다가오는 일정",
+    "scheduleLink": "일정",
+    "with": "상대"
+  },
+  "saved": {
+    "title": "관심 저장",
+    "subtitle": "저장한 검색 조건에 새 글이 올라오면 알려 드립니다. 찜한 공고·과정도 여기서 봅니다.",
+    "saveHint": "이 조건으로 새 글 알림 받기",
+    "labelPh": "이름 (선택)",
+    "save": "검색 저장",
+    "savedOk": "검색을 저장했습니다. 새 글이 올라오면 알림을 보내 드립니다.",
+    "errors": {
+      "login": "구직자·유학생 계정으로 로그인하세요.",
+      "empty": "검색어나 조건을 하나 이상 고른 뒤 저장하세요.",
+      "limit": "저장 검색은 10개까지입니다. 관심 저장 화면에서 정리해 주세요.",
+      "duplicate": "이미 저장한 조건입니다."
+    },
+    "already": "이 조건은 저장되어 있습니다.",
+    "manage": "관리하기",
+    "searches": "저장한 검색",
+    "newSearch": "새로 검색",
+    "noSearches": "저장한 검색이 없습니다. 검색 화면에서 조건을 고른 뒤 '검색 저장'을 누르세요.",
+    "savedOn": "{date} 저장",
+    "lastAlert": "마지막 알림 {date}",
+    "alertOn": "알림 켜짐",
+    "alertOff": "알림 꺼짐",
+    "remove": "삭제",
+    "alertHelp": "새 글은 모아서 12시간에 한 번까지 알려 드리며, 필수 요건을 충족하지 않는 글은 세지 않습니다.",
+    "bookmarks": "찜한 공고·과정",
+    "noBookmarks": "찜한 항목이 없습니다. 상세 화면의 ♡ 버튼으로 저장하세요.",
+    "closed": "마감·비공개",
+    "unbookmark": "찜 해제",
+    "bookmark": "찜하기",
+    "bookmarked": "찜함"
+  },
+  "team": {
+    "title": "구성원",
+    "subtitle": "상담사·담당자 계정을 초대하고 관리합니다.",
+    "you": "나",
+    "load": "진행 중 상담 {n}건",
+    "roles": {
+      "OWNER": "대표",
+      "MEMBER": "구성원"
+    },
+    "remove": "내보내기",
+    "unassigned": "담당자가 없는 진행 중 상담이 {n}건 있습니다. 지원 관리 화면에서 배정하세요.",
+    "inviteTitle": "구성원 초대",
+    "inviteHelp": "초대 링크는 7일간 유효하고 한 번만 쓸 수 있습니다. 구성원은 최대 {max}명입니다.",
+    "noMail": "메일 발송이 설정되지 않아, 만든 링크를 직접 전달해야 합니다.",
+    "pending": "대기 중 초대",
+    "expires": "{date}까지",
+    "revoke": "초대 취소",
+    "ownerOnly": "구성원 초대·내보내기는 기관 대표만 할 수 있습니다.",
+    "name": "이름",
+    "email": "이메일",
+    "errors": {
+      "forbidden": "기관 대표만 초대할 수 있습니다.",
+      "invalid": "이름과 이메일을 확인하세요.",
+      "emailTaken": "이미 가입된 이메일입니다.",
+      "limit": "구성원 수 한도에 도달했습니다.",
+      "pending": "이 이메일로 보낸 초대가 이미 대기 중입니다."
+    },
+    "mailed": "초대 메일을 보냈습니다.",
+    "copyLink": "아래 링크를 초대할 분께 직접 전달하세요 (이 화면을 벗어나면 다시 볼 수 없습니다).",
+    "invite": "초대하기",
+    "passwordHint": "8자 이상",
+    "joinErrors": {
+      "invalid": "초대 링크가 올바르지 않거나 이미 사용되었습니다.",
+      "expired": "초대 링크가 만료되었습니다. 기관 대표에게 다시 요청하세요.",
+      "consent": "필수 동의 항목에 체크해 주세요.",
+      "emailTaken": "이미 가입된 이메일입니다. 로그인하세요.",
+      "rate": "잠시 뒤 다시 시도해 주세요."
+    },
+    "join": "계정 만들고 참여하기",
+    "joinTitle": "기관 초대",
+    "joinIntro": "{name} 님, {org}에서 K-Bridge VN 구성원으로 초대했습니다. 로그인 이메일은 {email} 입니다.",
+    "joinInvalid": "초대 링크가 올바르지 않거나 만료되었습니다.",
+    "mailSubject": "[K-Bridge VN] {org} 구성원 초대",
+    "mailBody": "{name} 님,\n\n{org}에서 K-Bridge VN 구성원으로 초대했습니다. 아래 링크에서 비밀번호를 정하면 바로 참여할 수 있습니다 ({days}일간 유효).\n\n{link}\n\n초대를 요청하지 않았다면 이 메일을 무시하세요.",
+    "allConsults": "전체 상담",
+    "mine": "내 담당",
+    "counselor": "담당 상담사",
+    "none": "없음",
+    "assign": "배정",
+    "takeIt": "내가 맡기"
+  },
+  "trust": {
+    "title": "플랫폼 검증 실적",
+    "reviewCount": "후기 {n}개",
+    "students": "상담 학생",
+    "completedConsults": "상담 완료",
+    "proxyApplications": "대행 지원",
+    "admitted": "합격·입학허가",
+    "enrolled": "등록 완료",
+    "basis": "K-Bridge VN에서 실제로 진행된 상담·지원 기록으로 자동 계산합니다 (유학원이 직접 입력한 숫자가 아님). 비율은 5건 이상일 때만 표시합니다.",
+    "verifiedStudent": "상담 완료 학생",
+    "noReviews": "아직 후기가 없습니다.",
+    "editReview": "내 후기 고치기",
+    "writeReview": "상담은 어떠셨나요? 후기를 남겨 주세요",
+    "hidden": "운영 정책에 따라 가려진 후기",
+    "rating": "별점",
+    "commentPh": "좋았던 점, 아쉬웠던 점 (연락처·개인정보는 적지 마세요)",
+    "publicNote": "후기는 이름 일부만 보이게 공개됩니다.",
+    "submitReview": "후기 저장"
+  },
+  "guardian": {
+    "title": "보호자 동의 (만 18세 미만)",
+    "help": "만 18세 미만은 보호자가 동의해야 대학 지원·유학원 상담을 신청할 수 있습니다. 보호자 이메일로 확인 링크를 보냅니다.",
+    "name": "보호자 이름",
+    "relation": "관계",
+    "relations": {
+      "PARENT": "부모",
+      "LEGAL_GUARDIAN": "법정 후견인",
+      "OTHER": "기타 보호자"
+    },
+    "email": "보호자 이메일",
+    "errors": {
+      "forbidden": "구직자·유학생 계정으로 로그인하세요.",
+      "notMinor": "만 18세 이상은 보호자 동의가 필요 없습니다.",
+      "invalid": "입력값을 확인하세요.",
+      "self": "본인 이메일이 아닌 보호자 이메일을 넣어 주세요.",
+      "rate": "오늘은 더 요청할 수 없습니다. 내일 다시 시도해 주세요."
+    },
+    "request": "동의 요청 보내기",
+    "sent": "보호자에게 확인 메일을 보냈습니다. 보호자가 승인하면 알림이 옵니다.",
+    "queued": "요청을 접수했습니다. 운영자가 보호자에게 직접 확인한 뒤 알려 드립니다.",
+    "approvedThanks": "동의해 주셔서 감사합니다. 학생에게 알렸습니다.",
+    "declinedThanks": "거절을 기록했고 학생에게 알렸습니다.",
+    "confirmText": "학생의 보호자로서, 학생이 K-Bridge VN에서 한국 대학 지원과 유학원 상담을 신청하고 그 과정에서 학생 프로필이 지원한 기관에 제공되는 것에 동의합니다.",
+    "decisionErrors": {
+      "invalid": "링크가 올바르지 않거나 이미 처리되었습니다.",
+      "expired": "링크가 만료되었습니다. 학생에게 다시 요청하도록 해 주세요.",
+      "confirm": "동의하려면 위 내용에 체크해 주세요."
+    },
+    "approve": "동의합니다",
+    "decline": "동의하지 않습니다",
+    "pageTitle": "보호자 동의 확인",
+    "pageIntro": "{guardian} 님, {student} 학생(만 {age}세)이 K-Bridge VN에서 한국 유학 신청을 위해 보호자 동의를 요청했습니다.",
+    "scope": [
+      "한국 대학(어학당·학위과정) 지원과 유학원 상담 신청",
+      "지원한 기관에 학생 프로필(학력·어학 성적·자기소개) 제공",
+      "동의는 학생 프로필에서 언제든 철회할 수 있습니다"
+    ],
+    "revokeNote": "궁금한 점은 www.bzcom.vn 으로 문의하세요.",
+    "invalidLink": "링크가 올바르지 않거나 만료·처리되었습니다.",
+    "adminTitle": "보호자 동의 확인",
+    "adminSubtitle": "메일로 확인하지 못한 요청을 보호자에게 직접(전화·서류) 확인한 뒤 처리합니다.",
+    "adminEmpty": "확인할 요청이 없습니다.",
+    "age": "만 {age}세",
+    "adminNotePh": "확인 방법 (예: 보호자 전화 확인)",
+    "adminRecent": "최근 처리",
+    "adminPending": "확인 대기",
+    "status": {
+      "PENDING": "보호자 확인 대기",
+      "APPROVED": "동의 완료",
+      "DECLINED": "동의 안 함",
+      "REVOKED": "철회됨"
+    },
+    "cancelRequest": "요청 취소",
+    "revoke": "동의 철회",
+    "needed": "만 18세 미만은 보호자 동의를 받은 뒤 신청할 수 있습니다.",
+    "goRequest": "보호자 동의 요청하기",
+    "mailSubject": "[K-Bridge VN] 보호자 동의 요청",
+    "mailBody": "{guardian} 님,\n\n{student} 학생이 K-Bridge VN에서 한국 유학(대학 지원·유학원 상담)을 신청하려고 보호자 동의를 요청했습니다. 아래 링크에서 내용을 확인하고 동의 여부를 선택해 주세요 ({days}일간 유효).\n\n{link}\n\n요청에 대해 모르신다면 이 메일을 무시하세요."
   }
 }

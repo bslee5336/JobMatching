@@ -1,5 +1,9 @@
 import { policy } from "@/lib/rules";
 import { ReportButton } from "@/components/ReportButton";
+import { toggleBookmark } from "@/app/actions/saved";
+import { guardianBlocks } from "@/lib/guardian";
+import { Alert } from "@/components/form";
+import { AgencyTrust } from "@/components/AgencyTrust";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -122,6 +126,8 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
     }
   }
 
+  const needGuardian = profile ? await guardianBlocks(profile, type) : false;
+  const bookmarked = profile && user ? !!(await db.bookmark.findUnique({ where: { userId_oppType_oppId: { userId: user.id, oppType: type, oppId: id } } })) : false;
   const descLang = opp.data.descLang;
   // 설명 번역(C-04): 보는 사람 언어 번역이 있으면 그것을 먼저, 원문은 펼쳐 보기
   const translated = descLang !== lang ? ((opp.data.translations ?? {}) as Record<string, string>)[lang] : undefined;
@@ -151,6 +157,16 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
                 {t.verified}
               </Pill>
             </div>
+            {profile && (
+              <form action={toggleBookmark} className="float-right">
+                <input type="hidden" name="oppType" value={type} />
+                <input type="hidden" name="oppId" value={id} />
+                <button aria-pressed={bookmarked} className={`${btn.base} h-9 px-3 text-sm ${bookmarked ? "bg-rose-50 text-rose-600 hover:bg-rose-100" : btn.secondary}`}>
+                  <Icon name="heart" className={`size-4 ${bookmarked ? "fill-current" : ""}`} />
+                  {bookmarked ? dict.saved.bookmarked : dict.saved.bookmark}
+                </button>
+              </form>
+            )}
             <h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight text-slate-900 sm:text-3xl">{opp.data.title}</h1>
             <p className="mt-2 text-sm text-slate-600">
               {name} · {dict.countries[org.country as "KR" | "VN"] ?? org.country} {org.region}
@@ -216,6 +232,8 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
             </Card>
           )}
 
+          {type === "AGENCY_SERVICE" && <AgencyTrust agencyOrgId={org.id} lang={lang} dict={dict} />}
+
           {partnerUnivs.length > 0 && (
             <Card className="p-6">
               <h2 className="font-semibold">{t.partnerUniversities}</h2>
@@ -263,7 +281,15 @@ async function Detail({ params }: { params: Promise<{ lang: string; type: string
               </div>
             )}
             {profile && !existing && verdict?.status === "INELIGIBLE" && <p className="text-sm text-red-700">{dict.apply.ineligible}</p>}
-            {profile && !existing && verdict && verdict.status !== "INELIGIBLE" && <ApplyForm type={type} id={id} orgName={name} lang={lang} dict={dict} pathways={startable} />}
+            {profile && !existing && verdict && verdict.status !== "INELIGIBLE" && needGuardian && (
+              <div className="space-y-3">
+                <Alert tone="info">{dict.guardian.needed}</Alert>
+                <Link href={`/${lang}/profile#guardian`} className={`${btn.base} ${btn.primary} ${btn.md} w-full`}>
+                  {dict.guardian.goRequest}
+                </Link>
+              </div>
+            )}
+            {profile && !existing && verdict && verdict.status !== "INELIGIBLE" && !needGuardian && <ApplyForm type={type} id={id} orgName={name} lang={lang} dict={dict} pathways={startable} />}
           </Card>
           {user && user.role !== "ADMIN" && <ReportButton targetType={type} targetId={id} dict={dict} />}
         </aside>

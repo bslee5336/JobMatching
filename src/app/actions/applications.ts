@@ -12,8 +12,9 @@ import { isOneOf, OPP_TYPES } from "@/lib/domain/catalog";
 import { canTransitionApplication, canTransitionEngagement, type Actor } from "@/lib/domain/workflow";
 import { notify, orgMemberIds } from "@/lib/notify";
 import { chargeApplication, chargeEngagement } from "@/lib/billing";
+import { guardianBlocks } from "@/lib/guardian";
 
-export type ApplyState = { error?: "forbidden" | "invalid" | "consent" | "ineligible" | "duplicate"; done?: boolean } | undefined;
+export type ApplyState = { error?: "forbidden" | "invalid" | "consent" | "ineligible" | "duplicate" | "guardian"; done?: boolean } | undefined;
 
 const CONSENT_VERSION = "2026-12";
 
@@ -39,6 +40,8 @@ export async function applyToOpportunity(_prev: ApplyState, formData: FormData):
   if (!profile) return { error: "forbidden" };
   const verdict = evaluate(toCandidateFacts(profile, me.user.locale), opp);
   if (verdict.status === "INELIGIBLE") return { error: "ineligible" };
+  // 만 18세 미만: 보호자 동의 후에만 대학 지원·유학원 상담 (CA-10)
+  if (await guardianBlocks(profile, type)) return { error: "guardian" };
 
   const orgId = opp.data.org.id;
   const consentKind = `SHARE_WITH_ORG:${orgId}`;

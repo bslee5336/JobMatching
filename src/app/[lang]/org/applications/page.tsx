@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
-import { requireOrg } from "@/lib/auth/org";
+import { orgRole, requireOrg } from "@/lib/auth/org";
+import { assignCounselor } from "@/app/actions/team";
+import { canSchedule } from "@/lib/domain/schedule";
 import { toCandidateFacts } from "@/lib/candidate";
 import { evaluate, loadOpportunityMap, needsVisa } from "@/lib/opportunities";
 import { evaluateAgencyService } from "@/lib/domain/eligibility";
@@ -173,7 +175,7 @@ function MoveButtons({
 }
 
 async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: Promise<SP> }) {
-  const { org } = await requireOrg(lang);
+  const { user, org } = await requireOrg(lang);
   const sp = await searchParams;
   const oppFilter = typeof sp.opp === "string" ? sp.opp : undefined;
   const t = dict.orgApps;
@@ -182,14 +184,38 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
   if (!kind) return <EmptyState>{dict.orgOpp.unsupported}</EmptyState>;
 
   if (kind === "AGENCY_SERVICE") {
-    const rows = await db.agencyEngagement.findMany({
-      where: { agencyOrgId: org.id, ...(oppFilter ? { serviceId: oppFilter } : {}) },
-      orderBy: { createdAt: "desc" },
-      include: { service: true, candidate: { include: candidateInclude } },
-    });
-    if (rows.length === 0) return <EmptyState>{t.empty}</EmptyState>;
+    // SA-07: 담당 상담사 — ?mine=1 이면 내가 맡은 상담만
+    const mineOnly = sp.mine === "1";
+    const [rows, members, role] = await Promise.all([
+      db.agencyEngagement.findMany({
+        where: { agencyOrgId: org.id, ...(oppFilter ? { serviceId: oppFilter } : {}), ...(mineOnly ? { counselorId: user.id } : {}) },
+        orderBy: { createdAt: "desc" },
+        include: { service: true, candidate: { include: candidateInclude }, counselor: { select: { name: true } } },
+      }),
+      db.orgMember.findMany({ where: { orgId: org.id }, include: { user: { select: { id: true, name: true } } }, orderBy: { createdAt: "asc" } }),
+      orgRole(user.id, org.id),
+    ]);
+    const tm = dict.team;
+    const filterBar = (
+      <div className="flex gap-2 text-sm">
+        <Link href={`/${lang}/org/applications`} className={`rounded-full px-3 py-1 ${!mineOnly ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>
+          {tm.allConsults}
+        </Link>
+        <Link href={`/${lang}/org/applications?mine=1`} className={`rounded-full px-3 py-1 ${mineOnly ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>
+          {tm.mine}
+        </Link>
+      </div>
+    );
+    if (rows.length === 0)
+      return (
+        <div className="space-y-4">
+          {filterBar}
+          <EmptyState>{t.empty}</EmptyState>
+        </div>
+      );
     return (
       <div className="space-y-4">
+        {filterBar}
         {oppFilter && <ClearFilter lang={lang} label={t.filterAll} />}
         {rows.map((g) => {
           const verdict = evaluateAgencyService(toCandidateFacts(g.candidate, g.candidate.user.locale), g.service, policy());
@@ -199,9 +225,41 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
               <Pipeline steps={ENGAGEMENT_PIPELINE} current={g.status} labels={e.engStatus} />
               <ApplicantSummary c={g.candidate} dict={dict} lang={lang} showContact={CONTACT_FROM_ENG.includes(g.status)} hiddenNote={t.contactHiddenEng} />
               {g.message && <Message label={t.message} text={g.message} />}
+              {g.status !== "REQUESTED" && g.status !== "DECLINED" && (
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                  <span>
+                    {tm.counselor}: <strong className="text-slate-800">{g.counselor?.name ?? tm.none}</strong>
+                  </span>
+                  {role === "OWNER" ? (
+                    <form action={assignCounselor} className="flex items-center gap-1">
+                      <input type="hidden" name="id" value={g.id} />
+                      <select name="counselorId" defaultValue={g.counselorId ?? ""} aria-label={tm.counselor} className="h-8 rounded-lg border bg-white px-2 text-xs">
+                        <option value="">{tm.none}</option>
+                        {members.map((m) => (
+                          <option key={m.userId} value={m.userId}>
+                            {m.user.name}
+                          </option>
+                        ))}
+                      </select>
+                      <button className="h-8 rounded-lg border bg-white px-2 text-xs hover:bg-slate-50">{tm.assign}</button>
+                    </form>
+                  ) : (
+                    !g.counselorId && (
+                      <form action={assignCounselor}>
+                        <input type="hidden" name="id" value={g.id} />
+                        <input type="hidden" name="counselorId" value={user.id} />
+                        <button className="h-8 rounded-lg border bg-white px-2 text-xs hover:bg-slate-50">{tm.takeIt}</button>
+                      </form>
+                    )
+                  )}
+                </div>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <MoveButtons action={transitionEngagement} id={g.id} options={nextEngagementStatuses(g.status, "ORG")} labels={e.engStatus} dangerous="DECLINED" dangerLabel={t.decline} />
-                <ThreadLink lang={lang} href={canMessage("eng", g.status) ? `/messages/eng/${g.id}` : null} label={dict.messages.open} />
+                <div className="flex gap-2">
+                  {canSchedule("eng", g.status) && <ThreadLink lang={lang} href={`/messages/eng/${g.id}`} label={dict.meetings.scheduleLink} icon="calendar" />}
+                  <ThreadLink lang={lang} href={canMessage("eng", g.status) ? `/messages/eng/${g.id}` : null} label={dict.messages.open} />
+                </div>
               </div>
             </Card>
           );
@@ -287,7 +345,10 @@ async function OrgApplications({ lang, dict, searchParams }: { lang: Locale; dic
             {kind === "UNIV_PROGRAM" && OFFERABLE_STAGES.includes(a.status) && (!offer || ["WITHDRAWN", "DECLINED"].includes(offer.status)) && <OfferForm applicationId={a.id} dict={dict} />}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <MoveButtons action={transitionApplication} id={a.id} options={moves} labels={e.appStatus} dangerous="REJECTED" dangerLabel={t.reject} />
-              <ThreadLink lang={lang} href={canMessage("app", a.status) ? `/messages/app/${a.id}` : null} label={dict.messages.open} />
+              <div className="flex gap-2">
+                {canSchedule("app", a.status) && <ThreadLink lang={lang} href={`/messages/app/${a.id}`} label={dict.meetings.scheduleLink} icon="calendar" />}
+                <ThreadLink lang={lang} href={canMessage("app", a.status) ? `/messages/app/${a.id}` : null} label={dict.messages.open} />
+              </div>
             </div>
           </Card>
         );
@@ -341,11 +402,11 @@ function SettleButton({ id, to, label, primary }: { id: string; to: string; labe
   );
 }
 
-function ThreadLink({ lang, href, label }: { lang: Locale; href: string | null; label: string }) {
+function ThreadLink({ lang, href, label, icon = "chat" }: { lang: Locale; href: string | null; label: string; icon?: "chat" | "calendar" }) {
   if (!href) return null;
   return (
     <Link href={`/${lang}${href}`} className={`${btn.base} ${btn.secondary} h-8 px-3 text-xs`}>
-      <Icon name="chat" className="size-3.5" />
+      <Icon name={icon} className="size-3.5" />
       {label}
     </Link>
   );

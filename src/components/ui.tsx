@@ -64,7 +64,10 @@ type IconName =
   | "handshake"
   | "translate"
   | "chart"
-  | "inbox";
+  | "inbox"
+  | "calendar"
+  | "heart"
+  | "star";
 
 const paths: Record<IconName, ReactNode> = {
   briefcase: (
@@ -149,6 +152,14 @@ const paths: Record<IconName, ReactNode> = {
   translate: <path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 6 6 7.5M11 5c-.5 3-2.5 6-6.5 8M13 21l4-9 4 9M14.5 18h5" />,
   chart: <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />,
   inbox: <path d="M3 13h5l1.5 2.5h5L16 13h5M5.5 5h13L21 13v6H3v-6l2.5-8Z" />,
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </>
+  ),
+  heart: <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />,
+  star: <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" />,
 };
 
 export function Icon({ name, className = "size-5", ...rest }: { name: IconName } & SVGProps<SVGSVGElement>) {

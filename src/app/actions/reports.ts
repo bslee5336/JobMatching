@@ -41,6 +41,12 @@ export async function submitReport(_prev: ReportState, formData: FormData): Prom
     if (!o) return { error: "invalid", v };
     orgId = o.id;
     title = o.nameKo;
+  } else if (targetType === "REVIEW") {
+    // 유학원 후기: 쓴 학생이 제재 대상 (유학원은 자기 후기를 신고할 수 있다)
+    const rv = await db.agencyReview.findUnique({ where: { id: targetId }, include: { candidate: { select: { userId: true } }, agency: { select: { nameKo: true } } } });
+    if (!rv || rv.hidden) return { error: "invalid", v };
+    userId = rv.candidate.userId;
+    title = rv.agency.nameKo;
   } else if (targetType === "THREAD") {
     const [kind, id] = targetId.split(":");
     if (!kind || !id || !isThreadKind(kind)) return { error: "invalid", v };
@@ -87,6 +93,10 @@ export async function handleReport(formData: FormData) {
   if (action !== "NONE" && note.length < 2) return; // 조치에는 사유가 필요 (받는 쪽에 보인다)
 
   if (action === "HIDE_OPP") await removeOpportunity(r.targetType as OppTypeCode, r.targetId, note, me.id);
+  else if (action === "HIDE_REVIEW") {
+    const rv = await db.agencyReview.update({ where: { id: r.targetId }, data: { hidden: true, hiddenReason: note }, include: { candidate: { select: { userId: true } } } });
+    await notify([rv.candidate.userId], "REVIEW_HIDDEN", { note }, "/my/applications");
+  }
   else if (action === "SUSPEND_ORG" && r.orgId) await suspendOrg(r.orgId, note, me.id);
   else if (action === "SUSPEND_USER" && r.userId) await suspendUser(r.userId, note, me.id);
   else if (action === "WARN") {

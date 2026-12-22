@@ -227,7 +227,10 @@
     "knowledge": "Tài liệu hướng dẫn",
     "conversations": "Xem lại hội thoại",
     "adminMenu": "Menu quản trị",
-    "studyPath": "Lộ trình du học"
+    "studyPath": "Lộ trình du học",
+    "saved": "Đã lưu",
+    "team": "Thành viên",
+    "guardians": "Đồng ý của phụ huynh"
   },
   "enums": {
     "jobCategory": {
@@ -515,7 +518,8 @@
       "invalid": "Mục này không còn nhận đơn.",
       "consent": "Cần đồng ý cung cấp hồ sơ.",
       "ineligible": "Chưa đáp ứng điều kiện bắt buộc.",
-      "duplicate": "Bạn đã đăng ký mục này."
+      "duplicate": "Bạn đã đăng ký mục này.",
+      "guardian": "Người dưới 18 tuổi cần có sự đồng ý của phụ huynh trước khi đăng ký."
     }
   },
   "myApps": {
@@ -805,7 +809,21 @@
       "SANCTION_LIFTED": "Tổ chức của bạn đã được mở khóa",
       "SANCTION_WARN": "Cảnh báo từ quản trị viên: {note}",
       "CHAT_ESCALATED": "Yêu cầu người thật kiểm tra từ tư vấn AI: {title}",
-      "CHAT_RESOLVED": "Quản trị viên đã trả lời câu hỏi tư vấn AI của bạn: {note}"
+      "CHAT_RESOLVED": "Quản trị viên đã trả lời câu hỏi tư vấn AI của bạn: {note}",
+      "MEETING_PROPOSED": "{org} đã gửi các khung giờ cho '{title}'. Hãy chọn giờ phù hợp",
+      "MEETING_CONFIRMED": "Đã chốt lịch '{title}': {at}",
+      "MEETING_CONFIRMED_INTERP": "Đã chốt lịch '{title}': {at} — ứng viên yêu cầu phiên dịch",
+      "MEETING_DECLINED": "Các khung giờ cho '{title}' không phù hợp. Hãy đề xuất giờ khác {note}",
+      "MEETING_CANCELLED": "Lịch '{title}' đã bị hủy: {note}",
+      "MEETING_REMINDER": "Nhắc lịch ngày mai: '{title}' {at}",
+      "SAVED_SEARCH_NEW": "Có {n} tin mới khớp với tìm kiếm đã lưu '{title}'",
+      "COUNSELOR_ASSIGNED": "Bạn được giao phụ trách tư vấn '{title}'",
+      "REVIEW_NEW": "Có đánh giá mới (★{n}) cho dịch vụ '{title}'",
+      "REVIEW_HIDDEN": "Đánh giá của bạn đã bị ẩn theo chính sách: {note}",
+      "MEMBER_JOINED": "{title} đã nhận lời mời và trở thành thành viên",
+      "GUARDIAN_APPROVED": "Phụ huynh đã đồng ý. Bạn có thể đăng ký vào trường và tư vấn du học",
+      "GUARDIAN_DECLINED": "Phụ huynh chưa đồng ý. Bạn có thể trao đổi rồi gửi lại yêu cầu",
+      "GUARDIAN_QUEUE": "Có yêu cầu xác nhận đồng ý của phụ huynh ({title})"
     }
   },
   "messages": {
@@ -888,7 +906,8 @@
       "ineligible": "Hiện chưa thể nộp vào chương trình này (kiểm tra điều kiện, liên kết, ủy quyền).",
       "duplicate": "Đã có hồ sơ hoặc thư mời đang xử lý.",
       "consent": "Bạn cần đồng ý chia sẻ hồ sơ để nộp.",
-      "condition": "Hãy đặt ít nhất một điều kiện TOPIK hoặc IELTS."
+      "condition": "Hãy đặt ít nhất một điều kiện TOPIK hoặc IELTS.",
+      "guardian": "Người dưới 18 tuổi cần có sự đồng ý của phụ huynh trước khi nộp. Hãy gửi yêu cầu trong hồ sơ."
     },
     "noEligiblePrograms": "Hiện chưa có chương trình nào có thể nộp.",
     "proxyCreated": "Đã tạo bản nháp hồ sơ. Đang chờ học viên xác nhận.",
@@ -1420,7 +1439,8 @@
       "AGENCY_SERVICE": "Dịch vụ trung tâm du học",
       "UNIV_PROGRAM": "Khóa học đại học",
       "ORG": "Tổ chức",
-      "THREAD": "Người nhắn tin"
+      "THREAD": "Người nhắn tin",
+      "REVIEW": "Đánh giá trung tâm du học"
     },
     "view": "Xem",
     "org": "Tổ chức",
@@ -1430,7 +1450,8 @@
       "WARN": "Gửi cảnh báo",
       "HIDE_OPP": "Gỡ tin",
       "SUSPEND_ORG": "Khóa tổ chức",
-      "SUSPEND_USER": "Khóa người dùng"
+      "SUSPEND_USER": "Khóa người dùng",
+      "HIDE_REVIEW": "Ẩn đánh giá"
     },
     "notePlaceholder": "Lý do (bắt buộc khi xử lý)",
     "apply": "Xử lý",
@@ -1609,5 +1630,230 @@
     "ieltsOnly": "Khóa học này chỉ yêu cầu IELTS.",
     "estimateNote": "Số kỳ dự kiến là ước tính tham khảo theo tốc độ trung bình, không đảm bảo trúng tuyển hay visa.",
     "blocked": "Khóa học hiện khó ứng tuyển"
+  },
+  "meetings": {
+    "title": "Lịch {kind}",
+    "interview": "phỏng vấn",
+    "consultation": "tư vấn",
+    "new": "Đề xuất giờ {kind}",
+    "zone": "Múi giờ nhập",
+    "zoneHint": "Ứng viên sẽ thấy cả giờ Hàn Quốc và Việt Nam",
+    "zones": {
+      "Asia/Seoul": "Giờ Hàn Quốc",
+      "Asia/Ho_Chi_Minh": "Giờ Việt Nam"
+    },
+    "duration": "Thời lượng",
+    "minutes": "phút",
+    "slots": "Khung giờ (tối đa 3)",
+    "slotsHint": "Từ 1 giờ sau đến trong 90 ngày. Bên kia sẽ chọn một",
+    "slot": "Khung giờ",
+    "mode": "Hình thức",
+    "modes": {
+      "ONLINE": "Trực tuyến (video)",
+      "OFFLINE": "Gặp trực tiếp"
+    },
+    "location": "Link họp hoặc địa điểm",
+    "locationHint": "Trực tuyến: link https; trực tiếp: địa chỉ",
+    "offerInterpreter": "Có phiên dịch (Hàn ↔ Việt)",
+    "note": "Ghi chú (tùy chọn)",
+    "notePh": "Cần chuẩn bị gì, tên người phụ trách…",
+    "propose": "Gửi đề xuất",
+    "proposed": "Đã gửi các khung giờ. Bạn sẽ được báo khi bên kia chọn.",
+    "errors": {
+      "forbidden": "Bạn không có quyền đặt lịch.",
+      "stage": "Ở bước này chưa thể đặt lịch (chỉ ở bước phỏng vấn/tư vấn).",
+      "active": "Đang có lịch chờ trả lời hoặc chưa kết thúc. Hãy hủy trước.",
+      "link": "Link họp phải là địa chỉ http(s).",
+      "none": "Hãy nhập ít nhất một khung giờ.",
+      "count": "Tối đa 3 khung giờ.",
+      "format": "Định dạng thời gian không đúng.",
+      "past": "Hãy chọn giờ cách hiện tại ít nhất 1 tiếng.",
+      "far": "Chỉ đề xuất được trong vòng 90 ngày.",
+      "dup": "Có hai khung giờ trùng nhau."
+    },
+    "status": {
+      "PROPOSED": "Chờ trả lời",
+      "CONFIRMED": "Đã chốt",
+      "DECLINED": "Không hợp giờ",
+      "CANCELLED": "Đã hủy"
+    },
+    "interpreterOffered": "Có phiên dịch",
+    "interpreterRequested": "Ứng viên yêu cầu phiên dịch",
+    "reply": "Trả lời",
+    "replyPh": "Lời nhắn (tùy chọn)",
+    "cancelReason": "Lý do hủy",
+    "cancelReasonPh": "Lý do hủy (bên kia sẽ thấy)",
+    "pick": "Chọn một giờ bạn có thể (hiển thị cả giờ Hàn và Việt)",
+    "requestInterpreter": "Tôi cần phiên dịch",
+    "confirm": "Chốt giờ này",
+    "noneFit": "Không có giờ phù hợp",
+    "addToCalendar": "Thêm vào lịch (.ics)",
+    "cancel": "Hủy lịch",
+    "cancelConfirm": "Hủy",
+    "stageClosed": "Bước hồ sơ đã thay đổi nên không thể đặt lịch mới.",
+    "upcoming": "Lịch sắp tới",
+    "scheduleLink": "Lịch",
+    "with": "Với"
+  },
+  "saved": {
+    "title": "Đã lưu",
+    "subtitle": "Chúng tôi sẽ báo khi có tin mới khớp với tìm kiếm bạn đã lưu. Tin bạn đã thích cũng ở đây.",
+    "saveHint": "Nhận thông báo tin mới theo điều kiện này",
+    "labelPh": "Tên (tùy chọn)",
+    "save": "Lưu tìm kiếm",
+    "savedOk": "Đã lưu tìm kiếm. Chúng tôi sẽ báo khi có tin mới.",
+    "errors": {
+      "login": "Hãy đăng nhập bằng tài khoản người tìm việc/du học sinh.",
+      "empty": "Hãy chọn ít nhất một từ khóa hoặc điều kiện rồi lưu.",
+      "limit": "Tối đa 10 tìm kiếm đã lưu. Hãy xóa bớt trong mục Đã lưu.",
+      "duplicate": "Điều kiện này đã được lưu."
+    },
+    "already": "Điều kiện này đã được lưu.",
+    "manage": "Quản lý",
+    "searches": "Tìm kiếm đã lưu",
+    "newSearch": "Tìm mới",
+    "noSearches": "Chưa có tìm kiếm nào. Chọn điều kiện ở trang tìm kiếm rồi bấm 'Lưu tìm kiếm'.",
+    "savedOn": "Lưu ngày {date}",
+    "lastAlert": "Báo gần nhất {date}",
+    "alertOn": "Đang bật báo",
+    "alertOff": "Đã tắt báo",
+    "remove": "Xóa",
+    "alertHelp": "Tin mới được gom lại và báo tối đa 12 giờ một lần; tin bạn không đủ điều kiện bắt buộc sẽ không được tính.",
+    "bookmarks": "Tin đã thích",
+    "noBookmarks": "Chưa có tin nào. Bấm nút ♡ ở trang chi tiết để lưu.",
+    "closed": "Đã đóng/ẩn",
+    "unbookmark": "Bỏ thích",
+    "bookmark": "Thích",
+    "bookmarked": "Đã thích"
+  },
+  "team": {
+    "title": "Thành viên",
+    "subtitle": "Mời và quản lý tài khoản tư vấn viên/nhân viên.",
+    "you": "bạn",
+    "load": "{n} ca tư vấn đang phụ trách",
+    "roles": {
+      "OWNER": "Đại diện",
+      "MEMBER": "Thành viên"
+    },
+    "remove": "Gỡ khỏi tổ chức",
+    "unassigned": "Có {n} ca tư vấn đang diễn ra chưa có người phụ trách. Hãy giao ở trang quản lý hồ sơ.",
+    "inviteTitle": "Mời thành viên",
+    "inviteHelp": "Link mời có hiệu lực 7 ngày và chỉ dùng một lần. Tối đa {max} thành viên.",
+    "noMail": "Chưa cấu hình gửi email nên bạn cần tự gửi link cho người được mời.",
+    "pending": "Lời mời đang chờ",
+    "expires": "đến {date}",
+    "revoke": "Hủy lời mời",
+    "ownerOnly": "Chỉ đại diện tổ chức mới mời hoặc gỡ thành viên.",
+    "name": "Họ tên",
+    "email": "Email",
+    "errors": {
+      "forbidden": "Chỉ đại diện tổ chức mới mời được.",
+      "invalid": "Hãy kiểm tra họ tên và email.",
+      "emailTaken": "Email này đã có tài khoản.",
+      "limit": "Đã đạt số thành viên tối đa.",
+      "pending": "Đã có lời mời đang chờ cho email này."
+    },
+    "mailed": "Đã gửi email mời.",
+    "copyLink": "Hãy gửi link dưới đây cho người được mời (rời trang này sẽ không xem lại được).",
+    "invite": "Mời",
+    "passwordHint": "Ít nhất 8 ký tự",
+    "joinErrors": {
+      "invalid": "Link mời không đúng hoặc đã được dùng.",
+      "expired": "Link mời đã hết hạn. Hãy nhờ đại diện tổ chức gửi lại.",
+      "consent": "Hãy đánh dấu các mục đồng ý bắt buộc.",
+      "emailTaken": "Email này đã có tài khoản. Hãy đăng nhập.",
+      "rate": "Vui lòng thử lại sau."
+    },
+    "join": "Tạo tài khoản và tham gia",
+    "joinTitle": "Lời mời tham gia tổ chức",
+    "joinIntro": "{name} ơi, {org} đã mời bạn tham gia K-Bridge VN. Email đăng nhập của bạn là {email}.",
+    "joinInvalid": "Link mời không đúng hoặc đã hết hạn.",
+    "mailSubject": "[K-Bridge VN] Lời mời tham gia {org}",
+    "mailBody": "Chào {name},\n\n{org} đã mời bạn làm thành viên trên K-Bridge VN. Hãy mở link dưới đây và đặt mật khẩu để tham gia (hiệu lực {days} ngày).\n\n{link}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.",
+    "allConsults": "Tất cả ca tư vấn",
+    "mine": "Tôi phụ trách",
+    "counselor": "Tư vấn viên",
+    "none": "Chưa có",
+    "assign": "Giao",
+    "takeIt": "Tôi nhận"
+  },
+  "trust": {
+    "title": "Thành tích đã xác minh trên nền tảng",
+    "reviewCount": "{n} đánh giá",
+    "students": "Học sinh tư vấn",
+    "completedConsults": "Hoàn tất tư vấn",
+    "proxyApplications": "Hồ sơ nộp thay",
+    "admitted": "Trúng tuyển",
+    "enrolled": "Nhập học",
+    "basis": "Tự động tính từ các ca tư vấn và hồ sơ thực tế trên K-Bridge VN (không phải số do trung tâm tự nhập). Tỷ lệ chỉ hiển thị khi có từ 5 hồ sơ.",
+    "verifiedStudent": "Học sinh đã hoàn tất tư vấn",
+    "noReviews": "Chưa có đánh giá.",
+    "editReview": "Sửa đánh giá của tôi",
+    "writeReview": "Buổi tư vấn thế nào? Hãy để lại đánh giá",
+    "hidden": "Đánh giá đã bị ẩn theo chính sách",
+    "rating": "Số sao",
+    "commentPh": "Điểm tốt, điểm chưa tốt (đừng ghi số điện thoại hay thông tin cá nhân)",
+    "publicNote": "Đánh giá được công khai với tên viết tắt.",
+    "submitReview": "Lưu đánh giá"
+  },
+  "guardian": {
+    "title": "Đồng ý của phụ huynh (dưới 18 tuổi)",
+    "help": "Người dưới 18 tuổi cần phụ huynh đồng ý trước khi đăng ký vào trường hoặc tư vấn du học. Chúng tôi sẽ gửi link xác nhận tới email của phụ huynh.",
+    "name": "Họ tên phụ huynh",
+    "relation": "Quan hệ",
+    "relations": {
+      "PARENT": "Cha/mẹ",
+      "LEGAL_GUARDIAN": "Người giám hộ hợp pháp",
+      "OTHER": "Người bảo hộ khác"
+    },
+    "email": "Email phụ huynh",
+    "errors": {
+      "forbidden": "Hãy đăng nhập bằng tài khoản người tìm việc/du học sinh.",
+      "notMinor": "Từ 18 tuổi trở lên không cần sự đồng ý của phụ huynh.",
+      "invalid": "Hãy kiểm tra thông tin.",
+      "self": "Hãy nhập email của phụ huynh, không phải email của bạn.",
+      "rate": "Hôm nay không thể gửi thêm. Hãy thử lại vào ngày mai."
+    },
+    "request": "Gửi yêu cầu đồng ý",
+    "sent": "Đã gửi email xác nhận cho phụ huynh. Bạn sẽ được báo khi phụ huynh đồng ý.",
+    "queued": "Đã nhận yêu cầu. Nhân viên sẽ liên hệ trực tiếp với phụ huynh rồi báo cho bạn.",
+    "approvedThanks": "Cảm ơn quý phụ huynh đã đồng ý. Chúng tôi đã báo cho học sinh.",
+    "declinedThanks": "Đã ghi nhận việc từ chối và báo cho học sinh.",
+    "confirmText": "Với tư cách phụ huynh/người giám hộ, tôi đồng ý để học sinh đăng ký vào các trường đại học Hàn Quốc và trung tâm du học trên K-Bridge VN, và để hồ sơ của học sinh được cung cấp cho các tổ chức mà học sinh nộp hồ sơ.",
+    "decisionErrors": {
+      "invalid": "Link không đúng hoặc đã được xử lý.",
+      "expired": "Link đã hết hạn. Hãy nhờ học sinh gửi lại yêu cầu.",
+      "confirm": "Để đồng ý, hãy đánh dấu vào nội dung trên."
+    },
+    "approve": "Tôi đồng ý",
+    "decline": "Tôi không đồng ý",
+    "pageTitle": "Xác nhận đồng ý của phụ huynh",
+    "pageIntro": "Kính gửi {guardian}, học sinh {student} ({age} tuổi) đã yêu cầu sự đồng ý của quý phụ huynh để đăng ký du học Hàn Quốc trên K-Bridge VN.",
+    "scope": [
+      "Đăng ký vào trường đại học Hàn Quốc (khóa tiếng, hệ đại học/sau đại học) và trung tâm tư vấn du học",
+      "Cung cấp hồ sơ học sinh (học vấn, điểm ngoại ngữ, giới thiệu bản thân) cho tổ chức học sinh nộp hồ sơ",
+      "Có thể rút lại đồng ý bất cứ lúc nào trong hồ sơ của học sinh"
+    ],
+    "revokeNote": "Mọi thắc mắc xin liên hệ www.bzcom.vn.",
+    "invalidLink": "Link không đúng, đã hết hạn hoặc đã được xử lý.",
+    "adminTitle": "Xác nhận đồng ý của phụ huynh",
+    "adminSubtitle": "Xử lý các yêu cầu chưa xác nhận được qua email sau khi liên hệ trực tiếp với phụ huynh (điện thoại, giấy tờ).",
+    "adminEmpty": "Không có yêu cầu nào cần xác nhận.",
+    "age": "{age} tuổi",
+    "adminNotePh": "Cách xác nhận (vd: gọi điện cho phụ huynh)",
+    "adminRecent": "Đã xử lý gần đây",
+    "adminPending": "Chờ xác nhận",
+    "status": {
+      "PENDING": "Chờ phụ huynh xác nhận",
+      "APPROVED": "Đã đồng ý",
+      "DECLINED": "Không đồng ý",
+      "REVOKED": "Đã rút lại"
+    },
+    "cancelRequest": "Hủy yêu cầu",
+    "revoke": "Rút lại đồng ý",
+    "needed": "Người dưới 18 tuổi cần có sự đồng ý của phụ huynh trước khi đăng ký.",
+    "goRequest": "Yêu cầu phụ huynh đồng ý",
+    "mailSubject": "[K-Bridge VN] Yêu cầu đồng ý của phụ huynh",
+    "mailBody": "Kính gửi {guardian},\n\nHọc sinh {student} đang muốn đăng ký du học Hàn Quốc (nộp hồ sơ vào trường, tư vấn du học) trên K-Bridge VN và đã yêu cầu sự đồng ý của quý phụ huynh. Xin mở link dưới đây để xem nội dung và chọn đồng ý hoặc không (hiệu lực {days} ngày).\n\n{link}\n\nNếu quý vị không biết về yêu cầu này, xin bỏ qua email."
   }
 }

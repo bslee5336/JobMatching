@@ -8,6 +8,7 @@ import { currentCandidate, currentOrgMember } from "@/lib/auth/org";
 import { getCandidateProfile, toCandidateFacts } from "@/lib/candidate";
 import { activePartnerUniversities, CONSENT_VERSION, delegationKind, hasDelegation, proxyVerdict } from "@/lib/linkage";
 import { notify, orgMemberIds } from "@/lib/notify";
+import { guardianBlocks } from "@/lib/guardian";
 import { orgNames } from "@/lib/notify/text";
 import { DELEGABLE_ENG, nextOfferStatuses, nextPartnershipStatuses, OFFERABLE_STAGES, offerConditionMet } from "@/lib/domain/workflow";
 
@@ -157,6 +158,7 @@ export async function confirmProxyApplication(_prev: LinkState, formData: FormDa
   // 제출 직전에 다시 판정: 위임 철회·제휴 종료·과정 마감이면 제출할 수 없다
   const profile = await getCandidateProfile(me.user.id);
   if (!profile || program.status !== "OPEN") return { error: "ineligible" };
+  if (await guardianBlocks(profile, "UNIV_PROGRAM")) return { error: "guardian" };
   const verdict = proxyVerdict(toCandidateFacts(profile, me.user.locale), program, await activePartnerUniversities(agencyOrgId), await hasDelegation(me.user.id, agencyOrgId));
   if (verdict.status === "INELIGIBLE") return { error: "ineligible" };
 

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { saveReview } from "@/app/actions/reviews";
+import { canReview } from "@/lib/domain/trust";
+import { Stars } from "@/components/AgencyTrust";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
@@ -65,7 +68,7 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
     db.agencyEngagement.findMany({
       where: { candidateId: profile.id },
       orderBy: { updatedAt: "desc" },
-      include: { service: { select: { id: true, title: true } }, agency: { select: { nameKo: true, nameVi: true, nameEn: true } } },
+      include: { service: { select: { id: true, title: true } }, agency: { select: { nameKo: true, nameVi: true, nameEn: true } }, review: true },
     }),
   ]);
   const opps = await loadOpportunityMap(apps);
@@ -255,6 +258,31 @@ async function MyApplications({ lang, dict }: { lang: Locale; dict: Dictionary }
                     {next.includes("CANCELLED") && <ActionButton action={transitionEngagement} id={g.id} to="CANCELLED" label={t.cancel} danger />}
                   </div>
                 </div>
+                {canReview(g.status) && (
+                  <details open={!g.review} className="rounded-xl bg-amber-50/60 p-3 text-sm">
+                    <summary className="cursor-pointer text-xs font-medium text-amber-900">{g.review ? dict.trust.editReview : dict.trust.writeReview}</summary>
+                    {g.review?.hidden ? (
+                      <p className="mt-2 text-xs text-red-700">
+                        {dict.trust.hidden}: {g.review.hiddenReason}
+                      </p>
+                    ) : (
+                      <form action={saveReview} className="mt-3 space-y-2">
+                        <input type="hidden" name="engagementId" value={g.id} />
+                        <div className="flex flex-wrap gap-3" role="radiogroup" aria-label={dict.trust.rating}>
+                          {[5, 4, 3, 2, 1].map((n) => (
+                            <label key={n} className="flex items-center gap-1">
+                              <input type="radio" name="rating" value={n} required defaultChecked={g.review?.rating === n} className="size-4 accent-amber-500" />
+                              <Stars n={n} className="size-3.5" />
+                            </label>
+                          ))}
+                        </div>
+                        <textarea name="comment" maxLength={1000} defaultValue={g.review?.comment ?? ""} placeholder={dict.trust.commentPh} className="min-h-20 w-full rounded-xl border bg-white p-3 text-sm" />
+                        <p className="text-xs text-slate-500">{dict.trust.publicNote}</p>
+                        <button className={`${btn.base} ${btn.primary} h-8 px-3 text-xs`}>{dict.trust.submitReview}</button>
+                      </form>
+                    )}
+                  </details>
+                )}
                 {DELEGABLE_ENG.includes(g.status) && (
                   <form action={setDelegation} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
                     <input type="hidden" name="engagementId" value={g.id} />

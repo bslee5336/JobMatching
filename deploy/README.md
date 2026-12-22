@@ -33,6 +33,10 @@ deploy/devsrv2/deploy.sh          # HEAD 배포 (다른 커밋·태그: deploy.s
 - 적격성 규칙: `/ko/admin/rules`에서 저장하면 바로 적용됩니다(서버가 60초마다 다시 읽음). 설정이 하나도 없으면 코드 기본값(v0)
 - 신고·공고 심사: `/ko/admin/reports`, `/ko/admin/moderation`. AI 심사는 `ANTHROPIC_API_KEY`가 있을 때만 돌고, 없으면 규칙 검사만 합니다
 
+### 운영 화면 (Phase 7)
+- 주기 작업: `.env`에 `JOBS_SECRET`(임의 값, `openssl rand -hex 32`)이 있으면 `chaohan-ai.timer`가 10분마다 `POST http://127.0.0.1:3100/api/jobs`를 불러 면접·상담 하루 전 알림과 저장 검색 새 글 알림을 보냅니다. 없으면 이 둘은 꺼져 있습니다
+- 구성원 초대·보호자 동의는 메일(SMTP)이 있어야 링크가 자동으로 갑니다. 메일이 없으면 초대 링크는 기관 대표 화면에 한 번 보이고, 보호자 동의는 `/ko/admin/guardians`에서 운영자가 직접 확인해 처리합니다
+
 ### 운영 명령
 ```bash
 systemctl --user status chaohan-app chaohan-db

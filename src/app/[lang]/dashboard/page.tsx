@@ -1,6 +1,7 @@
 import { policy } from "@/lib/rules";
 import { recentErrorCount } from "@/lib/ops";
 import Link from "next/link";
+import { UpcomingMeetings } from "@/components/UpcomingMeetings";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { effectivePlan } from "@/lib/domain/billing";
@@ -94,6 +95,7 @@ async function CandidateHome({ user, lang, dict }: { user: CurrentUser; lang: Lo
 
   return (
     <div className="space-y-5">
+    <UpcomingMeetings where={{ candidateUserId: user.id }} lang={lang} dict={dict} />
     {gradPath && (
       <Card className="flex flex-wrap items-center justify-between gap-4 border-violet-100 bg-gradient-to-r from-violet-50 to-white p-6">
         <div className="max-w-xl">
@@ -206,6 +208,9 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
               {rejected && `${t.rejectedNote}: ${org.reviewNote ?? "-"}`}
             </p>
             <OrgQuickLinks orgId={org.id} orgType={org.type} lang={lang} dict={dict} />
+            <div className="mt-4">
+              <UpcomingMeetings where={{ orgId: org.id }} lang={lang} dict={dict} />
+            </div>
             <OrgExtraLinks org={org} lang={lang} dict={dict} />
           </Card>
         );
@@ -215,7 +220,7 @@ async function OrgHome({ user, lang, dict }: { user: CurrentUser; lang: Locale; 
 }
 
 async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV] = await Promise.all([
+  const [pending, docsPending, errors24h, reportsOpen, modOpen, escalated, policyV, guardians] = await Promise.all([
     db.organization.count({ where: { verifyStatus: "PENDING" } }),
     db.candidateDocument.count({ where: { status: "PENDING" } }),
     recentErrorCount(),
@@ -223,6 +228,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     db.moderationReview.count({ where: { status: "OPEN" } }),
     db.chatConversation.count({ where: { escalated: true, reviewedAt: null } }),
     db.rulePolicy.findFirst({ where: { active: true }, select: { version: true } }),
+    db.guardianConsent.count({ where: { status: "PENDING" } }),
   ]);
   return (
     <div className="space-y-4">
@@ -247,6 +253,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <QuickLink href={`/${lang}/admin/reports`} label={dict.nav.reports} stat={dict.reportsAdmin.open} value={reportsOpen} icon="shield" />
       <QuickLink href={`/${lang}/admin/moderation`} label={dict.nav.moderation} stat={dict.moderation.queue} value={modOpen} icon="clipboard" />
       <QuickLink href={`/${lang}/admin/ai`} label={dict.nav.aiAdmin} stat={dict.aiAdmin.escalated} value={escalated} icon="sparkles" />
+      <QuickLink href={`/${lang}/admin/guardians`} label={dict.nav.guardians} stat={dict.guardian.adminPending} value={guardians} icon="users" />
       <QuickLink href={`/${lang}/admin/rules`} label={dict.nav.rules} stat={dict.rulesAdmin.current} value={`v${policyV?.version ?? 0}`} icon="check" />
     </Card>
     </div>

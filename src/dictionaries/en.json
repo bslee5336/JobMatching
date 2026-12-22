@@ -227,7 +227,10 @@
     "knowledge": "Guides",
     "conversations": "Conversation review",
     "adminMenu": "Admin menu",
-    "studyPath": "Study path"
+    "studyPath": "Study path",
+    "saved": "Saved",
+    "team": "Team",
+    "guardians": "Guardian consent"
   },
   "enums": {
     "jobCategory": {
@@ -515,7 +518,8 @@
       "invalid": "This listing no longer accepts applications.",
       "consent": "Consent to share your profile is required.",
       "ineligible": "A required condition isn't met.",
-      "duplicate": "You already applied to this."
+      "duplicate": "You already applied to this.",
+      "guardian": "Under-18s can apply after a parent or guardian has agreed."
     }
   },
   "myApps": {
@@ -805,7 +809,21 @@
       "SANCTION_LIFTED": "Your organization's suspension has been lifted",
       "SANCTION_WARN": "Warning from staff: {note}",
       "CHAT_ESCALATED": "AI chat asks for a staff check: {title}",
-      "CHAT_RESOLVED": "Staff answered your AI chat question: {note}"
+      "CHAT_RESOLVED": "Staff answered your AI chat question: {note}",
+      "MEETING_PROPOSED": "{org} sent time options for '{title}'. Please pick one",
+      "MEETING_CONFIRMED": "'{title}' is scheduled: {at}",
+      "MEETING_CONFIRMED_INTERP": "'{title}' is scheduled: {at} — the candidate asked for an interpreter",
+      "MEETING_DECLINED": "None of the times for '{title}' work. Please propose other times {note}",
+      "MEETING_CANCELLED": "'{title}' was cancelled: {note}",
+      "MEETING_REMINDER": "Reminder for tomorrow: '{title}' {at}",
+      "SAVED_SEARCH_NEW": "{n} new listings match your saved search '{title}'",
+      "COUNSELOR_ASSIGNED": "You were assigned to the consultation '{title}'",
+      "REVIEW_NEW": "New review (★{n}) for '{title}'",
+      "REVIEW_HIDDEN": "Your review was hidden under our policy: {note}",
+      "MEMBER_JOINED": "{title} accepted the invitation and joined",
+      "GUARDIAN_APPROVED": "Your guardian agreed. You can now apply to universities and agencies",
+      "GUARDIAN_DECLINED": "Your guardian did not agree. You can talk with them and ask again",
+      "GUARDIAN_QUEUE": "A guardian consent needs checking ({title})"
     }
   },
   "messages": {
@@ -888,7 +906,8 @@
       "ineligible": "This program can't be applied to right now (check requirements, partnership and delegation).",
       "duplicate": "There is already an application or offer in progress.",
       "consent": "You need to agree to share your profile to submit.",
-      "condition": "Set at least one TOPIK or IELTS condition."
+      "condition": "Set at least one TOPIK or IELTS condition.",
+      "guardian": "Under-18s can submit after a parent or guardian has agreed. Send a request from your profile."
     },
     "noEligiblePrograms": "No programs are open to this student right now.",
     "proxyCreated": "Draft created. Waiting for the student to confirm.",
@@ -1420,7 +1439,8 @@
       "AGENCY_SERVICE": "Agency service",
       "UNIV_PROGRAM": "University program",
       "ORG": "Organization",
-      "THREAD": "Message counterpart"
+      "THREAD": "Message counterpart",
+      "REVIEW": "Agency review"
     },
     "view": "View",
     "org": "Organization",
@@ -1430,7 +1450,8 @@
       "WARN": "Send warning",
       "HIDE_OPP": "Remove listing",
       "SUSPEND_ORG": "Suspend organization",
-      "SUSPEND_USER": "Suspend user"
+      "SUSPEND_USER": "Suspend user",
+      "HIDE_REVIEW": "Hide review"
     },
     "notePlaceholder": "Reason (required for actions)",
     "apply": "Apply",
@@ -1609,5 +1630,230 @@
     "ieltsOnly": "This program only asks for IELTS.",
     "estimateNote": "Estimated terms are a rough guide at an average pace, not a promise of admission or a visa.",
     "blocked": "Programs that are hard to apply to now"
+  },
+  "meetings": {
+    "title": "{kind} schedule",
+    "interview": "Interview",
+    "consultation": "Consultation",
+    "new": "Propose {kind} times",
+    "zone": "Time zone you enter in",
+    "zoneHint": "The candidate sees both Korea and Vietnam time",
+    "zones": {
+      "Asia/Seoul": "Korea time",
+      "Asia/Ho_Chi_Minh": "Vietnam time"
+    },
+    "duration": "Length",
+    "minutes": "min",
+    "slots": "Time options (up to 3)",
+    "slotsHint": "From 1 hour from now, within 90 days. The other side picks one",
+    "slot": "Time option",
+    "mode": "Format",
+    "modes": {
+      "ONLINE": "Online (video)",
+      "OFFLINE": "In person"
+    },
+    "location": "Meeting link or place",
+    "locationHint": "Online: an https link; in person: the address",
+    "offerInterpreter": "We provide an interpreter (Korean ↔ Vietnamese)",
+    "note": "Note (optional)",
+    "notePh": "What to prepare, contact name…",
+    "propose": "Send times",
+    "proposed": "Times sent. You will be notified when the other side picks one.",
+    "errors": {
+      "forbidden": "You can't schedule this.",
+      "stage": "You can schedule only at the interview/consultation stages.",
+      "active": "There is already a pending or upcoming meeting. Cancel it first.",
+      "link": "The meeting link must be an http(s) address.",
+      "none": "Enter at least one time.",
+      "count": "Up to 3 times.",
+      "format": "The time format is not valid.",
+      "past": "Pick a time at least 1 hour from now.",
+      "far": "You can only propose times within 90 days.",
+      "dup": "The same time appears twice."
+    },
+    "status": {
+      "PROPOSED": "Waiting for reply",
+      "CONFIRMED": "Confirmed",
+      "DECLINED": "Times didn't work",
+      "CANCELLED": "Cancelled"
+    },
+    "interpreterOffered": "Interpreter provided",
+    "interpreterRequested": "Candidate asked for an interpreter",
+    "reply": "Reply",
+    "replyPh": "Message (optional)",
+    "cancelReason": "Reason",
+    "cancelReasonPh": "Reason (the other side sees this)",
+    "pick": "Pick a time that works (shown in Korea and Vietnam time)",
+    "requestInterpreter": "I need an interpreter",
+    "confirm": "Confirm this time",
+    "noneFit": "None of these work",
+    "addToCalendar": "Add to calendar (.ics)",
+    "cancel": "Cancel meeting",
+    "cancelConfirm": "Cancel",
+    "stageClosed": "The stage has changed, so no new meeting can be scheduled.",
+    "upcoming": "Upcoming meetings",
+    "scheduleLink": "Schedule",
+    "with": "With"
+  },
+  "saved": {
+    "title": "Saved",
+    "subtitle": "We let you know when new listings match a saved search. Your bookmarks are here too.",
+    "saveHint": "Get alerts for new listings with these filters",
+    "labelPh": "Name (optional)",
+    "save": "Save search",
+    "savedOk": "Search saved. We'll notify you about new listings.",
+    "errors": {
+      "login": "Sign in with a job seeker/student account.",
+      "empty": "Pick a keyword or at least one filter, then save.",
+      "limit": "You can save up to 10 searches. Remove some under Saved.",
+      "duplicate": "You already saved these filters."
+    },
+    "already": "These filters are saved.",
+    "manage": "Manage",
+    "searches": "Saved searches",
+    "newSearch": "New search",
+    "noSearches": "No saved searches. Pick filters on the search page and press 'Save search'.",
+    "savedOn": "Saved {date}",
+    "lastAlert": "Last alert {date}",
+    "alertOn": "Alerts on",
+    "alertOff": "Alerts off",
+    "remove": "Delete",
+    "alertHelp": "New listings are grouped and sent at most once every 12 hours; listings whose required conditions you don't meet are not counted.",
+    "bookmarks": "Bookmarks",
+    "noBookmarks": "No bookmarks yet. Use the ♡ button on a listing.",
+    "closed": "Closed/hidden",
+    "unbookmark": "Remove",
+    "bookmark": "Bookmark",
+    "bookmarked": "Bookmarked"
+  },
+  "team": {
+    "title": "Team",
+    "subtitle": "Invite and manage counselor/staff accounts.",
+    "you": "you",
+    "load": "{n} active consultations",
+    "roles": {
+      "OWNER": "Owner",
+      "MEMBER": "Member"
+    },
+    "remove": "Remove",
+    "unassigned": "{n} active consultations have no counselor. Assign them on the applications page.",
+    "inviteTitle": "Invite a member",
+    "inviteHelp": "Invite links work for 7 days and only once. Up to {max} members.",
+    "noMail": "Email sending isn't set up, so pass the link on yourself.",
+    "pending": "Pending invitations",
+    "expires": "until {date}",
+    "revoke": "Cancel invite",
+    "ownerOnly": "Only the organization owner can invite or remove members.",
+    "name": "Name",
+    "email": "Email",
+    "errors": {
+      "forbidden": "Only the owner can invite.",
+      "invalid": "Check the name and email.",
+      "emailTaken": "This email already has an account.",
+      "limit": "Member limit reached.",
+      "pending": "An invitation to this email is already pending."
+    },
+    "mailed": "Invitation email sent.",
+    "copyLink": "Send this link to the person you are inviting (you can't see it again after leaving this page).",
+    "invite": "Invite",
+    "passwordHint": "At least 8 characters",
+    "joinErrors": {
+      "invalid": "The invite link is invalid or already used.",
+      "expired": "The invite link has expired. Ask the owner to send a new one.",
+      "consent": "Please tick the required consents.",
+      "emailTaken": "This email already has an account. Please sign in.",
+      "rate": "Please try again later."
+    },
+    "join": "Create account and join",
+    "joinTitle": "Organization invitation",
+    "joinIntro": "Hi {name}, {org} invited you to K-Bridge VN. Your sign-in email is {email}.",
+    "joinInvalid": "The invite link is invalid or has expired.",
+    "mailSubject": "[K-Bridge VN] Invitation to {org}",
+    "mailBody": "Hi {name},\n\n{org} invited you to join K-Bridge VN. Open the link below and set a password to join (valid for {days} days).\n\n{link}\n\nIf you didn't expect this, ignore this email.",
+    "allConsults": "All consultations",
+    "mine": "Mine",
+    "counselor": "Counselor",
+    "none": "None",
+    "assign": "Assign",
+    "takeIt": "Take it"
+  },
+  "trust": {
+    "title": "Verified track record",
+    "reviewCount": "{n} reviews",
+    "students": "Students counselled",
+    "completedConsults": "Completed",
+    "proxyApplications": "Applications filed",
+    "admitted": "Admitted",
+    "enrolled": "Enrolled",
+    "basis": "Calculated automatically from real consultations and applications on K-Bridge VN (not numbers the agency enters). Rates show only from 5 applications.",
+    "verifiedStudent": "Completed student",
+    "noReviews": "No reviews yet.",
+    "editReview": "Edit my review",
+    "writeReview": "How was the consultation? Leave a review",
+    "hidden": "Review hidden under our policy",
+    "rating": "Rating",
+    "commentPh": "What was good or not (don't write phone numbers or personal details)",
+    "publicNote": "Reviews are public with your name shortened.",
+    "submitReview": "Save review"
+  },
+  "guardian": {
+    "title": "Guardian consent (under 18)",
+    "help": "Under-18s need a parent or guardian to agree before applying to universities or agencies. We send a confirmation link to the guardian's email.",
+    "name": "Guardian's name",
+    "relation": "Relationship",
+    "relations": {
+      "PARENT": "Parent",
+      "LEGAL_GUARDIAN": "Legal guardian",
+      "OTHER": "Other guardian"
+    },
+    "email": "Guardian's email",
+    "errors": {
+      "forbidden": "Sign in with a job seeker/student account.",
+      "notMinor": "You don't need guardian consent at 18 or older.",
+      "invalid": "Check the details.",
+      "self": "Enter your guardian's email, not your own.",
+      "rate": "No more requests today. Try again tomorrow."
+    },
+    "request": "Send consent request",
+    "sent": "We emailed your guardian. You'll be notified when they agree.",
+    "queued": "Request received. Our staff will contact your guardian directly and let you know.",
+    "approvedThanks": "Thank you for agreeing. We have told the student.",
+    "declinedThanks": "We recorded your answer and told the student.",
+    "confirmText": "As the student's parent or guardian, I agree that the student may apply to Korean universities and study-abroad agencies on K-Bridge VN, and that the student's profile is shared with the organizations the student applies to.",
+    "decisionErrors": {
+      "invalid": "The link is invalid or already used.",
+      "expired": "The link has expired. Ask the student to send a new request.",
+      "confirm": "To agree, please tick the statement above."
+    },
+    "approve": "I agree",
+    "decline": "I do not agree",
+    "pageTitle": "Guardian consent",
+    "pageIntro": "Dear {guardian}, {student} (age {age}) has asked for your consent to apply for study in Korea on K-Bridge VN.",
+    "scope": [
+      "Applying to Korean universities (language courses, degrees) and study-abroad agencies",
+      "Sharing the student's profile (education, language scores, introduction) with the organizations applied to",
+      "Consent can be withdrawn at any time from the student's profile"
+    ],
+    "revokeNote": "Questions: www.bzcom.vn",
+    "invalidLink": "The link is invalid, expired or already used.",
+    "adminTitle": "Guardian consent checks",
+    "adminSubtitle": "Handle requests that couldn't be confirmed by email after contacting the guardian directly (phone, documents).",
+    "adminEmpty": "Nothing to check.",
+    "age": "age {age}",
+    "adminNotePh": "How you checked (e.g. phoned the guardian)",
+    "adminRecent": "Recently handled",
+    "adminPending": "Waiting",
+    "status": {
+      "PENDING": "Waiting for guardian",
+      "APPROVED": "Agreed",
+      "DECLINED": "Not agreed",
+      "REVOKED": "Withdrawn"
+    },
+    "cancelRequest": "Cancel request",
+    "revoke": "Withdraw consent",
+    "needed": "Under-18s can apply after a parent or guardian has agreed.",
+    "goRequest": "Ask my guardian",
+    "mailSubject": "[K-Bridge VN] Guardian consent request",
+    "mailBody": "Dear {guardian},\n\n{student} wants to apply for study in Korea (universities, study-abroad agencies) on K-Bridge VN and has asked for your consent. Please open the link below to read the details and choose (valid for {days} days).\n\n{link}\n\nIf you don't know about this request, ignore this email."
   }
 }
