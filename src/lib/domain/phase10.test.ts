@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeWebsite, profileProblem } from "./orgProfile";
+import { nameNeedsApproval, normalizeWebsite, profileProblem } from "./orgProfile";
 import { jobPostingLd, languageUrls, ldJson, snippet } from "@/lib/site";
 import { navItems } from "@/lib/nav";
 import ko from "@/dictionaries/ko.json";
@@ -15,8 +15,16 @@ describe("org profile", () => {
     expect(profileProblem("COMPANY", "입사 전 보증금이 필요합니다")).toBe("fee");
     expect(profileProblem("STUDY_AGENCY", "상담 후 보증금 안내")).toBeNull();
     expect(profileProblem("UNIVERSITY", "문의: zalo 0912 345 678")).toBe("contact");
+    // 이름·지역 칸에 적어도 걸린다
+    expect(profileProblem("COMPANY", "Cty ABC zalo 0912 345 678", "", "Seoul", "")).toBe("contact");
+    expect(profileProblem("COMPANY", "", "ABC", "Hà Nội (đặt cọc 5 triệu)", "")).toBe("fee");
+    expect(profileProblem("COMPANY", "Công ty TNHH Hanbit", "Hanbit Precision Co., Ltd.", "Gyeonggi-do", "")).toBeNull();
     expect(profileProblem("COMPANY", "30년 역사의 정밀 부품 회사입니다.")).toBeNull();
   });
+});
+
+it("names are locked behind approval once verified, also while suspended", () => {
+  expect(["PENDING", "REJECTED", "VERIFIED", "SUSPENDED"].map(nameNeedsApproval)).toEqual([false, false, true, true]);
 });
 
 describe("site metadata", () => {

@@ -163,7 +163,8 @@
     "notePlaceholder": "Note (required to reject, or to approve without documents)",
     "noteRequired": "Please enter a reason for rejection.",
     "reviewedAt": "Reviewed",
-    "docsMissing": "Required documents are missing. To approve anyway, write how you verified this organization."
+    "docsMissing": "Required documents are missing. To approve anyway, write how you verified this organization.",
+    "changed": "The organization changed its name during the review. Refresh the page and check the new name."
   },
   "footer": {
     "tagline": "The jobs & study matching platform between Vietnam and Korea",
@@ -844,7 +845,10 @@
       "LEAD_DRAFT": "A draft was created from your Work24 posting. Check the visa and pay, then publish: {title}",
       "OWNER_RECEIVED": "You are now the owner of {title}",
       "EMAIL_CHANGED": "Your sign-in email was changed. If this wasn't you, contact us right away",
-      "EMAIL_QUEUE": "Email change request: {title}"
+      "EMAIL_QUEUE": "Email change request: {title}",
+      "ORG_NAME_QUEUE": "{title} asked to change its organization name",
+      "ORG_NAME_APPROVED": "Your organization's name change was approved and is now public",
+      "ORG_NAME_REJECTED": "Your organization's name change was rejected: {note}"
     }
   },
   "messages": {
@@ -1973,7 +1977,7 @@
     "tooMany": "You can upload up to 20 documents. Delete ones you don't need.",
     "reasonPh": "Reason (shown to the organization)",
     "missing": "Missing required documents",
-    "adminTab": "New documents to check",
+    "adminTab": "Needs another check",
     "errors": {
       "forbidden": "Only the owner of a rejected organization can ask for this.",
       "invalid": "Check the registration number.",
@@ -2275,7 +2279,7 @@
       "website": "Check the website address. Only http or https addresses are allowed.",
       "fee": "You cannot ask job seekers for deposits or placement fees.",
       "discrimination": "You cannot set conditions on age, gender or marital status.",
-      "contact": "Remove phone numbers and messenger accounts from the text."
+      "contact": "Phone numbers and messenger accounts are not allowed. Check the names, region and description."
     },
     "openings": "Open now: {n}",
     "noOpenings": "There are no open postings or programs right now.",
@@ -2289,6 +2293,11 @@
       "invalid": "Choose the member who will be the new owner.",
       "password": "The current password is not correct.",
       "rate": "Too many attempts. Please try again later."
-    }
+    },
+    "nameApproval": "A verified organization's name changes only after an administrator checks it. Until then the current name is shown.",
+    "namePending": "An administrator is checking your name change. Vietnamese: {vi} / English: {en}",
+    "savedQueued": "Saved. The name will change after an administrator checks it.",
+    "nameRequest": "Organization name change request",
+    "nameNotePh": "Reason (required to reject, shown to the organization)"
   }
 }

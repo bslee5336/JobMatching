@@ -1,3 +1,4 @@
+import { followUpWhere } from "@/lib/orgReview";
 import { policy } from "@/lib/rules";
 import { recentErrorCount } from "@/lib/ops";
 import Link from "next/link";
@@ -238,7 +239,7 @@ async function AdminHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     db.rulePolicy.findFirst({ where: { active: true }, select: { version: true } }),
     db.guardianConsent.count({ where: { status: "PENDING" } }),
     db.passwordReset.count({ where: { via: "ADMIN", usedAt: null, tokenHash: null, expiresAt: { gt: new Date() } } }),
-    db.orgDocument.count({ where: { status: "PENDING", org: { verifyStatus: "VERIFIED" } } }),
+    db.organization.count({ where: followUpWhere }),
     db.externalLead.count({ where: { status: "NEW", kind: { in: ["JOB", "NEWS"] } } }),
     db.emailChange.count({ where: { via: "ADMIN", doneAt: null, expiresAt: { gt: new Date() } } }),
   ]);

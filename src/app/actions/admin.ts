@@ -6,9 +6,10 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { notify, orgMemberIds } from "@/lib/notify";
+import { seenNames } from "@/lib/domain/orgProfile";
 import { approvalNeedsNote, missingOrgDocs } from "@/lib/domain/orgDocs";
 
-export type ReviewState = { error?: "noteRequired" | "docsMissing" | "forbidden" | "invalid"; done?: boolean } | undefined;
+export type ReviewState = { error?: "noteRequired" | "docsMissing" | "changed" | "forbidden" | "invalid"; done?: boolean } | undefined;
 
 const schema = z.object({
   orgId: z.string().min(1),
@@ -26,9 +27,11 @@ export async function reviewOrganization(_prev: ReviewState, formData: FormData)
   if (!parsed.success || !isLocale(parsed.data.lang)) return { error: "invalid" };
   const { orgId, decision, note, lang } = parsed.data;
   if (decision === "REJECTED" && !note) return { error: "noteRequired" };
-  const org = await db.organization.findUnique({ where: { id: orgId }, select: { type: true, verifyStatus: true, documents: { select: { kind: true, status: true } } } });
+  const org = await db.organization.findUnique({ where: { id: orgId }, select: { type: true, verifyStatus: true, nameVi: true, nameEn: true, documents: { select: { kind: true, status: true } } } });
   // 심사 대기 중인 기관만 처리한다 (정지·탈퇴한 기관을 오래된 화면에서 되살리지 않게)
   if (!org || org.verifyStatus !== "PENDING") return { error: "invalid" };
+  // 심사 화면을 연 뒤 기관이 이름을 바꿨으면 새 이름을 보고 다시 결정하게 한다
+  if (decision === "VERIFIED" && formData.get("seen") !== seenNames(org)) return { error: "changed" };
   // 필수 서류 없이 승인하려면 어떻게 확인했는지 적는다 (감사 기록에 남음)
   const missing = missingOrgDocs(org.type, org.documents);
   if (decision === "VERIFIED" && approvalNeedsNote(missing, note)) return { error: "docsMissing" };

@@ -5,11 +5,12 @@ import { reviewOrganization } from "@/app/actions/admin";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
-export function ReviewForm({ orgId, lang, t }: { orgId: string; lang: Locale; t: Dictionary["admin"] }) {
+export function ReviewForm({ orgId, seen, lang, t }: { orgId: string; seen: string; lang: Locale; t: Dictionary["admin"] }) {
   const [state, action, pending] = useActionState(reviewOrganization, undefined);
   return (
     <form action={action} className="flex min-w-56 flex-col gap-2">
       <input type="hidden" name="orgId" value={orgId} />
+      <input type="hidden" name="seen" value={seen} />
       <input type="hidden" name="lang" value={lang} />
       <input name="note" placeholder={t.notePlaceholder} className="h-9 rounded-lg border bg-white px-3 text-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100" />
       <div className="flex gap-2">
@@ -20,7 +21,7 @@ export function ReviewForm({ orgId, lang, t }: { orgId: string; lang: Locale; t:
           {t.reject}
         </button>
       </div>
-      {(state?.error === "noteRequired" || state?.error === "docsMissing") && (
+      {(state?.error === "noteRequired" || state?.error === "docsMissing" || state?.error === "changed") && (
         <p role="alert" className="text-xs text-red-600">
           {t[state.error]}
         </p>

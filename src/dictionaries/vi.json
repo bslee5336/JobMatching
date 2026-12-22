@@ -163,7 +163,8 @@
     "notePlaceholder": "Ghi chú (bắt buộc khi từ chối hoặc duyệt thiếu giấy tờ)",
     "noteRequired": "Vui lòng nhập lý do từ chối.",
     "reviewedAt": "Ngày xử lý",
-    "docsMissing": "Thiếu giấy tờ bắt buộc. Để duyệt khi chưa có giấy tờ, hãy ghi rõ cách bạn đã xác minh."
+    "docsMissing": "Thiếu giấy tờ bắt buộc. Để duyệt khi chưa có giấy tờ, hãy ghi rõ cách bạn đã xác minh.",
+    "changed": "Tổ chức đã đổi tên trong lúc xét duyệt. Hãy tải lại trang và kiểm tra tên mới."
   },
   "footer": {
     "tagline": "Nền tảng kết nối việc làm và du học Việt Nam – Hàn Quốc",
@@ -844,7 +845,10 @@
       "LEAD_DRAFT": "Đã tạo bản nháp từ tin trên Work24. Hãy kiểm tra visa, mức lương rồi đăng: {title}",
       "OWNER_RECEIVED": "Bạn đã nhận quyền chủ tổ chức của {title}",
       "EMAIL_CHANGED": "Email đăng nhập của bạn đã được thay đổi. Nếu không phải bạn, hãy liên hệ ngay",
-      "EMAIL_QUEUE": "Có yêu cầu đổi email: {title}"
+      "EMAIL_QUEUE": "Có yêu cầu đổi email: {title}",
+      "ORG_NAME_QUEUE": "{title} yêu cầu đổi tên tổ chức",
+      "ORG_NAME_APPROVED": "Yêu cầu đổi tên tổ chức đã được duyệt và công khai",
+      "ORG_NAME_REJECTED": "Yêu cầu đổi tên tổ chức bị từ chối: {note}"
     }
   },
   "messages": {
@@ -1973,7 +1977,7 @@
     "tooMany": "Tối đa 20 giấy tờ. Hãy xóa bớt giấy tờ không cần thiết.",
     "reasonPh": "Lý do từ chối (tổ chức sẽ thấy)",
     "missing": "Giấy tờ bắt buộc còn thiếu",
-    "adminTab": "Giấy tờ bổ sung",
+    "adminTab": "Cần kiểm tra thêm",
     "errors": {
       "forbidden": "Chỉ chủ của tổ chức bị từ chối mới gửi được yêu cầu.",
       "invalid": "Hãy kiểm tra số đăng ký.",
@@ -2275,7 +2279,7 @@
       "website": "Hãy kiểm tra địa chỉ trang web. Chỉ nhận địa chỉ http hoặc https.",
       "fee": "Không được yêu cầu người tìm việc trả tiền đặt cọc hoặc phí môi giới.",
       "discrimination": "Không được ghi điều kiện phân biệt tuổi, giới tính hay hôn nhân.",
-      "contact": "Hãy bỏ số điện thoại hoặc tài khoản nhắn tin khỏi phần giới thiệu."
+      "contact": "Không được ghi số điện thoại hoặc tài khoản nhắn tin. Hãy kiểm tra tên, khu vực và phần giới thiệu."
     },
     "openings": "Đang tuyển: {n}",
     "noOpenings": "Hiện chưa có tin tuyển dụng hoặc chương trình nào đang mở.",
@@ -2289,6 +2293,11 @@
       "invalid": "Hãy chọn thành viên sẽ làm chủ mới.",
       "password": "Mật khẩu hiện tại không đúng.",
       "rate": "Bạn đã thử quá nhiều lần. Hãy thử lại sau."
-    }
+    },
+    "nameApproval": "Tên của tổ chức đã xác minh chỉ đổi sau khi quản trị viên kiểm tra. Trước đó, tên hiện tại vẫn hiển thị.",
+    "namePending": "Quản trị viên đang kiểm tra yêu cầu đổi tên. Tiếng Việt: {vi} / Tiếng Anh: {en}",
+    "savedQueued": "Đã lưu. Tên sẽ đổi sau khi quản trị viên kiểm tra.",
+    "nameRequest": "Yêu cầu đổi tên tổ chức",
+    "nameNotePh": "Lý do từ chối (bắt buộc khi từ chối, tổ chức sẽ thấy)"
   }
 }

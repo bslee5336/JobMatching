@@ -119,6 +119,10 @@ model Organization {
   descLang        Locale?
   /// 공개 프로필 로고: DATA_DIR/documents 아래 파일 이름 (PNG·JPG)
   logoFile        String?
+  /// 인증 뒤 바꾸려는 외국어 이름 (운영자 승인 전, 공개되지 않음). pendingNameAt이 있으면 대기 중
+  pendingNameVi   String?
+  pendingNameEn   String?
+  pendingNameAt   DateTime?
   verifyStatus    VerifyStatus @default(PENDING)
   reviewNote      String?
   reviewedAt      DateTime?

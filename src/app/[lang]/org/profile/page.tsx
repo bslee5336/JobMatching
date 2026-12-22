@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { orgRole, requireOrg } from "@/lib/auth/org";
+import { fill } from "@/lib/format";
+import { nameNeedsApproval } from "@/lib/domain/orgProfile";
 import { removeLogo } from "@/app/actions/orgProfile";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -53,7 +55,12 @@ async function Edit({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </div>
       </FormSection>
       <FormSection title={t.info}>
-        <OrgProfileForm dict={dict} values={{ nameKo: org.nameKo, nameVi: org.nameVi ?? "", nameEn: org.nameEn ?? "", region: org.region, website: org.website ?? "", description: org.description ?? "", descLang: org.descLang ?? lang }} />
+        {org.pendingNameAt && (
+          <div className="mb-4">
+            <Alert tone="info">{fill(t.namePending, { vi: org.pendingNameVi ?? "—", en: org.pendingNameEn ?? "—" })}</Alert>
+          </div>
+        )}
+        <OrgProfileForm dict={dict} needsApproval={nameNeedsApproval(org.verifyStatus)} values={{ nameKo: org.nameKo, nameVi: (org.pendingNameAt ? org.pendingNameVi : org.nameVi) ?? "", nameEn: (org.pendingNameAt ? org.pendingNameEn : org.nameEn) ?? "", region: org.region, website: org.website ?? "", description: org.description ?? "", descLang: org.descLang ?? lang }} />
       </FormSection>
     </div>
   );

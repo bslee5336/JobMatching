@@ -7,6 +7,9 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { StatusBadge } from "@/components/StatusBadge";
 import { missingOrgDocs } from "@/lib/domain/orgDocs";
+import { seenNames } from "@/lib/domain/orgProfile";
+import { followUpWhere } from "@/lib/orgReview";
+import { decideOrgName } from "@/app/actions/orgProfile";
 import { OrgDocList } from "@/components/OrgDocList";
 import { ReviewForm } from "@/components/ReviewForm";
 import { Card, Icon } from "@/components/ui";
@@ -40,9 +43,9 @@ async function OrgReview({
   const sp = await searchParams;
   const raw = typeof sp.status === "string" ? sp.status : "PENDING";
   const status = (STATUSES as readonly string[]).includes(raw) ? (raw as Status) : raw === "ALL" || raw === "DOCS" ? null : "PENDING";
-  // DOCS: 이미 인증된 기관이 새로 올린, 확인을 기다리는 서류
+  // DOCS: 이미 인증된 기관이 새로 올린 서류나 이름 변경 요청
   const docsTab = raw === "DOCS";
-  const docsWhere = { verifyStatus: "VERIFIED" as const, documents: { some: { status: "PENDING" } } };
+  const docsWhere = followUpWhere;
   const active = docsTab ? "DOCS" : (status ?? "ALL");
 
   const orgs = await db.organization.findMany({
@@ -119,7 +122,7 @@ async function OrgReview({
                   <tr className="border-t align-top transition hover:bg-slate-50/60">
                     <td className="px-4 py-4">
                       <div className="font-medium">{org.nameKo}</div>
-                      <div className="text-xs text-slate-500">{org.nameVi ?? org.nameEn ?? ""}</div>
+                      <div className="text-xs text-slate-500">{[org.nameVi, org.nameEn].filter(Boolean).join(" / ")}</div>
                     </td>
                     <td className="px-4 py-4">{dict.roles[org.type].label}</td>
                     <td className="px-4 py-4">
@@ -139,7 +142,7 @@ async function OrgReview({
                     </td>
                     <td className="px-4 py-4">
                       {org.verifyStatus === "PENDING" ? (
-                        <ReviewForm orgId={org.id} lang={lang} t={t} />
+                        <ReviewForm orgId={org.id} seen={seenNames(org)} lang={lang} t={t} />
                       ) : (
                         <span className="text-xs text-slate-500">
                           {t.reviewedAt}: {org.reviewedAt?.toISOString().slice(0, 10)}
@@ -147,6 +150,32 @@ async function OrgReview({
                       )}
                     </td>
                   </tr>
+                  {org.pendingNameAt && (
+                    <tr>
+                      <td colSpan={7} className="px-4 pb-4">
+                        <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm">
+                          <p className="font-medium text-amber-900">{dict.orgProfile.nameRequest}</p>
+                          <p className="break-words">
+                            {dict.orgProfile.nameVi}: {org.nameVi ?? "—"} → <strong>{org.pendingNameVi ?? "—"}</strong>
+                          </p>
+                          <p className="break-words">
+                            {dict.orgProfile.nameEn}: {org.nameEn ?? "—"} → <strong>{org.pendingNameEn ?? "—"}</strong>
+                          </p>
+                          <form action={decideOrgName} className="flex flex-wrap gap-2">
+                            <input type="hidden" name="id" value={org.id} />
+                            <input type="hidden" name="at" value={org.pendingNameAt.toISOString()} />
+                            <input name="note" maxLength={500} placeholder={dict.orgProfile.nameNotePh} aria-label={dict.orgProfile.nameNotePh} className="h-9 min-w-56 rounded-lg border bg-white px-3 text-xs" />
+                            <button name="decision" value="APPROVE" className="h-9 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700">
+                              {t.approve}
+                            </button>
+                            <button name="decision" value="REJECT" className="h-9 rounded-lg border border-red-200 bg-white px-3 text-xs font-semibold text-red-600 hover:bg-red-50">
+                              {t.reject}
+                            </button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                   {(org.documents.length > 0 || org.verifyStatus === "PENDING") && (
                     <tr>
                       <td colSpan={7} className="px-4 pb-5">

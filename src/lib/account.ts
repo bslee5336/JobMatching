@@ -152,7 +152,7 @@ export async function eraseAccount(user: CurrentUser) {
         await tx.orgInvite.deleteMany({ where: { orgId: org.id } });
         await tx.orgDocument.deleteMany({ where: { orgId: org.id } });
         await tx.agencyPartnership.updateMany({ where: { OR: [{ agencyOrgId: org.id }, { universityOrgId: org.id }], status: { in: ["REQUESTED", "ACTIVE"] } }, data: { status: "ENDED" } });
-        await tx.organization.update({ where: { id: org.id }, data: { verifyStatus: "SUSPENDED", suspendReason: "CLOSED_BY_OWNER", planUntil: now, logoFile: null, description: null, website: null } });
+        await tx.organization.update({ where: { id: org.id }, data: { verifyStatus: "SUSPENDED", suspendReason: "CLOSED_BY_OWNER", planUntil: now, logoFile: null, description: null, website: null, pendingNameVi: null, pendingNameEn: null, pendingNameAt: null } });
       }
     }
     const mine = { where: { userId: user.id } };
