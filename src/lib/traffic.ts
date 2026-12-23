@@ -31,7 +31,7 @@ export async function trafficReport(days: number) {
   const since = new Date(`${range[0]}T00:00:00+07:00`);
   const at = { gte: since };
   const [stats, signups, orgs, cvs, applied, interviewed, hired, inquiries, signupDays] = await Promise.all([
-    db.dailyStat.findMany({ where: { day: { gte: range[0] }, OR: [{ key: "visit" }, { key: { startsWith: "src:" } }] } }),
+    db.dailyStat.findMany({ where: { day: { gte: range[0] }, OR: [{ key: "visit" }, { key: { startsWith: "src:" } }, { key: { startsWith: "blocked:signup:" } }] } }),
     db.user.count({ where: { role: "CANDIDATE", createdAt: at } }),
     db.organization.count({ where: { createdAt: at } }),
     db.candidateProfile.count({ where: { cvUploadedAt: at } }),
@@ -51,6 +51,7 @@ export async function trafficReport(days: number) {
     sources: [...src].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n),
     orgs,
     inquiries,
+    blocked: stats.filter((s) => s.key.startsWith("blocked:")).reduce((a, s) => a + s.n, 0),
   };
 }
 

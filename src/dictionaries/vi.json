@@ -123,7 +123,10 @@
       "consent": "Vui lòng đồng ý các mục bắt buộc.",
       "licenseRequired": "Trung tâm du học và đơn vị phái cử cần nhập số giấy phép / đăng ký.",
       "rate": "Bạn thử quá nhiều lần. Vui lòng thử lại sau ít phút.",
-      "suspended": "Tài khoản đã bị tạm khóa do vi phạm chính sách. Liên hệ: www.bzcom.vn"
+      "suspended": "Tài khoản đã bị tạm khóa do vi phạm chính sách. Liên hệ: www.bzcom.vn",
+      "blocked": "Hệ thống nhận thấy đây có thể là đăng ký tự động nên đã chặn. Hãy tải lại trang và thử lại. Nếu vẫn bị chặn, hãy báo cho chúng tôi qua mục góp ý ở cuối trang.",
+      "again": "Chưa đăng ký được. Vui lòng chờ vài giây, kiểm tra lại mật khẩu và mục đồng ý rồi bấm nút lần nữa.",
+      "signupRate": "Có quá nhiều lượt đăng ký từ kết nối mạng này. Vui lòng thử lại sau khoảng 1 giờ hoặc dùng mạng khác. Nếu nhiều người đang cùng đăng ký, hãy báo cho chúng tôi qua mục góp ý ở cuối trang."
     }
   },
   "countries": {
@@ -864,7 +867,8 @@
       "INQUIRY_NEW": "Yêu cầu hợp tác mới: {title}",
       "WEEKLY_REPORT": "Tóm tắt tuần trước: {title} lượt truy cập, {n} ứng viên đăng ký",
       "FEEDBACK_NEW": "Góp ý mới: {title}",
-      "FEEDBACK_REPLY": "Góp ý của bạn đã được trả lời"
+      "FEEDBACK_REPLY": "Góp ý của bạn đã được trả lời",
+      "SIGNUP_SPIKE": "{n} người đã đăng ký trong một giờ. Hãy kiểm tra xem có phải đăng ký tự động không"
     }
   },
   "messages": {
@@ -2857,7 +2861,8 @@
       "youtube": "YouTube",
       "instagram": "Instagram",
       "linkedin": "LinkedIn"
-    }
+    },
+    "blockedSignups": "Lượt đăng ký bị chặn"
   },
   "feedback": {
     "title": "Gửi góp ý",

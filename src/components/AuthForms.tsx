@@ -85,16 +85,32 @@ type RoleKey = (typeof ROLES)[number];
 /** 등록 요청 링크로 왔을 때 미리 채울 기관 정보 (공개 데이터) */
 export type SignupPrefill = { token: string; role: "COMPANY" | "UNIVERSITY"; orgNameKo: string; orgNameLocal: string; country: "KR" | "VN"; region: string; bizRegNo: string };
 
-export function SignupForm({ lang, dict, prefill }: { lang: Locale; dict: Dictionary; prefill?: SignupPrefill }) {
+export function SignupForm({ lang, dict, ticket, prefill }: { lang: Locale; dict: Dictionary; ticket: string; prefill?: SignupPrefill }) {
   const [state, action, pending] = useActionState(signup, undefined);
   const [role, setRole] = useState<RoleKey>(prefill?.role ?? "CANDIDATE");
   const t = dict.auth;
+  // 오류가 나도 쓴 내용이 남도록 직접 관리한다 (폼은 제출 뒤 초기화된다). 비밀번호는 다시 쓰게 둔다
+  const [v, setV] = useState({
+    name: "",
+    email: "",
+    orgNameKo: prefill?.orgNameKo ?? "",
+    orgNameLocal: prefill?.orgNameLocal ?? "",
+    country: prefill?.country ?? "VN",
+    region: prefill?.region ?? "",
+    bizRegNo: prefill?.bizRegNo ?? "",
+    agencyLicenseNo: "",
+  });
+  const bind = (k: keyof typeof v) => ({ name: k, value: v[k], onChange: (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value }) });
   const isOrg = role !== "CANDIDATE";
   const needsLicense = role === "STUDY_AGENCY" || role === "LABOR_AGENT";
 
   return (
     <form action={action} className="space-y-6">
       <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="ticket" value={state?.ticket ?? ticket} />
+      <div className="absolute -left-[9999px]" aria-hidden="true">
+        <input name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       {prefill && <input type="hidden" name="lead" value={prefill.token} />}
       {prefill && <p className="rounded-xl bg-brand-50 px-3.5 py-2.5 text-sm text-brand-800">{dict.leads.signupPrefilled}</p>}
 
@@ -136,10 +152,10 @@ export function SignupForm({ lang, dict, prefill }: { lang: Locale; dict: Dictio
 
       <div className="space-y-4">
         <Field label={t.name}>
-          <input name="name" required maxLength={100} autoComplete="name" className={input} />
+          <input {...bind("name")} required maxLength={100} autoComplete="name" className={input} />
         </Field>
         <Field label={t.email}>
-          <input name="email" type="email" required autoComplete="email" className={input} />
+          <input {...bind("email")} type="email" required autoComplete="email" className={input} />
         </Field>
         <Field label={t.password}>
           <input name="password" type="password" required minLength={8} autoComplete="new-password" className={input} />
@@ -154,28 +170,28 @@ export function SignupForm({ lang, dict, prefill }: { lang: Locale; dict: Dictio
             {t.orgPendingInfo}
           </p>
           <Field label={t.orgNameKo}>
-            <input name="orgNameKo" required defaultValue={prefill?.orgNameKo} className={input} />
+            <input {...bind("orgNameKo")} required className={input} />
           </Field>
           <Field label={t.orgNameLocal}>
-            <input name="orgNameLocal" defaultValue={prefill?.orgNameLocal} className={input} />
+            <input {...bind("orgNameLocal")} className={input} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t.country}>
-              <select name="country" defaultValue={prefill?.country ?? "VN"} className={input}>
+              <select {...bind("country")} className={input}>
                 <option value="VN">{dict.countries.VN}</option>
                 <option value="KR">{dict.countries.KR}</option>
               </select>
             </Field>
             <Field label={t.region}>
-              <input name="region" required defaultValue={prefill?.region} className={input} />
+              <input {...bind("region")} required className={input} />
             </Field>
           </div>
           <Field label={t.bizRegNo}>
-            <input name="bizRegNo" required minLength={3} defaultValue={prefill?.bizRegNo} className={input} />
+            <input {...bind("bizRegNo")} required minLength={3} className={input} />
           </Field>
           {needsLicense && (
             <Field label={t.agencyLicenseNo}>
-              <input name="agencyLicenseNo" required className={input} />
+              <input {...bind("agencyLicenseNo")} required className={input} />
             </Field>
           )}
         </fieldset>

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { leadByToken, orgTypeOfLead } from "@/lib/leads/public";
+import { newTicket } from "@/lib/auth/signupGuard";
 import { SignupForm } from "@/components/AuthForms";
 import { AuthLayout } from "@/components/AuthLayout";
 import { PageSkeleton } from "@/components/PageHeader";
@@ -45,5 +47,6 @@ async function Form({ lang, dict, searchParams }: { lang: Locale; dict: Dictiona
           bizRegNo: lead.bizRegNo ?? "",
         }
       : undefined;
-  return <SignupForm lang={lang} dict={dict} prefill={prefill} />;
+  await connection(); // 표는 요청마다 새로 만든다 (미리 만들어 두면 안 된다)
+  return <SignupForm lang={lang} dict={dict} ticket={newTicket()} prefill={prefill} />;
 }

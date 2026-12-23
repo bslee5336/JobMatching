@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { ipKey } from "@/lib/domain/signupGuard";
 
 /**
  * 고정 창 요청 제한. key별로 windowSec 동안 limit회까지 허용한다 (DB에 저장하므로 재시작해도 유지).
@@ -20,10 +21,8 @@ export async function allow(key: string, limit: number, windowSec: number): Prom
   }
 }
 
-/** 요청한 쪽 IP (nginx가 넣는 X-Forwarded-For / X-Real-IP) */
-export function clientIp(h: Headers) {
-  return (h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "local").trim().slice(0, 64);
-}
+/** 요청한 쪽 주소. 접속한 쪽이 적어 보낸 값은 믿지 않는다 (ipKey 설명 참고) */
+export const clientIp = (h: Headers) => ipKey(h.get("x-forwarded-for"));
 
 /** 오래된 기록 정리 (하루 지난 것) */
 export async function pruneRateLimits() {

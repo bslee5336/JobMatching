@@ -123,7 +123,10 @@
       "consent": "필수 동의 항목에 동의해 주세요.",
       "licenseRequired": "유학원·송출기관은 인가·등록 번호가 필요합니다.",
       "rate": "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
-      "suspended": "운영 정책 위반으로 이용이 정지된 계정입니다. 문의: www.bzcom.vn"
+      "suspended": "운영 정책 위반으로 이용이 정지된 계정입니다. 문의: www.bzcom.vn",
+      "blocked": "자동 가입으로 보여 막았습니다. 화면을 새로 고친 뒤 다시 해 보시고, 계속 막히면 맨 아래 '의견 보내기'로 알려 주세요.",
+      "again": "가입을 마치지 못했습니다. 몇 초 뒤 비밀번호와 동의를 확인하고 버튼을 다시 눌러 주세요.",
+      "signupRate": "이 인터넷 연결에서 가입 시도가 너무 많았습니다. 1시간쯤 뒤에 다시 하거나 다른 연결을 써 주세요. 여러 명이 함께 가입하는 중이라면 맨 아래 '의견 보내기'로 알려 주세요."
     }
   },
   "countries": {
@@ -864,7 +867,8 @@
       "INQUIRY_NEW": "새 도입 문의: {title}",
       "WEEKLY_REPORT": "지난주 요약: 방문 {title}회, 후보자 가입 {n}명",
       "FEEDBACK_NEW": "새 의견: {title}",
-      "FEEDBACK_REPLY": "보내 주신 의견에 답이 왔습니다"
+      "FEEDBACK_REPLY": "보내 주신 의견에 답이 왔습니다",
+      "SIGNUP_SPIKE": "한 시간 동안 {n}명이 가입했습니다. 자동 가입인지 확인해 주세요"
     }
   },
   "messages": {
@@ -2857,7 +2861,8 @@
       "youtube": "YouTube",
       "instagram": "Instagram",
       "linkedin": "LinkedIn"
-    }
+    },
+    "blockedSignups": "막은 가입 시도"
   },
   "feedback": {
     "title": "의견 보내기",

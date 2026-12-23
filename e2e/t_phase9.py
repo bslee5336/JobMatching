@@ -20,7 +20,7 @@ post_form(admin, P, admin.find_form(admin.get(P + "?status=INVITED")[2], ('value
 s, _, page = anon.get("/vi/opportunities?tab=jobs"); check("6 approved job is public with original link", "E2E9 베트남어 통역" in page and "https://example.com/ja" in page and "E2E9 E-9" not in page)
 SU = f"/vi/signup?lead={m.group(2)}"; s, _, page = anon.get(SU); check("7 signup is prefilled", 'value="E2E8 외부회사"' in page and 'value="9998887776"' in page)
 n = Client(); f = n.find_form(page, ('name="lead"',))
-s, loc, p = post_form(n, SU, f, [("role", "COMPANY"), ("name", "E Chín"), ("email", "ext@e2e8.test"), ("password", "First-pass1"), ("orgNameKo", "E2E8 외부회사"), ("country", "KR"), ("region", "서울"), ("bizRegNo", "9998887776"), ("consentPrivacy", "on"), ("consentCrossBorder", "on")])
+time.sleep(3.1); s, loc, p = post_form(n, SU, f, [("role", "COMPANY"), ("name", "E Chín"), ("email", "ext@e2e8.test"), ("password", "First-pass1"), ("orgNameKo", "E2E8 외부회사"), ("country", "KR"), ("region", "서울"), ("bizRegNo", "9998887776"), ("consentPrivacy", "on"), ("consentCrossBorder", "on")])
 o = q("select o.id,o.\"verifyStatus\" v from \"Organization\" o where \"nameKo\"='E2E8 외부회사'")
 check("8 joined org is linked but still reviewed", s == 303 and o and o[0]["v"] == "PENDING" and q("select \"orgId\" o,\"inviteTokenHash\" h from \"ExternalLead\" where id='e2e9a'")[0] == {"o": o[0]["id"], "h": None}, (s, alert(p)))
 check("9 link is single-use", 'name="lead"' not in anon.get(SU)[2])

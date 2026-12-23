@@ -3,6 +3,7 @@ import html
 import os
 import http.cookiejar
 import re
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -66,6 +67,8 @@ class Client:
         """fields: (name, value) 목록. hidden 필드 중 같은 이름은 덮어쓴다."""
         status, _, page = self.get(path)
         form = self.find_form(page, must)
+        if 'name="ticket"' in form:
+            time.sleep(3.1)  # 가입은 화면을 연 뒤 3초가 지나야 받는다 (자동 가입 차단)
         override = {k for k, _ in fields}
         pairs = [(k, v) for k, v in self.hidden(form) if k not in override and k not in drop] + list(fields)
         boundary = uuid.uuid4().hex

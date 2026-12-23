@@ -123,7 +123,10 @@
       "consent": "Please accept the required consents.",
       "licenseRequired": "Study-abroad and labor-sending agencies must enter a license / registration number.",
       "rate": "Too many attempts. Please try again in a few minutes.",
-      "suspended": "This account has been suspended for breaking platform rules. Contact: www.bzcom.vn"
+      "suspended": "This account has been suspended for breaking platform rules. Contact: www.bzcom.vn",
+      "blocked": "This looked like an automated sign-up, so we blocked it. Reload the page and try again. If it keeps happening, tell us through the feedback link at the bottom of the page.",
+      "again": "We couldn't finish your sign-up. Wait a few seconds, check your password and consents, then press the button again.",
+      "signupRate": "Too many sign-ups were tried from this internet connection. Try again in about an hour or use another connection. If several people are signing up together, tell us through the feedback link at the bottom of the page."
     }
   },
   "countries": {
@@ -864,7 +867,8 @@
       "INQUIRY_NEW": "New inquiry: {title}",
       "WEEKLY_REPORT": "Last week: {title} visits, {n} candidate sign-ups",
       "FEEDBACK_NEW": "New feedback: {title}",
-      "FEEDBACK_REPLY": "Your feedback has a reply"
+      "FEEDBACK_REPLY": "Your feedback has a reply",
+      "SIGNUP_SPIKE": "{n} people signed up within an hour. Please check whether they are automated"
     }
   },
   "messages": {
@@ -2857,7 +2861,8 @@
       "youtube": "YouTube",
       "instagram": "Instagram",
       "linkedin": "LinkedIn"
-    }
+    },
+    "blockedSignups": "Blocked sign-up attempts"
   },
   "feedback": {
     "title": "Send feedback",

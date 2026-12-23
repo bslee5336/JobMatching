@@ -160,7 +160,7 @@ async function Stats({ lang, dict, searchParams }: { lang: Locale; dict: Diction
             <h3 className="font-semibold">{x.sources}</h3>
             {traffic.sources.length === 0 ? <p className="text-sm text-slate-500">{x.none}</p> : <Bars rows={traffic.sources.slice(0, 8).map((s) => ({ label: (x.sourceNames as Record<string, string>)[s.name] ?? s.name, value: s.n }))} total={traffic.sources[0].n} />}
             <p className="text-xs text-slate-500">
-              {x.newOrgs} {traffic.orgs} · {x.inquiries} {traffic.inquiries}
+              {x.newOrgs} {traffic.orgs} · {x.inquiries} {traffic.inquiries} · {x.blockedSignups} {traffic.blocked}
             </p>
           </Card>
         </div>

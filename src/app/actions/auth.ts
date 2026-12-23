@@ -7,14 +7,16 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { startChallenge } from "@/lib/auth/twoFactor";
+import { checkSignup, claimSignup, newTicket, watchSpike, type GuardError } from "@/lib/auth/signupGuard";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n/config";
 import { leadByToken, orgTypeOfLead } from "@/lib/leads/public";
 import { notify } from "@/lib/notify";
 import { adminIds } from "@/lib/billing";
 
-export type AuthErrorKey = "invalid" | "credentials" | "emailTaken" | "consent" | "licenseRequired" | "rate" | "suspended";
-export type AuthState = { error?: AuthErrorKey } | undefined;
+export type AuthErrorKey = "invalid" | "credentials" | "emailTaken" | "consent" | "licenseRequired" | "rate" | "suspended" | GuardError;
+/** ticket: 표가 만료됐거나 이미 쓰였을 때 새로 주는 표 (쓴 내용을 두고 다시 누를 수 있게) */
+export type AuthState = { error?: AuthErrorKey; ticket?: string } | undefined;
 
 const CONSENT_VERSION = "2026-12";
 const ORG_TYPES = ["COMPANY", "STUDY_AGENCY", "UNIVERSITY", "LABOR_AGENT"] as const;
@@ -44,6 +46,10 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   const lang = langOf(formData);
   const raw = Object.fromEntries(formData);
 
+  const ip = clientIp(await headers());
+  const guard = await checkSignup(formData, ip);
+  if ("error" in guard) return { error: guard.error, ticket: newTicket() };
+
   if (raw.consentPrivacy !== "on" || raw.consentCrossBorder !== "on") return { error: "consent" };
 
   const base = baseSchema.safeParse(raw);
@@ -65,6 +71,8 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   }
 
   if (await db.user.findUnique({ where: { email }, select: { id: true } })) return { error: "emailTaken" };
+  const denied = await claimSignup(guard.nonce, ip, org !== null);
+  if (denied) return { error: denied.error, ticket: newTicket() };
 
   // 운영자가 보낸 등록 요청 링크로 왔고 기관 유형이 맞으면 그 항목과 연결한다. 기관 심사는 똑같이 받는다
   const found = org ? await leadByToken(typeof raw.lead === "string" ? raw.lead : undefined) : null;
@@ -118,6 +126,7 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   });
 
   if (lead) await notify(await adminIds(), "LEAD_JOINED", { title: org?.orgNameKo ?? lead.title }, "/admin/orgs");
+  await watchSpike();
   await createSession(user.id);
   redirect(`/${lang}/dashboard`);
 }
